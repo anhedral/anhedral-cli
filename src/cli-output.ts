@@ -56,12 +56,22 @@ export function createReporter(
 
 export function formatResult(_command: string, value: unknown): string {
   const data = value as {
+    target?: string;
     generated?: boolean;
     root: string;
     products: string[];
     stack?: string;
     dependenciesInstalled?: boolean;
   };
+  if (data.target === 'self-hosted')
+    return (
+      (data.generated ? 'Created self-hosted project at ' : 'Self-hosted project preview for ') +
+      data.root +
+      '\nPostgreSQL: data/postgres/\nSeaweedFS: data/seaweedfs/\n' +
+      (data.generated
+        ? 'Follow README.md to configure and start the services.'
+        : 'No files written.')
+    );
   if (data.stack === 'anhedral-stack' && data.products?.length) {
     return (
       (data.generated ? 'Created full workspace at ' : 'Full workspace preview for ') +

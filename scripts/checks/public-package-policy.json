@@ -58,6 +58,7 @@
     "scaffold/bootstrap",
     "scaffold/files",
     "scaffold/resolve-dependencies",
+    "scaffold/self-hosted",
     "scaffold/styling",
     "scaffold/tanstack",
     "transactions/durable-files",

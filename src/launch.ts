@@ -26,6 +26,7 @@ import { setPnpmPolicy } from './pnpm-policy.js';
 import { packageNameFromText } from './render.js';
 import { pinGeneratedDependencies } from './scaffold/resolve-dependencies.js';
 import { assertWorkspaceRuntime } from './scaffold/bootstrap.js';
+import { scaffoldSelfHosted } from './scaffold/self-hosted.js';
 import { json, put } from './scaffold/files.js';
 import { runStagedTransaction } from './transactions/transaction.js';
 import { execFile, appendGitignore } from './util.js';
@@ -38,12 +39,19 @@ export interface LaunchOptions {
   dryRun: boolean;
   json: boolean;
   initializeGit: boolean;
+  target?: 'self-hosted';
   all?: boolean;
   catalogPins?: boolean;
 }
 export function parseAnhedralStackOptions(args: readonly string[]): LaunchOptions {
   const parsed = commandArguments('init', args);
   const all = selectsFullWorkspace(args);
+  const target = parsed.value('--target');
+  if (target && (target !== 'self-hosted' || all))
+    throw new CliArgumentError(
+      'Use --target self-hosted with init [directory].',
+      'Run anhedral init --help.',
+    );
   const directories = all ? parsed.positional.slice(1) : parsed.positional;
   const hasDirectory = directories.length > 0;
   const directory = hasDirectory ? directories[0] : process.cwd();
@@ -55,6 +63,7 @@ export function parseAnhedralStackOptions(args: readonly string[]): LaunchOption
   const root = path.resolve(directory);
   return {
     root,
+    ...(target === 'self-hosted' ? { target } : {}),
     ...(all ? { all: true } : {}),
     ...(parsed.has('--catalog-pins') ? { catalogPins: true } : {}),
     name: packageNameFromText(path.basename(root)),
@@ -151,13 +160,24 @@ export function launchPlan(options: LaunchOptions) {
     cliVersion: GENERATOR_VERSION,
     root: options.root,
     name: options.name,
-    products: options.all ? ['web', 'mobile', 'desktop', 'web-extension', 'cli', 'api'] : [],
+    products: options.target
+      ? ['web', 'api']
+      : options.all
+        ? ['web', 'mobile', 'desktop', 'web-extension', 'cli', 'api']
+        : [],
     stack: 'anhedral-stack',
     foundation: 'turborepo',
-    capabilities: options.all ? PUBLIC_STACK_ADDITIONS.filter((id) => id !== 'backend') : [],
-    targets: options.all
-      ? ['apps/web', 'apps/mobile', 'apps/desktop', 'apps/web-extension', 'apps/cli', 'apps/api']
-      : [],
+    capabilities: options.target
+      ? ['db', 'auth', 'storage']
+      : options.all
+        ? PUBLIC_STACK_ADDITIONS.filter((id) => id !== 'backend')
+        : [],
+    ...(options.target && { target: options.target }),
+    targets: options.target
+      ? ['apps/web', 'apps/api', 'packages/db', 'data/postgres', 'data/seaweedfs']
+      : options.all
+        ? ['apps/web', 'apps/mobile', 'apps/desktop', 'apps/web-extension', 'apps/cli', 'apps/api']
+        : [],
     dryRun: options.dryRun,
     resourcesProvisioned: false,
     hostedAdmission: 'not evaluated',
@@ -204,6 +224,7 @@ export async function scaffoldLaunchProject(
         printProgress('Creating the Anhedral Stack…', display);
         const installed = options.all ? capabilityOrder(CAPABILITY_IDS, [], true) : [];
         const e = renderWorkspaceTemplates(stage, options.name, installed);
+        if (options.target) scaffoldSelfHosted(e, options.name);
         if (options.all) {
           e.set(
             'anhedral.json',

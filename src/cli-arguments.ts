@@ -165,7 +165,7 @@ function collectArguments(command: string, input: readonly string[]) {
 
 export function selectsFullWorkspace(args: readonly string[]) {
   const end = args.indexOf('--');
-  return (end < 0 ? args : args.slice(0, end)).find((arg) => !arg.startsWith('-')) === 'all';
+  return collectArguments('init', end < 0 ? args : args.slice(0, end)).positional[0] === 'all';
 }
 
 export function validateCommand(command: string | undefined, args: readonly string[]): void {

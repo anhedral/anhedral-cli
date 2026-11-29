@@ -183,3 +183,45 @@ test('new starter declares upload-compatible generator metadata without claiming
   assert.equal(result.status, 0, result.stderr);
   assert.ok(JSON.parse(result.stdout).files > 0);
 });
+
+test('self-hosted init previews and generates project-local service data', () => {
+  const root = path.join(workspace, 'self-hosted');
+  const args = [
+    'init',
+    '--target',
+    'self-hosted',
+    root,
+    '--json',
+    '--catalog-pins',
+    '--skip-install',
+    '--no-git',
+  ];
+  const preview = run([...args, '--dry-run']);
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.equal(JSON.parse(preview.stdout).target, 'self-hosted');
+  assert.equal(existsSync(root), false);
+  const result = run(args);
+  assert.equal(result.status, 0, result.stderr);
+  const compose = parseYaml(readFileSync(path.join(root, 'compose.yaml'), 'utf8'));
+  for (const [service, mount] of [
+    ['postgres', '/var/lib/postgresql/data'],
+    ['seaweedfs', '/data'],
+  ]) {
+    assert.ok(existsSync(path.join(root, 'data', service)));
+    assert.deepEqual(compose.services[service].volumes, ['./data/' + service + ':' + mount]);
+  }
+  for (const file of ['.gitignore', '.dockerignore'])
+    assert.match(readFileSync(path.join(root, file), 'utf8'), /^\/?data\/$/m);
+  assert.equal(existsSync(path.join(root, 'apps/web/wrangler.jsonc')), false);
+  assert.equal(json(path.join(root, 'anhedral.json')).standard.hosting, 'self-hosted');
+  const doctor = run(['stack', 'doctor', '--json'], root);
+  assert.equal(doctor.status, 0, doctor.stderr);
+  assert.equal(JSON.parse(doctor.stdout).sourceReady, true);
+  for (const cmd of [
+    ['stack', 'update', '--dry-run'],
+    ['add', 'storage', '--dry-run'],
+  ])
+    assert.match(run(cmd, root).stderr, /self-hosted/);
+  assert.notEqual(run(['init', 'all', '--target', 'self-hosted', '--dry-run']).status, 0);
+  assert.notEqual(run(['init', '--target', 'typo', '--dry-run']).status, 0);
+});
