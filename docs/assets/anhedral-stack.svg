@@ -50,7 +50,7 @@
 <text x="46" y="484" font-size="25" fill="#fafafa" font-weight="700">Shared UI</text>
 <use x="75" y="511" width="28" height="28" href="#logo-1"/>
 <text x="118" y="534" font-size="21" fill="#fafafa" font-weight="650">Anhedral UI</text>
-<text x="432" y="534" font-size="18" fill="#bdbdb9" font-weight="400">Cross-platform port of shadcn/ui</text>
+<text x="432" y="534" font-size="18" fill="#bdbdb9" font-weight="400">Cross-platform UI library</text>
 <text x="46" y="581" font-size="25" fill="#fafafa" font-weight="700">API and data model</text>
 <use x="75" y="608" width="28" height="28" href="#logo-10"/>
 <text x="118" y="631" font-size="21" fill="#fafafa" font-weight="650">Hono</text>
