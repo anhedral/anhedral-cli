@@ -26,8 +26,7 @@ services:
     build: { context: ., target: api }
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@postgres:5432/app
-      DATABASE_URL_UNPOOLED: postgres://app:${POSTGRES_PASSWORD}@postgres:5432/app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       FILER_URL: http://seaweedfs:8888
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}

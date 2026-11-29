@@ -213,8 +213,11 @@ test('self-hosted init previews and generates project-local service data', () =>
   const notice = readFileSync(path.join(root, 'data/README.md'), 'utf8');
   for (const warning of ['Anhedral generated', 'Do not delete', 'Do not commit'])
     assert.ok(notice.includes(warning), warning);
-  for (const file of ['.gitignore', '.dockerignore'])
-    assert.match(readFileSync(path.join(root, file), 'utf8'), /^\/?data\/$/m);
+  const gitignore = readFileSync(path.join(root, '.gitignore'), 'utf8');
+  for (const mount of ['postgres', 'seaweedfs'])
+    assert.ok(gitignore.split('\n').includes('/data/' + mount + '/'));
+  assert.match(readFileSync(path.join(root, '.dockerignore'), 'utf8'), /^data\/$/m);
+
   assert.equal(existsSync(path.join(root, 'apps/web/wrangler.jsonc')), false);
   assert.equal(json(path.join(root, 'anhedral.json')).standard.hosting, 'self-hosted');
   const doctor = run(['stack', 'doctor', '--json'], root);

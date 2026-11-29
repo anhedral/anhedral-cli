@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 
 import type { Capability } from '../composition/catalog.js';
 import { CapabilityEditor, fingerprint } from '../composition/editor.js';
-import { ANHEDRAL_STACK_DEPENDENCIES, WEB_DEPENDENCIES } from '../dependencies.js';
+import {
+  SELF_HOSTED_DEPENDENCIES,
+  ANHEDRAL_STACK_DEPENDENCIES,
+  WEB_DEPENDENCIES,
+} from '../dependencies.js';
 import { secureWorkspacePolicy } from '../pnpm-policy.js';
 import { resourceName } from '../render.js';
 import { json, launchTemplate, put, workerConfig } from './files.js';
@@ -38,7 +42,7 @@ export function scaffoldTanstack(root: CapabilityEditor, name: string, selfHoste
     },
     devDependencies: {
       ...(selfHosted
-        ? { nitro: '3.0.261103-rc' }
+        ? { nitro: SELF_HOSTED_DEPENDENCIES.nitro }
         : {
             '@cloudflare/vite-plugin': ANHEDRAL_STACK_DEPENDENCIES['@cloudflare/vite-plugin'],
           }),

@@ -3,7 +3,11 @@ import path from 'node:path';
 import { selfHostedCompositionSchema } from '../composition/composition.js';
 import type { CapabilityEditor } from '../composition/editor.js';
 import { addCapabilityRecipe } from '../composition/recipes.js';
-import { CAPABILITY_DEPENDENCIES, STACK_DEPENDENCIES } from '../dependencies.js';
+import {
+  CAPABILITY_DEPENDENCIES,
+  SELF_HOSTED_DEPENDENCIES,
+  STACK_DEPENDENCIES,
+} from '../dependencies.js';
 import { GENERATOR_VERSION } from '../version.js';
 import { appendGitignore } from '../util.js';
 import { bootstrapWorkspace } from './bootstrap.js';
@@ -69,7 +73,7 @@ export function scaffoldSelfHosted(e: CapabilityEditor, name: string) {
     scripts: { start: 'tsx src/server.ts', typecheck: 'tsc --noEmit' },
     dependencies: {
       hono: STACK_DEPENDENCIES.hono,
-      '@hono/node-server': '2.1.11',
+      '@hono/node-server': SELF_HOSTED_DEPENDENCIES['@hono/node-server'],
       tsx: STACK_DEPENDENCIES.tsx,
     },
     devDependencies: {
@@ -104,6 +108,7 @@ export function scaffoldSelfHosted(e: CapabilityEditor, name: string) {
     'apps/web/src/lib/application.server.ts': 'application.server.ts',
     'compose.yaml': 'compose.yaml',
     Dockerfile: 'Dockerfile',
+    'api-entrypoint.sh': 'api-entrypoint.sh',
     Caddyfile: 'Caddyfile',
     'README.md': 'README.md.txt',
     'data/README.md': 'data-readme.md.txt',
@@ -117,7 +122,7 @@ export function scaffoldSelfHosted(e: CapabilityEditor, name: string) {
     '.dockerignore',
     'data/\n.git\n**/node_modules\n**/.output\n**/.turbo\n**/.env*\n**/.dev.vars*\n.anhedral*\n',
   );
-  appendGitignore(e.root, ['/data/', '.output/', '.nitro/']);
+  appendGitignore(e.root, ['/data/postgres/', '/data/seaweedfs/', '.output/', '.nitro/']);
   for (const dir of ['postgres', 'seaweedfs'])
     mkdirSync(path.join(e.root, 'data', dir), { recursive: true });
   e.set('turbo.json', ['tasks', 'build', 'outputs'], ['dist/**', '.output/**']);

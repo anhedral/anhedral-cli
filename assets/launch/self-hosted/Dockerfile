@@ -5,6 +5,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 
 FROM app AS api
+ENTRYPOINT ["sh", "api-entrypoint.sh"]
 CMD ["pnpm", "--dir", "apps/api", "start"]
 
 FROM app AS build

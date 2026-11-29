@@ -61,6 +61,13 @@ export const WORKSPACE_NODE_ENGINE = '^22.13.0 || >=24.0.0';
 
 export const PACKAGE_MANAGER = 'pnpm@10.34.5';
 
+export const SELF_HOSTED_DEPENDENCIES = {
+  // renovate: datasource=npm depName=@hono/node-server
+  '@hono/node-server': '2.1.11',
+  // renovate: datasource=npm depName=nitro
+  nitro: '3.0.261103-rc',
+} as const;
+
 export const STACK_DEPENDENCIES = {
   // renovate: datasource=npm depName=postgres
   postgres: '4.1.1',
