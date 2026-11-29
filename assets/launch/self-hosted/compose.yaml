@@ -20,6 +20,15 @@ services:
     command: ["server", "-ip=seaweedfs", "-ip.bind=0.0.0.0", "-dir=/data", "-master.dir=/data", "-filer", "-master.volumeSizeLimitMB=64"]
     volumes:
       - ./data/seaweedfs:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget -qO- http://127.0.0.1:9333/dir/status | grep -q '"Url":"seaweedfs:8080"' &&
+          wget -qO /dev/null http://127.0.0.1:8888/
+      interval: 2s
+      timeout: 3s
+      retries: 45
     ports:
       - "127.0.0.1:${FILER_PORT:-8888}:8888"
   api:
@@ -32,7 +41,7 @@ services:
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
     depends_on:
       postgres: { condition: service_healthy }
-      seaweedfs: { condition: service_started }
+      seaweedfs: { condition: service_healthy }
   web:
     build: { context: ., target: web }
     restart: unless-stopped

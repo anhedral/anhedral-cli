@@ -203,6 +203,8 @@ test('self-hosted init previews and generates project-local service data', () =>
   const result = run(args);
   assert.equal(result.status, 0, result.stderr);
   const compose = parseYaml(readFileSync(path.join(root, 'compose.yaml'), 'utf8'));
+  assert.equal(compose.services.api.depends_on.seaweedfs.condition, 'service_healthy');
+  assert.ok(compose.services.seaweedfs.healthcheck.test[1].includes('/dir/status'));
   for (const [service, mount] of [
     ['postgres', '/var/lib/postgresql/data'],
     ['seaweedfs', '/data'],
