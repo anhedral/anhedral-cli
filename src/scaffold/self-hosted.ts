@@ -106,6 +106,7 @@ export function scaffoldSelfHosted(e: CapabilityEditor, name: string) {
     Dockerfile: 'Dockerfile',
     Caddyfile: 'Caddyfile',
     'README.md': 'README.md.txt',
+    'data/README.md': 'data-readme.md.txt',
   }))
     e.create(dest, launchTemplate('self-hosted/' + asset));
   e.create(
