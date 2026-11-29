@@ -41,11 +41,11 @@ export function scaffoldTanstack(root: CapabilityEditor, name: string, selfHoste
         ? { nitro: '3.0.261103-rc' }
         : {
             '@cloudflare/vite-plugin': ANHEDRAL_STACK_DEPENDENCIES['@cloudflare/vite-plugin'],
-            wrangler: ANHEDRAL_STACK_DEPENDENCIES.wrangler,
           }),
       '@tanstack/router-cli': ANHEDRAL_STACK_DEPENDENCIES['@tanstack/router-cli'],
       '@vitejs/plugin-react': ANHEDRAL_STACK_DEPENDENCIES['@vitejs/plugin-react'],
       vite: ANHEDRAL_STACK_DEPENDENCIES.vite,
+      ...(selfHosted ? {} : { wrangler: ANHEDRAL_STACK_DEPENDENCIES.wrangler }),
       typescript: dev.typescript,
       '@types/node': dev['@types/node'],
       '@types/react': dev['@types/react'],
