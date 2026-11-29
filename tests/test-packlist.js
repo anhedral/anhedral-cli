@@ -126,6 +126,18 @@ const requiredFiles = new Set([
   'assets/launch/oj/runtime.json',
   'assets/launch/oj/OJ.LICENSE',
   ...[
+    'Caddyfile',
+    'Dockerfile',
+    'README.md.txt',
+    'api-entrypoint.sh',
+    'application.server.ts',
+    'compose.yaml',
+    'data-readme.md.txt',
+    'environment.ts',
+    'server.ts',
+    'vite.config.ts',
+  ].map((name) => `assets/launch/self-hosted/${name}`),
+  ...[
     'minimal-server.ts.txt',
     'minimal-application.server.ts.txt',
     'request-context.ts.txt',
@@ -309,7 +321,6 @@ try {
       file.path === 'docs/ui.md' ||
       file.path === 'docs/capabilities.md' ||
       file.path === 'docs/assets/anhedral-stack.svg' ||
-      file.path === 'docs/assets/anhedral-stack-light.svg' ||
       file.path === 'docs/stack-standard.md' ||
       file.path === 'docs/software-factory.md' ||
       file.path === 'docs/verification.md';
