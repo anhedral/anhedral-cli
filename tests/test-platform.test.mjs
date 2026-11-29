@@ -180,3 +180,23 @@ test(
     }
   },
 );
+
+test('self-hosted upload keeps authored data and omits both Compose mounts without gitignore', async (t) => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'anhedral-compose-source-')));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeFile(join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9');
+  for (const dir of ['postgres', 'seaweedfs', 'fixtures']) {
+    await mkdir(join(root, 'data', dir), { recursive: true });
+    await writeFile(join(root, 'data', dir, 'file'), 'fixture');
+  }
+  for (const hosting of ['managed', 'self-hosted']) {
+    await writeFile(
+      join(root, 'anhedral.json'),
+      JSON.stringify({ standard: { hosting }, setup: { cliVersion: '0.25.0' } }),
+    );
+    const { paths } = await packageSource(root);
+    assert.ok(paths.includes('data/fixtures/file'));
+    for (const dir of ['postgres', 'seaweedfs'])
+      assert.equal(paths.includes('data/' + dir + '/file'), hosting === 'managed');
+  }
+});

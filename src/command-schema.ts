@@ -199,6 +199,13 @@ const catalogPins = {
   description: 'Use the CLI release’s exact baseline pins without registry lookup.',
 };
 const INIT_OPTIONS: readonly CommandOption[] = [
+  {
+    flag: '--target',
+    value: 'target',
+    arity: 'required',
+    choices: ['self-hosted'],
+    description: 'Generate the single-server web, API, PostgreSQL and SeaweedFS project.',
+  },
   catalogPins,
   { flag: '--skip-install', description: 'Write source without installing dependencies.' },
   { flag: '--git', description: 'Initialize a local Git repository.' },
@@ -789,6 +796,7 @@ export const COMMANDS: Readonly<Record<string, CommandDefinition>> = {
       'init my-app',
       'init my-app --dry-run --json',
       'init my-app --skip-install --no-git',
+      'init my-app --target self-hosted',
     ],
     note: 'Generated source belongs to you. Application features, authentication, payments and hosting are your responsibility. Init never provisions or deploys resources.',
   },

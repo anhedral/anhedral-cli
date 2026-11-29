@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const root = new URL('./', import.meta.url);
 const { logos, glyphs } = JSON.parse(readFileSync(new URL('stack-logos.json', root), 'utf8'));
-export const stackSize = { width: 1120, height: 536 };
+export const stackSize = { width: 1120, height: 648 };
 
 export function renderStack(light = false) {
   const surface = light ? '#ffffff' : '#252524';
@@ -34,11 +34,11 @@ export function renderStack(light = false) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="${ink}">
   <title id="title">Anhedral Stack</title>
-  <desc id="desc">Start with a blank Turborepo. Add TanStack Start, WXT, Expo and Electron clients in any order. They share a Hono API with Better Auth and Drizzle ORM on Neon Postgres. Select private R2 storage and per-account Durable Objects with hibernating WebSockets for event sync.</desc>
+  <desc id="desc">Start with a blank Turborepo. Add TanStack Start, WXT, Expo and Electron clients in any order. They share a Hono API with Better Auth and Drizzle ORM on Neon Postgres. Select private R2 storage and per-account Durable Objects with hibernating WebSockets for event sync. The self-hosted target runs Caddy, web, API, PostgreSQL and SeaweedFS with Docker Compose.</desc>
   <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L6 4L1 7" stroke="${line}" stroke-width="1.3" fill="none"/></marker></defs>
   <image href="data:image/svg+xml;base64,${wordmark}" x="44" y="30" width="248" height="32"/>
   <text x="308" y="61" font-size="30" fill="${muted}">Stack</text>
-  <text x="44" y="94" font-size="19" fill="${muted}">Start with a blank Turborepo · anhedral init my-app</text>
+  <text x="44" y="94" font-size="19" fill="${muted}">Managed stack · anhedral init my-app</text>
   <g transform="translate(0 -24)">
   <g fill="none" stroke="${line}" stroke-width="1.6" stroke-linejoin="round">
     <path d="M348 214H370Q378 214 378 222V388Q378 396 370 396H348"/>
@@ -54,6 +54,10 @@ ${card(772, 139, [logos['cloudflare.com'], glyph('r2')], 'File storage', 'Privat
 ${card(772, 321, [logos['cloudflare.com']], 'Hibernating WebSockets', 'One Durable Object per account', 'add client-sync')}
   </g>
   <text x="44" y="507" font-size="17" fill="${muted}">Optional additions: Commander CLI · Stripe payments · RevenueCat purchases · RealtimeKit calls</text>
+  <rect x="44" y="536" width="1032" height="88" rx="10" fill="${surface}" stroke="${border}"/>
+  <text x="66" y="568" font-size="22" font-weight="600">Self-hosted · Docker Compose</text>
+  <text x="66" y="600" font-size="17" fill="${muted}">Caddy · TanStack Start · Hono · PostgreSQL · SeaweedFS</text>
+  <text x="660" y="586" font-family="Menlo,Consolas,monospace" font-size="15">anhedral init my-app --target self-hosted</text>
 </svg>\n`;
 }
 

@@ -10,6 +10,12 @@ const progressiveCompositionSchema = sourceCompositionSchema.extend({
   identity: z.enum(['none', 'better-auth-d1-v1', 'better-auth-neon-v1']),
   capabilities: z.partialRecord(z.enum(CAPABILITY_IDS), z.string().nullable()),
 });
+export const selfHostedCompositionSchema = progressiveCompositionSchema.extend({
+  contractVersion: z.literal(4),
+  target: z.literal('self-hosted'),
+  identity: z.literal('better-auth-postgres-v1'),
+  capabilities: z.record(z.enum(['web', 'api', 'db', 'auth', 'storage', 'hosting']), z.string()),
+});
 export const launchCompositionSchema = z.discriminatedUnion('contractVersion', [
   sourceCompositionSchema,
   progressiveCompositionSchema,

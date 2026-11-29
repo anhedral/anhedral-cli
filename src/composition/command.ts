@@ -17,6 +17,7 @@ import {
 import { CapabilityEditor } from './editor.js';
 import { pinGeneratedDependencies } from '../scaffold/resolve-dependencies.js';
 import { installRecipes } from './recipes.js';
+import { selfHostedStatus } from '../scaffold/self-hosted.js';
 import { normalizeOjFoundation } from '../scaffold/tanstack.js';
 import { GENERATOR_VERSION } from '../version.js';
 import {
@@ -92,6 +93,11 @@ export function assertPublicWorkspace(
     throw publicScopeError(command);
   }
   const project = editor.json('anhedral.json');
+  if (project.standard?.hosting === 'self-hosted')
+    throw commandArgumentError(
+      command,
+      'This self-hosted project includes editable web, API, PostgreSQL and SeaweedFS source. Managed source recipes do not support this target.',
+    );
   if (
     project.capabilities?.installed?.some(
       (id: unknown) => typeof id !== 'string' || !Object.hasOwn(CAPABILITIES, id),
@@ -218,10 +224,13 @@ export async function runCapabilityCommand(
     if (action === 'list') result = { stack: ANHEDRAL_STACK, resourcesProvisionedByCli: false };
     else {
       const root = projectRoot(process.cwd());
-      assertPublicWorkspace(root, false, 'stack');
       const e = new CapabilityEditor(root, {});
-      const state = readState(e);
-      result = publicStackState(root, state);
+      if (e.json('anhedral.json').standard?.hosting === 'self-hosted') {
+        result = selfHostedStatus(root);
+      } else {
+        assertPublicWorkspace(root, false, 'stack');
+        result = publicStackState(root, readState(e));
+      }
       if (action === 'doctor' && !result.sourceReady) process.exitCode = 1;
     }
   } else {
