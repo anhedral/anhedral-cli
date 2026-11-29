@@ -4,4 +4,4 @@ Anhedral generated this directory for your self-hosted app. PostgreSQL stores th
 
 **Do not delete this directory or its contents.** Deleting them removes the local database and uploads.
 
-**Do not commit this directory to Git.** It can contain private user data. See the [project README](../README.md) for backup instructions.
+**Do not commit the PostgreSQL or SeaweedFS data directories to Git.** Both can contain private user data. Keep this README with the project source. See the [project README](../README.md) for backup instructions.

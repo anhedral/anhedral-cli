@@ -21,7 +21,7 @@ const components = {
   db: ['packages/db/src/schema.ts', 'packages/db/drizzle/0000_better_auth.sql'],
   auth: ['apps/api/src/auth.ts'],
   storage: ['apps/api/src/features/storage.ts'],
-  hosting: ['compose.yaml', 'Dockerfile', 'Caddyfile'],
+  hosting: ['compose.yaml', 'Dockerfile', 'Caddyfile', 'api-entrypoint.sh'],
 };
 
 export function selfHostedStatus(root: string) {
