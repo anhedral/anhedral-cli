@@ -309,7 +309,6 @@ try {
       file.path === 'docs/ui.md' ||
       file.path === 'docs/capabilities.md' ||
       file.path === 'docs/assets/anhedral-stack.svg' ||
-      file.path === 'docs/assets/anhedral-stack-light.svg' ||
       file.path === 'docs/stack-standard.md' ||
       file.path === 'docs/software-factory.md' ||
       file.path === 'docs/verification.md';

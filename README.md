@@ -5,10 +5,7 @@
 
 Start with a blank pnpm/Turborepo workspace and add the clients and services your app needs. Generated applications are editable source.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/anhedral-stack.svg">
-  <img src="docs/assets/anhedral-stack-light.svg" alt="TanStack Start, Expo, Electron and WXT clients share a Hono API with Better Auth and Drizzle on Neon Postgres. R2 stores private files. Durable Objects deliver account events over hibernating WebSockets.">
-</picture>
+![Anhedral Stack grouped by workspace, applications, shared UI, API and data model, Cloudflare services, payments, and the five-service Docker Compose stack.](docs/assets/anhedral-stack.svg)
 
 ## Build a project
 
