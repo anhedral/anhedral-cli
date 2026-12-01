@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { assertPublishedModules } from '../scripts/checks/repository-boundaries.mjs';
 import { spawnSyncPortable } from '../scripts/spawn-command.mjs';
-import { parseNpmPackJson } from './support/npm-pack.js';
+import { parseNpmPackJson } from '../scripts/release/npm-pack.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');

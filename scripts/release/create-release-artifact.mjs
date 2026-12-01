@@ -1,3 +1,4 @@
+import { parseNpmPackJson } from './npm-pack.mjs';
 import { assertPublishedModules } from '../checks/repository-boundaries.mjs';
 import { releaseDirectory } from './release-directory.mjs';
 import { packagePlugin } from '../plugin/package-plugin.mjs';
@@ -33,15 +34,6 @@ if (source.status !== 0 || !/^[a-f0-9]{40}$/.test(sourceRevision))
   throw new Error('Release artifact requires an exact Git source revision');
 const npmCache = mkdtempSync(path.join(tmpdir(), 'anhedral-release-pack-'));
 
-function parsePackJson(output) {
-  const start = output.indexOf('[');
-  const end = output.lastIndexOf(']');
-  if (start < 0 || end <= start) {
-    throw new Error(`npm pack did not emit a JSON array:\n${output}`);
-  }
-  return JSON.parse(output.slice(start, end + 1));
-}
-
 function digest(contents, algorithm, encoding) {
   return createHash(algorithm).update(contents).digest(encoding);
 }
@@ -70,7 +62,7 @@ try {
     );
   }
 
-  const packed = parsePackJson(String(result.stdout ?? ''));
+  const packed = parseNpmPackJson(String(result.stdout ?? ''));
   if (packed.length !== 1) {
     throw new Error(`Expected one packed artifact, received ${packed.length}`);
   }
