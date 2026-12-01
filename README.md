@@ -28,7 +28,7 @@ Use `add cli` for a TypeScript Commander executable, `add payment` for Stripe, `
 
 Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
 
-Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](docs/capabilities.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.25.0/examples).
+Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](docs/capabilities.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.26.0/examples).
 
 Init and add resolve compatible stable dependencies at generation time and write exact pins. Use `--catalog-pins` to reproduce the catalog baseline.
 
@@ -37,6 +37,8 @@ For an existing project, run `anhedral stack update --dry-run --human` to compar
 Upgrading from 0.22.1? Replace `add r2` with `add storage` and `add stripe` with `add payment`. Existing projects keep their R2 and Stripe configuration.
 
 ### Command reference
+
+**Upgrading from 0.25.x.** Switch scripts that call Platform commands, such as `anhedral deploy plan`, to `anhedral-platform deploy plan`. Existing credentials and project links carry over. Source commands still use `anhedral`.
 
 For source commands, run `pnpm dlx anhedral@latest <command>`. For Platform commands, run `npm exec --package=anhedral@latest -- anhedral-platform <command>`. Both executables support `help <command>`.
 
