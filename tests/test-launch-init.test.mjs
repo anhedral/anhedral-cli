@@ -7,9 +7,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const cli = path.resolve('dist/bin.js');
+const platformClient = path.resolve('dist/platform-bin.js');
 const workspace = mkdtempSync(path.join(tmpdir(), 'anhedral-launch-tests-'));
-const run = (args, cwd = workspace) =>
-  spawnSync(process.execPath, [cli, ...args], {
+const run = (args, cwd = workspace, executable = cli) =>
+  spawnSync(process.execPath, [executable, ...args], {
     cwd,
     encoding: 'utf8',
     timeout: 30000,
@@ -179,7 +180,7 @@ test('init preserves an existing ignore file and refuses existing applications',
 test('new starter declares upload-compatible generator metadata without claiming hosting admission', () => {
   const root = generate('source-packaging');
   writeFileSync(path.join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
-  const result = run(['source', 'upload', '--dry-run', '--json'], root);
+  const result = run(['source', 'upload', '--dry-run', '--json'], root, platformClient);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(JSON.parse(result.stdout).files > 0);
 });
