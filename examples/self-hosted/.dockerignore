@@ -1,0 +1,8 @@
+data/
+.git
+**/node_modules
+**/.output
+**/.turbo
+**/.env*
+**/.dev.vars*
+.anhedral*

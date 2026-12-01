@@ -134,6 +134,7 @@ const requiredFiles = new Set([
     'compose.yaml',
     'data-readme.md.txt',
     'environment.ts',
+    'eslint.config.mjs',
     'server.ts',
     'vite.config.ts',
   ].map((name) => `assets/launch/self-hosted/${name}`),

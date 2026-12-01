@@ -1,0 +1,40 @@
+{
+  "name": "@workspace/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "tsr generate && tsc --noEmit",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "@tanstack/react-start": "1.169.4",
+    "@tanstack/react-router": "1.170.46",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "@base-ui/react": "1.9.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.5.0",
+    "@workspace/styling": "workspace:*",
+    "better-auth": "1.7.7"
+  },
+  "devDependencies": {
+    "nitro": "3.0.261103-rc",
+    "@tanstack/router-cli": "1.167.46",
+    "@vitejs/plugin-react": "6.2.1",
+    "vite": "8.3.5",
+    "typescript": "5.9.3",
+    "@types/node": "22.20.5",
+    "@types/react": "19.2.10",
+    "@types/react-dom": "19.2.3",
+    "tailwindcss": "4.3.3",
+    "@tailwindcss/postcss": "4.3.3",
+    "eslint": "9.39.5",
+    "@workspace/eslint-config": "workspace:*"
+  }
+}
