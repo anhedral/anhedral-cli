@@ -1,0 +1,22 @@
+{
+  "name": "example-app",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "scripts": {
+    "build": "turbo build --concurrency=1",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "audit:deps": "node scripts/audit-deps.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "db:generate": "pnpm --dir packages/db db:generate",
+    "db:migrate": "docker compose run --rm api pnpm --dir packages/db exec drizzle-kit migrate",
+    "dev": "docker compose up --build"
+  },
+  "devDependencies": {
+    "turbo": "2.11.7"
+  }
+}
