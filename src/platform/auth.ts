@@ -56,7 +56,7 @@ export async function runLogin({
       userCode: saved.device.user_code,
       expiresAt: new Date(saved.expiresAt).toISOString(),
       nextAction:
-        'Approve in your browser, then run anhedral-platform login --resume with the same API origin and credential store.',
+        'Approve in your browser, then run anhedral login --resume with the same API origin and credential store.',
     });
     return;
   }

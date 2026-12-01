@@ -1,7 +1,5 @@
 # Development notes
 
-2026-12-01 — Verified separate source and Platform executables from a local npm tarball. Both use the existing package version. Platform workflow tests used isolated fixtures.
-
 2026-11-29 — Verified self-hosted init with a Compose signup, private upload and fresh sign-in/download after container recreation. The target uses project-local PostgreSQL and SeaweedFS bind mounts.
 
 2026-11-23 — Added a dedicated message watcher connection for the linked project. See the [CLI workflow](../software-factory.md) for subscription, receiver and revocation semantics.

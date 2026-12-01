@@ -57,13 +57,13 @@ export async function runPlatformCommand(
     if (error instanceof z.ZodError)
       throw createPlatformFailure(
         'Platform data or saved context does not match the supported protocol. Preserve saved state and verify the selected context before retrying.',
-        `Run anhedral-platform ${command} --help.`,
+        `Run anhedral ${command} --help.`,
         'context',
       );
     if (error instanceof SyntaxError)
       throw createPlatformFailure(
         'Selected local Platform input is not valid JSON. Preserve saved state and review the selected input before retrying.',
-        `Run anhedral-platform ${command} --help.`,
+        `Run anhedral ${command} --help.`,
         'context',
       );
     if (
@@ -73,7 +73,7 @@ export async function runPlatformCommand(
     )
       throw createPlatformFailure(
         'A required local Platform file is missing or inaccessible. Review the selected working directory, manifest and credential store.',
-        `Run anhedral-platform ${command} --help.`,
+        `Run anhedral ${command} --help.`,
         'context',
       );
     throw error;
@@ -91,7 +91,7 @@ async function runPlatformOperation(
     message: string,
     category: PlatformFailureCategory = 'context',
     retryable = false,
-    nextAction = `Run anhedral-platform ${command} --help.`,
+    nextAction = `Run anhedral ${command} --help.`,
   ) => createPlatformFailure(message, nextAction, category, retryable);
   const options = commandArguments(command, args),
     origin = platformOrigin(options.value('--api-url'));
@@ -236,7 +236,7 @@ async function runPlatformOperation(
           'Saved credential data is not valid JSON. Preserve it and reconcile the selected credential store.',
           'auth',
           false,
-          'Run anhedral-platform login --help.',
+          'Run anhedral login --help.',
         );
       throw error;
     }
@@ -263,7 +263,7 @@ async function runPlatformOperation(
       'Log in to the selected API origin first.',
       'auth',
       false,
-      'Run anhedral-platform login with the same API origin and credential store.',
+      'Run anhedral login with the same API origin and credential store.',
     );
   const token = saved.data.token;
   if (command === 'logout') {
@@ -307,7 +307,7 @@ async function runPlatformOperation(
         'The saved project link does not match the selected API origin and signed-in identity. Preserve it and explicitly link the intended project.',
         'context',
         false,
-        'Run anhedral-platform link --help.',
+        'Run anhedral link --help.',
       );
     const file = options.value('--credential-file');
     emit({
@@ -420,9 +420,7 @@ async function runPlatformOperation(
             .safeParse(await readPrivate(credentialFile(permission.scope)));
           if (!saved.success)
             throw platformFailure(
-              'Connect this project with anhedral-platform reports connect ' +
-                permission.flag +
-                ' first.',
+              'Connect this project with anhedral reports connect ' + permission.flag + ' first.',
             );
           toolToken = saved.data.token;
         }

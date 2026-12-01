@@ -9,8 +9,6 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
 
 [View the stack on the Developers page](https://anhedral.com/developers#stack).
 
-Install the `anhedral` npm package to get both executables. Use `anhedral` for editable project source and `anhedral-platform` for account, project and deployment operations. For example, run `anhedral-platform login` to connect to a configured Platform.
-
 ## Build a project
 
 ```sh
@@ -28,7 +26,7 @@ Use `add cli` for a TypeScript Commander executable, `add payment` for Stripe, `
 
 Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
 
-Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](docs/capabilities.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.26.0/examples).
+Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](docs/capabilities.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.25.0/examples).
 
 Init and add resolve compatible stable dependencies at generation time and write exact pins. Use `--catalog-pins` to reproduce the catalog baseline.
 
@@ -38,25 +36,23 @@ Upgrading from 0.22.1? Replace `add r2` with `add storage` and `add stripe` with
 
 ### Command reference
 
-**Upgrading from 0.25.x.** Switch scripts that call Platform commands, such as `anhedral deploy plan`, to `anhedral-platform deploy plan`. Existing credentials and project links carry over. Source commands still use `anhedral`.
+Use `pnpm dlx anhedral@latest <command>`. For arguments and flags, run `pnpm dlx anhedral@latest help <command>`.
 
-For source commands, run `pnpm dlx anhedral@latest <command>`. For Platform commands, run `npm exec --package=anhedral@latest -- anhedral-platform <command>`. Both executables support `help <command>`.
-
-| Task | Executable | Commands |
-| --- | --- | --- |
-| Generate source | `anhedral` | `init`, `add` |
-| Inspect or update the stack | `anhedral` | `stack list`, `stack status`, `stack doctor`, `stack update` |
-| Manage your session | `anhedral-platform` | `login`, `whoami`, `logout` |
-| Connect a project | `anhedral-platform` | `projects list`, `projects create`, `link`, `unlink` |
-| Contribute to project Messages | `anhedral-platform` | `messages list`, `messages read`, `messages post` |
-| Share handoffs with agents | `anhedral-platform` | `reports brief`, `reports submit`, `reports connect`, `reports dispatch` |
-| Upload source | `anhedral-platform` | `source upload`, `source status` |
-| Configure environment variables | `anhedral-platform` | `env list`, `env set`, `env import` |
-| Prepare a deployment | `anhedral-platform` | `deploy plan`, `deploy prepare`, `deploy status` |
-| Deploy to staging | `anhedral-platform` | `staging deploy`, `staging status` |
-| Publish to production | `anhedral-platform` | `production deploy`, `production status` |
-| Read runtime logs | `anhedral-platform` | `logs` |
-| Get help and shell completions | Either | `help`, `--version`, `completion bash`, `completion zsh` |
+| Task | Commands |
+| --- | --- |
+| Generate source | `init`, `add` |
+| Inspect or update the stack | `stack list`, `stack status`, `stack doctor`, `stack update` |
+| Manage your session | `login`, `whoami`, `logout` |
+| Connect a project | `projects list`, `projects create`, `link`, `unlink` |
+| Contribute to project Messages | `messages list`, `messages read`, `messages post` |
+| Share handoffs with agents | `reports brief`, `reports submit`, `reports connect`, `reports dispatch` |
+| Upload source | `source upload`, `source status` |
+| Configure environment variables | `env list`, `env set`, `env import` |
+| Prepare a deployment | `deploy plan`, `deploy prepare`, `deploy status` |
+| Deploy to staging | `staging deploy`, `staging status` |
+| Publish to production | `production deploy`, `production status` |
+| Read runtime logs | `logs` |
+| Get help and shell completions | `help`, `--version`, `completion bash`, `completion zsh` |
 
 Use the CLI directly or through the Codex and Claude Code plugin. To host on Anhedral, sign in, link a project, upload source, and deploy. [Platform workflow](docs/software-factory.md) · [Stack reference](docs/stack-standard.md)
 

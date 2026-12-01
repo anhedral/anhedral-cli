@@ -59,7 +59,7 @@ async function runProductionOperation(
     (value) => {
       const data = value as Record<string, unknown>;
       if (data.status === 'requested' || data.status === 'already_requested')
-        return `Production deployment requested (${visible((data.deployment as { id: string }).id)}).\nRun anhedral-platform production status to follow publication.`;
+        return `Production deployment requested (${visible((data.deployment as { id: string }).id)}).\nRun anhedral production status to follow publication.`;
       const state = data.production as z.infer<typeof productionStateSchema>;
       return [
         `Production generation ${state.generation}.`,

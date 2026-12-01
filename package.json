@@ -1,7 +1,7 @@
 {
   "name": "anhedral",
-  "version": "0.26.0",
-  "description": "Anhedral source generation CLI and Platform client.",
+  "version": "0.25.0",
+  "description": "The open-source Anhedral API client for building, configuring and deploying apps, with editable source generation.",
   "type": "module",
   "exports": {
     ".": {
@@ -17,7 +17,6 @@
   "sideEffects": false,
   "bin": {
     "anhedral": "dist/bin.js",
-    "anhedral-platform": "dist/platform-bin.js",
     "anhedral-handoff": "assets/handoffs/handoff.mjs"
   },
   "files": [

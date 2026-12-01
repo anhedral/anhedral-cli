@@ -20,7 +20,7 @@ test('root help is compact and detailed topics render existing examples', () => 
   assert.match(commandHelp('init'), /Examples:\n  anhedral init my-app/);
   assert.doesNotMatch(commandHelp('whoami'), /undefined/);
   const upload = commandHelp(['source', 'upload']);
-  assert.match(upload, /Usage: anhedral-platform source upload/);
+  assert.match(upload, /Usage: anhedral source upload/);
   assert.match(upload, /--dry-run/);
   assert.match(commandHelp('deploy plan'), /--manifest <file>/);
   assert.doesNotMatch(commandHelp('deploy prepare'), /--manifest/);

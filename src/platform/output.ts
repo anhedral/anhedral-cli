@@ -86,12 +86,12 @@ export function formatPlatformResult(command: string, result: unknown): string {
           : []),
         ...(data.nextCursor
           ? [
-              `Next: anhedral-platform projects list --cursor ${visible(data.nextCursor)}${data.team ? ` --team ${visible((data.team as { id: string }).id)}` : ''} (with the same API origin and credential store).`,
+              `Next: anhedral projects list --cursor ${visible(data.nextCursor)}${data.team ? ` --team ${visible((data.team as { id: string }).id)}` : ''} (with the same API origin and credential store).`,
             ]
           : []),
       ].join('\n');
     }
-    return `Created project ${visible(data.name)} (${visible(data.projectId)}).\nTeam: ${visible(data.teamId)}.${data.linked ? '\nSaved verified local project link.' : ''}\n${data.linked ? 'Next: anhedral-platform source upload --dry-run' : `Next: anhedral-platform link --project ${visible(data.projectId)} --team ${visible(data.teamId)}`} (with the same API origin and credential store).\nNo source was generated or deployment started.`;
+    return `Created project ${visible(data.name)} (${visible(data.projectId)}).\nTeam: ${visible(data.teamId)}.${data.linked ? '\nSaved verified local project link.' : ''}\n${data.linked ? 'Next: anhedral source upload --dry-run' : `Next: anhedral link --project ${visible(data.projectId)} --team ${visible(data.teamId)}`} (with the same API origin and credential store).\nNo source was generated or deployment started.`;
   }
   if (command === 'link')
     return `Linked to ${visible(data.name)} (${visible(data.projectId)}).\nTeam: ${visible(data.teamId)}.`;
@@ -115,7 +115,7 @@ export function formatPlatformResult(command: string, result: unknown): string {
         `Next: ${visible(item.action)}`,
       ]),
       ...(data.admission && (data.blockers as unknown[] | undefined)?.length === 0
-        ? ['Source is eligible for candidate preparation. Run anhedral-platform deploy prepare.']
+        ? ['Source is eligible for candidate preparation. Run anhedral deploy prepare.']
         : []),
       'No preview or deployment was activated.',
     ].join('\n');
