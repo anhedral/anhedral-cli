@@ -84,7 +84,7 @@ test('same-run candidate admission rejects external runs, other workflows and fi
   const env = {
     CANDIDATE_RUN_ID: '123',
     CURRENT_RUN_ID: '123',
-    CALLER_WORKFLOW: 'anhedral/anhedral-cli/.github/workflows/release-on-main.yml@refs/heads/main',
+    CALLER_WORKFLOW: 'anhedral/cli/.github/workflows/release-on-main.yml@refs/heads/main',
     FINALIZE_ONLY: 'false',
   };
   assert.equal(shell(locate, env).status, 0);
@@ -127,8 +127,8 @@ test('published automatic candidates survive failed finalization and a main adva
   const previous = execFileSync('git', ['rev-parse', 'HEAD^'], { encoding: 'utf8' }).trim();
   const run = {
     id: 123,
-    repository: { full_name: 'anhedral/anhedral-cli' },
-    head_repository: { full_name: 'anhedral/anhedral-cli' },
+    repository: { full_name: 'anhedral/cli' },
+    head_repository: { full_name: 'anhedral/cli' },
     head_branch: 'main',
     head_sha: previous,
     event: 'workflow_dispatch',

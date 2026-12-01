@@ -11,9 +11,9 @@ import { GENERATOR_VERSION as version } from '../dist/version.js';
 const revision = 'a'.repeat(40);
 const integrity =
   'sha512-' + createHash('sha512').update('exact published fixture').digest('base64');
-const metadataUrl = `https://github.com/anhedral/anhedral-cli/releases/download/v${version}/metadata.json`;
+const metadataUrl = `https://github.com/anhedral/cli/releases/download/v${version}/metadata.json`;
 const registryUrl = `https://registry.npmjs.org/anhedral/${version}`;
-const refUrl = `https://api.github.com/repos/anhedral/anhedral-cli/git/ref/tags/v${version}`;
+const refUrl = `https://api.github.com/repos/anhedral/cli/git/ref/tags/v${version}`;
 const metadata = {
   schemaVersion: 1,
   name: 'anhedral',
@@ -83,7 +83,7 @@ test('allows bounded official release asset redirects and validates annotated ta
   const asset =
     'https://release-assets.githubusercontent.com/github-production-release-asset/fixture/metadata.json?signature=fixture';
   const tag = 'b'.repeat(40);
-  const tagUrl = `https://api.github.com/repos/anhedral/anhedral-cli/git/tags/${tag}`;
+  const tagUrl = `https://api.github.com/repos/anhedral/cli/git/tags/${tag}`;
   const f = responses({
     [metadataUrl]: new Response(null, { status: 302, headers: { location: asset } }),
     [asset]: metadata,
@@ -166,7 +166,7 @@ test('binds source SHA to official commit tag, rejects forged, nested or noncomm
     await unavailable(responses({ [refUrl]: { ...reference, object } }).fetch);
   await unavailable(responses({ [refUrl]: { ...reference, ref: 'refs/tags/v99.0.0' } }).fetch);
   const tag = 'b'.repeat(40),
-    tagUrl = `https://api.github.com/repos/anhedral/anhedral-cli/git/tags/${tag}`;
+    tagUrl = `https://api.github.com/repos/anhedral/cli/git/tags/${tag}`;
   for (const target of [
     { tag: `v${version}`, object: { type: 'tag', sha: revision } },
     { tag: 'v99.0.0', object: { type: 'commit', sha: revision } },

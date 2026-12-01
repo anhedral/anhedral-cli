@@ -9,8 +9,8 @@ export function validateRecoveryCandidate(run, jobs, { runId, sourceRevision }) 
   assert.match(runId, /^[1-9]\d*$/);
   assert.match(sourceRevision, /^[a-f0-9]{40}$/);
   assert.equal(String(run.id), runId, 'Candidate run identity differs');
-  assert.equal(run.repository?.full_name, 'anhedral/anhedral-cli');
-  assert.equal(run.head_repository?.full_name, 'anhedral/anhedral-cli');
+  assert.equal(run.repository?.full_name, 'anhedral/cli');
+  assert.equal(run.head_repository?.full_name, 'anhedral/cli');
   assert.equal(run.head_branch, 'main');
   assert.equal(run.head_sha, sourceRevision, 'Candidate source differs');
   assert.equal(run.event, 'workflow_dispatch');
@@ -56,7 +56,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   assert.match(runId ?? '', /^[1-9]\d*$/);
   const api = (suffix) =>
     JSON.parse(
-      execFileSync('gh', ['api', `repos/anhedral/anhedral-cli/actions/runs/${runId}${suffix}`], {
+      execFileSync('gh', ['api', `repos/anhedral/cli/actions/runs/${runId}${suffix}`], {
         encoding: 'utf8',
         maxBuffer: 2 * 1024 * 1024,
       }),

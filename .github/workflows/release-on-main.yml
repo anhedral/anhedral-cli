@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'anhedral/anhedral-cli' && github.ref == 'refs/heads/main'
+    if: github.repository == 'anhedral/cli' && github.ref == 'refs/heads/main'
     name: Require reviewed main commit
     runs-on: ubuntu-latest
     timeout-minutes: 5

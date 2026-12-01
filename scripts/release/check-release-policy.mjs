@@ -197,8 +197,8 @@ function validateReviewedRelease(releaseOnMainWorkflow, releaseWorkflow) {
       '.github/workflows/release.yml: release metadata must match the exact reviewed source revision',
     );
   if (
-    !/^  verify:\n    if: github\.repository == 'anhedral\/anhedral-cli'$/m.test(releaseWorkflow) ||
-    !/^  prepare:\n    if: github\.repository == 'anhedral\/anhedral-cli' && github\.ref == 'refs\/heads\/main'$/m.test(
+    !/^  verify:\n    if: github\.repository == 'anhedral\/cli'$/m.test(releaseWorkflow) ||
+    !/^  prepare:\n    if: github\.repository == 'anhedral\/cli' && github\.ref == 'refs\/heads\/main'$/m.test(
       releaseOnMainWorkflow,
     )
   )
@@ -266,9 +266,7 @@ function validateReviewedRelease(releaseOnMainWorkflow, releaseWorkflow) {
     !candidate.includes('run-id: ${{ steps.candidate.outputs.run_id }}') ||
     !candidate.includes('github-token: ${{ github.token }}') ||
     !candidate.includes('if [ "$CANDIDATE_RUN_ID" != "$CURRENT_RUN_ID" ]; then') ||
-    !candidate.includes(
-      'anhedral/anhedral-cli/.github/workflows/release-on-main.yml@refs/heads/main',
-    ) ||
+    !candidate.includes('anhedral/cli/.github/workflows/release-on-main.yml@refs/heads/main') ||
     !candidate.includes('test "$FINALIZE_ONLY" != "true" || exit 1') ||
     !candidate.includes('test "$FINALIZE_ONLY" = "true" || exit 1') ||
     !candidate.includes('node scripts/release/release-candidate-run.mjs')
@@ -453,7 +451,7 @@ function validatePluginRelease(root, version) {
     );
     if (
       entry?.source?.source !== 'git-subdir' ||
-      entry.source.url !== 'https://github.com/anhedral/anhedral-cli.git' ||
+      entry.source.url !== 'https://github.com/anhedral/cli.git' ||
       entry.source.path !== installPath ||
       entry.source.ref !== `plugin-v${version}` ||
       entry.category !== 'Developer Tools' ||

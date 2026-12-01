@@ -43,7 +43,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.repository == 'anhedral/anhedral-cli'
+    if: github.repository == 'anhedral/cli'
     name: Verify existing CI candidate
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -106,7 +106,7 @@ jobs:
           FINALIZE_ONLY: ${{ inputs.finalize_only }}
         run: |
           if [ -n "$CANDIDATE_RUN_ID" ]; then
-            test "$CALLER_WORKFLOW" = "anhedral/anhedral-cli/.github/workflows/release-on-main.yml@refs/heads/main" || exit 1
+            test "$CALLER_WORKFLOW" = "anhedral/cli/.github/workflows/release-on-main.yml@refs/heads/main" || exit 1
             if [ "$CANDIDATE_RUN_ID" != "$CURRENT_RUN_ID" ]; then
               test "$FINALIZE_ONLY" = "true" || exit 1
               node scripts/release/release-candidate-run.mjs

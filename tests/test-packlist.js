@@ -217,12 +217,12 @@ try {
   const packageJson = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
   const license = readFileSync(path.join(repoRoot, 'LICENSE'), 'utf8');
   assert.equal(packageJson.sideEffects, false);
-  assert.equal(packageJson.homepage, 'https://github.com/anhedral/anhedral-cli#readme');
+  assert.equal(packageJson.homepage, 'https://github.com/anhedral/cli#readme');
   assert.deepEqual(packageJson.repository, {
     type: 'git',
-    url: 'git+https://github.com/anhedral/anhedral-cli.git',
+    url: 'git+https://github.com/anhedral/cli.git',
   });
-  assert.deepEqual(packageJson.bugs, { url: 'https://github.com/anhedral/anhedral-cli/issues' });
+  assert.deepEqual(packageJson.bugs, { url: 'https://github.com/anhedral/cli/issues' });
   assert.equal(packageJson.license, 'Apache-2.0');
   assert.match(license, /Apache License\s+Version 2\.0, January 2004/i);
   assert.match(license, /Grant of Copyright License/i);
@@ -291,9 +291,7 @@ try {
   assert.match(readme, /Generated applications are editable source/);
   assert.doesNotMatch(readme, /does not grant permission to install|separate written agreement/i);
   assert.ok(
-    readme.includes(
-      `https://github.com/anhedral/anhedral-cli/tree/v${packageJson.version}/examples`,
-    ),
+    readme.includes(`https://github.com/anhedral/cli/tree/v${packageJson.version}/examples`),
   );
   assertPackedMarkdownLinks('README.md', readme, files);
   assertPackedMarkdownLinks(

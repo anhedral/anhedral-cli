@@ -43,13 +43,13 @@
     "assets/security",
     "assets/launch"
   ],
-  "homepage": "https://github.com/anhedral/anhedral-cli#readme",
+  "homepage": "https://github.com/anhedral/cli#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anhedral/anhedral-cli.git"
+    "url": "git+https://github.com/anhedral/cli.git"
   },
   "bugs": {
-    "url": "https://github.com/anhedral/anhedral-cli/issues"
+    "url": "https://github.com/anhedral/cli/issues"
   },
   "author": "Anhedral, Inc.",
   "publishConfig": {

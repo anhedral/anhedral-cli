@@ -145,9 +145,7 @@ export async function resolvePublishedCliArtifact(
   try {
     const version = GENERATOR_VERSION;
     const metadata = await request(
-      new URL(
-        `https://github.com/anhedral/anhedral-cli/releases/download/v${version}/metadata.json`,
-      ),
+      new URL(`https://github.com/anhedral/cli/releases/download/v${version}/metadata.json`),
       true,
     );
     if (
@@ -176,7 +174,7 @@ export async function resolvePublishedCliArtifact(
     if (registry.gitHead !== undefined && registry.gitHead !== artifact.sourceRevision)
       throw new ArtifactUnavailableError();
     const ref = await request(
-      new URL(`https://api.github.com/repos/anhedral/anhedral-cli/git/ref/tags/v${version}`),
+      new URL(`https://api.github.com/repos/anhedral/cli/git/ref/tags/v${version}`),
     );
     if (ref.ref !== `refs/tags/v${version}`) throw new ArtifactUnavailableError();
     let target = object(ref.object);
@@ -184,7 +182,7 @@ export async function resolvePublishedCliArtifact(
       if (typeof target.sha !== 'string' || !sourceRevision.test(target.sha))
         throw new ArtifactUnavailableError();
       const tag = await request(
-        new URL(`https://api.github.com/repos/anhedral/anhedral-cli/git/tags/${target.sha}`),
+        new URL(`https://api.github.com/repos/anhedral/cli/git/tags/${target.sha}`),
       );
       if (tag.tag !== `v${version}`) throw new ArtifactUnavailableError();
       target = object(tag.object);

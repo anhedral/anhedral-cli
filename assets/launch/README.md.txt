@@ -29,7 +29,7 @@ pnpm dlx anhedral@latest add storage  # Private files on R2
 pnpm dlx anhedral@latest add payment  # Stripe subscriptions
 ```
 
-After adding a service, follow the environment and migration instructions before running it locally. [Service setup](https://github.com/anhedral/anhedral-cli/blob/v__CLI_VERSION__/docs/capabilities.md#local-setup-and-validation)
+After adding a service, follow the environment and migration instructions before running it locally. [Service setup](https://github.com/anhedral/cli/blob/v__CLI_VERSION__/docs/capabilities.md#local-setup-and-validation)
 
 ## Update the stack
 

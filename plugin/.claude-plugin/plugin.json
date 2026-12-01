@@ -7,8 +7,8 @@
     "name": "Anhedral",
     "email": "support@anhedral.com"
   },
-  "homepage": "https://github.com/anhedral/anhedral-cli#readme",
-  "repository": "https://github.com/anhedral/anhedral-cli",
+  "homepage": "https://github.com/anhedral/cli#readme",
+  "repository": "https://github.com/anhedral/cli",
   "license": "Apache-2.0",
   "keywords": [
     "anhedral-stack",

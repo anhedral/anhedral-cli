@@ -97,7 +97,7 @@ function fixture() {
     save,
     options: {
       metadataPath,
-      repository: 'anhedral/anhedral-cli',
+      repository: 'anhedral/cli',
       releaseSha: 'a'.repeat(40),
       token: 'fixture-private-token',
     },
@@ -150,7 +150,7 @@ function github(fixture) {
   const send = async (url, options) => {
     assert.equal(options.headers.Authorization, 'Bearer fixture-private-token');
     assert.equal(options.redirect, 'error');
-    const route = url.split('/repos/anhedral/anhedral-cli')[1];
+    const route = url.split('/repos/anhedral/cli')[1];
     const body = options.body ? JSON.parse(options.body) : undefined;
     state.calls.push({ route, method: options.method, body });
     const respond = (data, status = 200) => new Response(JSON.stringify(data), { status });

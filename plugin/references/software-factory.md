@@ -36,7 +36,7 @@ static findings and passing tests alone do not prove a path is unused.
 Update the existing owning guide with behavior changes. Keep exact versions and
 defaults in manifests/source, not duplicated narratives. Store dated development,
 audit and verification notes in
-[docs/agent-notes](https://github.com/anhedral/anhedral-cli/tree/main/docs/agent-notes),
+[docs/agent-notes](https://github.com/anhedral/cli/tree/main/docs/agent-notes),
 with revision, checks, failures and remaining gaps. Keep raw reports in ignored
 `.artifacts/`. Historical notes are not current instructions.
 
@@ -44,7 +44,7 @@ Canonical docs live in `docs/`; `pnpm build` refreshes bundled plugin references
 Current generated app guidance lives in `assets/launch/README.md.txt` and `assets/launch/AGENTS.md.txt`. OJ runs development and builds for the single TanStack Start foundation. Preserve shipped
 reference paths, source-generation safety, dependency patch gates, UI provenance,
 licenses and exact-artifact packaging. A build does not publish npm or update an
-installed plugin. See [Contributing](https://github.com/anhedral/anhedral-cli/blob/main/.github/CONTRIBUTING.md)
+installed plugin. See [Contributing](https://github.com/anhedral/cli/blob/main/.github/CONTRIBUTING.md)
 for staging, release identity and validation tiers.
 
 This repository also works as a Git submodule. Its own `pnpm-workspace.yaml`,
@@ -77,9 +77,9 @@ Use `pnpm release:pack` when preparing a standalone release artifact; it builds 
 
 Routine CI compiles the CLI once and runs fast source/security checks and selected
 contract tests. Generated applications are not installed or built in that path.
-Dispatch [CI](https://github.com/anhedral/anhedral-cli/blob/main/.github/workflows/ci.yml) with `runtime_proof` enabled for the
+Dispatch [CI](https://github.com/anhedral/cli/blob/main/.github/workflows/ci.yml) with `runtime_proof` enabled for the
 Anhedral Stack proof and one-day measurements. Broader compatibility and generated
-application matrices remain in [Full validation](https://github.com/anhedral/anhedral-cli/blob/main/.github/workflows/validation.yml).
+application matrices remain in [Full validation](https://github.com/anhedral/cli/blob/main/.github/workflows/validation.yml).
 
 `node scripts/runtime/tanstack-runtime-smoke.mjs` installs a disposable Anhedral Stack
 application and exercises local workerd, SSR/server functions, progressive backend,
@@ -277,7 +277,7 @@ One distribution directory, `plugin/`, serves Codex and Claude Code. Codex reads
 `.claude-plugin/plugin.json` and the same `skills/*/SKILL.md`. Packaging validates
 both manifests against one release identity. Root `.claude-plugin/marketplace.json`
 is the Claude marketplace; add it with `claude plugin marketplace add
-anhedral/anhedral-cli`, then install `anhedral@anhedral`. The existing pinned tag
+anhedral/cli`, then install `anhedral@anhedral`. The existing pinned tag
 predates the Claude files and this cleanup; a coordinated versioned release is
 required before those changes are installable from the public marketplace. Local
 review uses `claude plugin validate --strict plugin`, `claude --plugin-dir plugin`

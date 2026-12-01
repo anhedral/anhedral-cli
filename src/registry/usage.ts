@@ -27,7 +27,7 @@ export function commandHelp(command: string | readonly string[]): string | undef
     .map((option) => `  ${optionHelp(option)}`)
     .join(
       '\n',
-    )}\n${entry.note ? `\n${entry.note}\n` : ''}\nDocs: https://github.com/anhedral/anhedral-cli#readme\n`;
+    )}\n${entry.note ? `\n${entry.note}\n` : ''}\nDocs: https://github.com/anhedral/cli#readme\n`;
 }
 export const STANDARD_USAGE = `Anhedral CLI — source generation and optional Platform access
 
@@ -65,6 +65,6 @@ ${GLOBAL_OPTIONS.map((option) => '  ' + optionHelp(option)).join('\n')}
   -v, --version  Show the CLI version.
 
 Run anhedral <command> --help for options and examples.
-Docs: https://github.com/anhedral/anhedral-cli#readme
-Issues: https://github.com/anhedral/anhedral-cli/issues
+Docs: https://github.com/anhedral/cli#readme
+Issues: https://github.com/anhedral/cli/issues
 `;

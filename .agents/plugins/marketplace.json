@@ -8,7 +8,7 @@
       "name": "anhedral",
       "source": {
         "source": "git-subdir",
-        "url": "https://github.com/anhedral/anhedral-cli.git",
+        "url": "https://github.com/anhedral/cli.git",
         "path": "./plugins/anhedral",
         "ref": "plugin-v0.25.0"
       },

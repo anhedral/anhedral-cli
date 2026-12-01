@@ -100,7 +100,7 @@ async function publishedArtifact() {
   return resolvePublishedCliArtifact({
     fetch: async (input) => {
       const url = String(input);
-      if (url.startsWith('https://github.com/anhedral/anhedral-cli/releases/download/'))
+      if (url.startsWith('https://github.com/anhedral/cli/releases/download/'))
         return Response.json({
           schemaVersion: 1,
           name: 'anhedral',
@@ -120,7 +120,7 @@ async function publishedArtifact() {
         });
       assert.equal(
         url,
-        `https://api.github.com/repos/anhedral/anhedral-cli/git/ref/tags/v${GENERATOR_VERSION}`,
+        `https://api.github.com/repos/anhedral/cli/git/ref/tags/v${GENERATOR_VERSION}`,
       );
       return Response.json({
         ref: `refs/tags/v${GENERATOR_VERSION}`,
