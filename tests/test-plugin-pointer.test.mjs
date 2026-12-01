@@ -20,7 +20,6 @@ test('candidate build coordinates the marketplace pointer without publishing a t
       'scripts/checks/repository-boundaries.mjs',
       'export function checkRepositoryBoundary() {}\n',
     );
-    write('dist/platform-bin.js', '#!/usr/bin/env node\n');
     write('dist/bin.js', '#!/usr/bin/env node\n');
     write('dist/version.js', `export const GENERATOR_VERSION = '${version}';`);
     write(

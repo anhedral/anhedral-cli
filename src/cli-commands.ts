@@ -1,14 +1,27 @@
+import { commandDefinition } from './command-schema.js';
+import { runPlatformCommand } from './platform/command.js';
 import { runStackUpdate } from './composition/update.js';
 import { runCapabilityCommand } from './composition/command.js';
-import { commandArgumentError, commandArguments } from './cli-arguments.js';
+import { commandArgumentError } from './cli-arguments.js';
+import { createReporter, type OutputOptions } from './cli-output.js';
 import { scaffoldLaunchProject, parseAnhedralStackOptions } from './launch.js';
-import type { OutputOptions } from './cli-output.js';
+import { completionScript } from './completion.js';
+import { commandArguments } from './cli-arguments.js';
 
 export async function runCommand(
   command: string,
   args: string[],
   output: OutputOptions,
 ): Promise<void> {
+  if (command === 'completion') {
+    const parsed = commandArguments(command, args);
+    const shell = parsed.positional[0] as 'bash' | 'zsh';
+    const script = completionScript(shell);
+    createReporter(output, () => script.trimEnd()).result({ shell, script });
+    return;
+  }
+  if (commandDefinition(command)?.owner === 'platform')
+    return runPlatformCommand(command, args, output);
   if (command === 'stack' && commandArguments('stack', args).positional[0] === 'update')
     return runStackUpdate(args, output);
   if (command === 'add' || command === 'stack') return runCapabilityCommand(command, args, output);

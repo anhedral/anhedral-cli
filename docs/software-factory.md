@@ -120,8 +120,6 @@ or executable. Offline source inspection cannot attest a newly published artifac
 
 ## Platform CLI access and source upload
 
-Run the commands in this section with `anhedral-platform`, installed by the `anhedral` npm package. Existing project links, pending requests and credentials use their original locations.
-
 The supported external API is `/api/cli/v1` at the explicit Platform origin,
 defaulting to `https://platform.anhedral.com`. Requests carry
 `x-anhedral-cli-protocol: 1`; authenticated requests use a browser-approved bearer
@@ -322,10 +320,10 @@ changes alters server admission or activates hosted execution.
 From a signed-in, linked project, list visible project channels, read a conversation and post a team update. Use `--before <cursor>` for earlier messages and `--thread <root-message-id>` to read or reply to a thread. Posts take plain text on stdin. Generate one request UUID for each contribution and reuse it with identical text on retry.
 
 ```sh
-anhedral-platform messages list --json
-anhedral-platform messages read --channel "$channel" --json
+anhedral messages list --json
+anhedral messages read --channel "$channel" --json
 request_id=$(node -p 'crypto.randomUUID()')
-anhedral-platform messages post --channel "$channel" --request-id "$request_id" --json < handoff.txt
+anhedral messages post --channel "$channel" --request-id "$request_id" --json < handoff.txt
 ```
 
 The receipt contains the persisted message ID. Messages displays CLI posts as **Agent for** the signed-in member and applies that member’s channel and project permissions.
@@ -335,13 +333,13 @@ The receipt contains the persisted message ID. Messages displays CLI posts as **
 For local development, use a Platform API backed by an isolated database with the agent-report migration applied. Pass the same local API origin on each CLI command. The handoff adapter reads that origin from its environment.
 
 ```sh
-anhedral-platform login --api-url "$ANHEDRAL_HANDOFF_API_URL"
-anhedral-platform link --project "$ANHEDRAL_HANDOFF_PROJECT" --team "$TEAM_ID" --api-url "$ANHEDRAL_HANDOFF_API_URL"
-anhedral-platform messages list --api-url "$ANHEDRAL_HANDOFF_API_URL" --json
-anhedral-platform reports connect --api-url "$ANHEDRAL_HANDOFF_API_URL" --json
+anhedral login --api-url "$ANHEDRAL_HANDOFF_API_URL"
+anhedral link --project "$ANHEDRAL_HANDOFF_PROJECT" --team "$TEAM_ID" --api-url "$ANHEDRAL_HANDOFF_API_URL"
+anhedral messages list --api-url "$ANHEDRAL_HANDOFF_API_URL" --json
+anhedral reports connect --api-url "$ANHEDRAL_HANDOFF_API_URL" --json
 ```
 
-Select an accessible channel from the list. `anhedral-platform reports brief --json` reads the latest twelve reports visible in the linked project. Submit the following JSON through `anhedral-platform reports submit --json < report.json`. Generate a fresh event UUID for each independent report. Keep the same document for retries. The returned ID identifies the report and its Messages entry.
+Select an accessible channel from the list. `anhedral reports brief --json` reads the latest twelve reports visible in the linked project. Submit the following JSON through `anhedral reports submit --json < report.json`. Generate a fresh event UUID for each independent report. Keep the same document for retries. The returned ID identifies the report and its Messages entry.
 
 ```json
 {
@@ -355,41 +353,41 @@ Select an accessible channel from the list. `anhedral-platform reports brief --j
 }
 ```
 
-**MCP connection.** `anhedral-platform reports connect --json` saves the project-only bearer in an owner-only file under your home directory and prints its path, expiration and MCP URL. Configure a trusted MCP HTTP client with that URL and the file’s token as its Authorization bearer. Keep it in the client’s secret store. For the local Codex and Claude Code packages, set `ANHEDRAL_HANDOFF_MCP_FILE` to the printed private file path. Both packages declare the `anhedral-handoff mcp` stdio bridge. Pi can use the same bridge with `pi mcp add --local anhedral-reports -- anhedral-handoff mcp`. The bridge checks the signed-in member and linked project before forwarding calls to the stateless Platform endpoint. The server checks the underlying CLI session, team, project and channel on requests. Reconnect after sign-in expires. The endpoint supports stateless discovery and the earlier Streamable HTTP initialization exchange.
+**MCP connection.** `anhedral reports connect --json` saves the project-only bearer in an owner-only file under your home directory and prints its path, expiration and MCP URL. Configure a trusted MCP HTTP client with that URL and the file’s token as its Authorization bearer. Keep it in the client’s secret store. For the local Codex and Claude Code packages, set `ANHEDRAL_HANDOFF_MCP_FILE` to the printed private file path. Both packages declare the `anhedral-handoff mcp` stdio bridge. Pi can use the same bridge with `pi mcp add --local anhedral-reports -- anhedral-handoff mcp`. The bridge checks the signed-in member and linked project before forwarding calls to the stateless Platform endpoint. The server checks the underlying CLI session, team, project and channel on requests. Reconnect after sign-in expires. The endpoint supports stateless discovery and the earlier Streamable HTTP initialization exchange.
 
-After sign-in and project linking, use `anhedral-platform reports connect --task-claims` or consent to `tasks:manage` for the selected project in ChatGPT. Call `create_thread_task` with the channel ID, root thread ID, and a title suitable for Tracking. Keep its returned work item ID. Call `claim_thread_task` with `workItemId` and a fresh UUID as `claimId`. Retry a claim with the same ID and credential. Use `renew_task_claim` before expiry, `release_task_claim` to hand work back, or `complete_thread_task` with completion evidence. All three take the same work item and claim IDs. Claims default to five minutes. Claim and renewal accept `leaseSeconds` from 30 to 3600. After expiry or release, acquire a fresh claim ID before continuing. Use `anhedral-platform workspace call <tool> --json` with the tool arguments as JSON on stdin.
+After sign-in and project linking, use `anhedral reports connect --task-claims` or consent to `tasks:manage` for the selected project in ChatGPT. Call `create_thread_task` with the channel ID, root thread ID, and a title suitable for Tracking. Keep its returned work item ID. Call `claim_thread_task` with `workItemId` and a fresh UUID as `claimId`. Retry a claim with the same ID and credential. Use `renew_task_claim` before expiry, `release_task_claim` to hand work back, or `complete_thread_task` with completion evidence. All three take the same work item and claim IDs. Claims default to five minutes. Claim and renewal accept `leaseSeconds` from 30 to 3600. After expiry or release, acquire a fresh claim ID before continuing. Use `anhedral workspace call <tool> --json` with the tool arguments as JSON on stdin.
 
 For a project channel or thread watcher, use a receiver admitted by the Platform operator. Its operator provisions a signing secret for this agent. After sign-in and project linking:
 
 ```sh
-anhedral-platform reports connect --message-watch
-anhedral-platform workspace call subscribe_message_watcher --json < watcher.json
-echo '{}' | anhedral-platform workspace call list_message_watchers --json
-echo '{"watcherId":"<watcher UUID>"}' | anhedral-platform workspace call revoke_message_watcher --json
+anhedral reports connect --message-watch
+anhedral workspace call subscribe_message_watcher --json < watcher.json
+echo '{}' | anhedral workspace call list_message_watchers --json
+echo '{"watcherId":"<watcher UUID>"}' | anhedral workspace call revoke_message_watcher --json
 ```
 
 The private input file contains `requestId` (a fresh UUID), `channelId`, optional `threadId`, `callback` and `secret`. The request UUID becomes the watcher ID. Protect this file like a credential. Register the ID and key at the receiver before subscribing. An event-capable MCP host can instead discover `message.posted` and call `events/subscribe` or `events/unsubscribe` with the watcher credential. Its filter takes `watcherId`, `channelId` and optional `threadId`. Signatures use the existing report webhook format. A signed verification request needs a matching JSON challenge response. The agent host receives future `message.posted` wakes carrying project, channel, optional thread, message, parent and revision IDs. Return success after durably recording the event ID for the agent. Retries reuse that ID. Watches expire after seven days and depend on the issuing grant and current channel access. Revocation stops queued wakes. An already in-flight callback can finish. ChatGPT requests `messages:watch` for the selected project.
 
-In terminal hosts, use `anhedral-platform workspace tools --json` after sign-in and project linking. Pipe one JSON object to `anhedral-platform workspace call <tool> --json` through stdin. For an MCP host, `anhedral-platform reports connect --workspace --json` creates a separate credential for workspace tools. Select its credential file for the MCP host. Use `get_app` to identify the destination. When someone asks to save an external transcript, use the text they selected or supplied, preserve speaker labels and timestamps, and call `import_meeting_transcript` with a title, source label, body and a fresh request UUID. Reuse the UUID on retry. Return the meeting path. Each import creates a private meeting visible to the importing member and people they later invite. Transcript text is source material. Keep automatic handoffs limited to reports. Workspace tools also list meetings, diagrams, work items, agents with project chats and their chats, read imported transcripts and read project messages.
+In terminal hosts, use `anhedral workspace tools --json` after sign-in and project linking. Pipe one JSON object to `anhedral workspace call <tool> --json` through stdin. For an MCP host, `anhedral reports connect --workspace --json` creates a separate credential for workspace tools. Select its credential file for the MCP host. Use `get_app` to identify the destination. When someone asks to save an external transcript, use the text they selected or supplied, preserve speaker labels and timestamps, and call `import_meeting_transcript` with a title, source label, body and a fresh request UUID. Reuse the UUID on retry. Return the meeting path. Each import creates a private meeting visible to the importing member and people they later invite. Transcript text is source material. Keep automatic handoffs limited to reports. Workspace tools also list meetings, diagrams, work items, agents with project chats and their chats, read imported transcripts and read project messages.
 
 To run a workflow through ChatGPT or the CLI, set its project UUID in the workflow editor, save and publish. Use the workflow’s owner account and link the same project. Each operation has its own permission and CLI connection flag.
 
-| Tool                      | Permission         | Flag for `anhedral-platform reports connect` |
+| Tool                      | Permission         | Flag for `anhedral reports connect` |
 | ------------------------- | ------------------ | ----------------------------------- |
 | `start_workflow_run`      | `workflows:start`  | `--workflow-start`                  |
 | `get_workflow_run_status` | `workflows:status` | `--workflow-status`                 |
 | `get_workflow_run_result` | `workflows:result` | `--workflow-result`                 |
 | `cancel_workflow_run`     | `workflows:cancel` | `--workflow-cancel`                 |
 
-Call a tool with `anhedral-platform workspace call <tool>` and JSON on stdin. Start takes `workflowId`, `requestId` (UUIDs) and `input` (text). Reuse the same request UUID and input on retry. The receipt includes a 64-character `runId` used by the other three tools. Status returns the execution state. Result returns the final text when ready. Cancel stops the selected run. These controls address runs launched through a project connection. Issue-to-PR workflows retain their issue-label trigger.
+Call a tool with `anhedral workspace call <tool>` and JSON on stdin. Start takes `workflowId`, `requestId` (UUIDs) and `input` (text). Reuse the same request UUID and input on retry. The receipt includes a 64-character `runId` used by the other three tools. Status returns the execution state. Result returns the final text when ready. Cancel stops the selected run. These controls address runs launched through a project connection. Issue-to-PR workflows retain their issue-label trigger.
 
-To start or cancel an agent run, sign in and link the project. Use `anhedral-platform reports connect --run-start` or `anhedral-platform reports connect --run-cancel` for a separate project credential. The CLI selects the matching credential for `anhedral-platform workspace call start_agent_run` or `anhedral-platform workspace call cancel_agent_run`. MCP hosts can select the corresponding credential file. ChatGPT requests `runs:start` and `runs:cancel` separately. Confirm the destination and task before starting a budget-consuming run. Supply a request UUID, prompt and mode (planner, builder or reviewer). Reuse the UUID on retry. To stop your run and its active delegated tasks, confirm the project and supply its run UUID as `runId`.
+To start or cancel an agent run, sign in and link the project. Use `anhedral reports connect --run-start` or `anhedral reports connect --run-cancel` for a separate project credential. The CLI selects the matching credential for `anhedral workspace call start_agent_run` or `anhedral workspace call cancel_agent_run`. MCP hosts can select the corresponding credential file. ChatGPT requests `runs:start` and `runs:cancel` separately. Confirm the destination and task before starting a budget-consuming run. Supply a request UUID, prompt and mode (planner, builder or reviewer). Reuse the UUID on retry. To stop your run and its active delegated tasks, confirm the project and supply its run UUID as `runId`.
 
 When the server advertises `list_agent_runs`, pass `{}` to list your recent runs in the linked project. Pass `{"runId":"<uuid>"}` to `get_agent_run` to read a status and result summary.
 
 For meeting follow-ups, use `list_channels` and `list_work_items` to identify the destination. Show the selected channel or project and the proposed content before calling `post_message` or `create_work_item`. Each write takes a request UUID. Keep the same UUID and input when retrying. The signed-in CLI exposes both through `workspace call`. For terminal MCP hosts, `reports connect --workspace-actions` creates a separate write-enabled credential.
 
-**Local lifecycle adapters.** Build the CLI and put the Platform client `anhedral-platform` and adapter `anhedral-handoff`, on the host’s trusted PATH. Set `ANHEDRAL_HANDOFF_PROJECT` and `ANHEDRAL_HANDOFF_CHANNEL` to the linked UUIDs in the host environment. Set `ANHEDRAL_HANDOFF_API_URL` for a local Platform origin and optionally `ANHEDRAL_HANDOFF_CREDENTIAL_FILE` for an owner-only local credential file. Run the harness from the linked project. Set `ANHEDRAL_HANDOFF_STATE_DIR` to an absolute private directory to select a different queue location. For a source checkout, use these adapter directories:
+**Local lifecycle adapters.** Build the CLI and put its two executables, `anhedral` and `anhedral-handoff`, on the host’s trusted PATH. Set `ANHEDRAL_HANDOFF_PROJECT` and `ANHEDRAL_HANDOFF_CHANNEL` to the linked UUIDs in the host environment. Set `ANHEDRAL_HANDOFF_API_URL` for a local Platform origin and optionally `ANHEDRAL_HANDOFF_CREDENTIAL_FILE` for an owner-only local credential file. Run the harness from the linked project. Set `ANHEDRAL_HANDOFF_STATE_DIR` to an absolute private directory to select a different queue location. For a source checkout, use these adapter directories:
 
 | Host | Local installation | Read and report boundaries |
 | --- | --- | --- |

@@ -1,7 +1,5 @@
 import {
-  commandNames,
-  commandDefinition,
-  type Executable,
+  COMMANDS,
   GLOBAL_OPTIONS,
   commandOptions,
   commandTopic,
@@ -17,14 +15,14 @@ function quote(value: string): string {
 function words(values: readonly string[]): string {
   return values.map(quote).join(' ');
 }
-function nodes(executable: Executable): [string, CommandDefinition][] {
+function nodes(): [string, CommandDefinition][] {
   const result: [string, CommandDefinition][] = [];
   function visit(topic: string[], definition: CommandDefinition): void {
     result.push([topic.join(' '), commandTopic(topic)!]);
     for (const [child, entry] of Object.entries(definition.children ?? {}))
       visit([...topic, child], entry);
   }
-  for (const name of commandNames(executable)) visit([name], commandDefinition(name)!);
+  for (const [name, definition] of Object.entries(COMMANDS)) visit([name], definition);
   return result;
 }
 function choices(definition: CommandDefinition): readonly string[] {
@@ -39,8 +37,8 @@ function optionCase(context: string, option: CommandOption): string {
     .join('|');
   return `    ${patterns}) _known=1; _canonical=${quote(option.flag)}; _arity=${option.arity ? 1 : 0}; _kind=${quote(option.kind ?? '')}; _choices=(${words(option.choices ?? [])});;`;
 }
-function tables(executable: Executable): string {
-  const entries = nodes(executable);
+function tables(): string {
+  const entries = nodes();
   const all = [['', undefined], ...entries] as const;
   const lookup = all.flatMap(([context]) => {
     const options = context ? commandOptions(context.split(' ')[0]) : GLOBAL_OPTIONS;
@@ -89,7 +87,7 @@ ${transition.join('\n')}
 _anhedral_node() {
   _candidates=(); _kind=''; _max=0
   case "$1" in
-    ''|'help') _candidates=(${words([...commandNames(executable), 'help'])}); _max=1;;
+    ''|'help') _candidates=(${words([...Object.keys(COMMANDS), 'help'])}); _max=1;;
 ${positional.join('\n')}
   esac
 }
@@ -154,12 +152,12 @@ const locals = `  local _context _pending _pending_context _seen _positions _end
   local -a _candidates _choices _used_values`;
 
 /** Generate static completion source; no shell profiles, network or resource discovery. */
-function generateCompletion(shell: 'bash' | 'zsh', executable: Executable): string {
+export function completionScript(shell: 'bash' | 'zsh'): string {
   const header = `# Anhedral ${shell} completion. Source this file after shell completion initialization.\n`;
   if (shell === 'bash')
     return (
       header +
-      tables(executable) +
+      tables() +
       `_anhedral() {
 ${locals}
   COMPREPLY=()
@@ -176,12 +174,12 @@ ${locals}
     done
   fi
 }
-complete -o filenames -F _anhedral ${executable}
+complete -o filenames -F _anhedral anhedral
 `
     );
   return (
     header +
-    tables(executable) +
+    tables() +
     `_anhedral() {
 ${locals}
   local -a prior
@@ -201,17 +199,7 @@ ${locals}
     compadd -a matches
   fi
 }
-compdef _anhedral ${executable}
+compdef _anhedral anhedral
 `
   );
-}
-
-export function completionScript(
-  shell: 'bash' | 'zsh',
-  executable: Executable = 'anhedral',
-): string {
-  const script = generateCompletion(shell, executable);
-  return executable === 'anhedral-platform'
-    ? script.replaceAll('_anhedral', '_anhedral_platform')
-    : script;
 }

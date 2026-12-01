@@ -11,24 +11,16 @@ const bash = path.join(root, 'completion.bash'),
   zsh = path.join(root, 'completion.zsh');
 writeFileSync(bash, completionScript('bash'));
 writeFileSync(zsh, completionScript('zsh'));
-for (const shell of ['bash', 'zsh'])
-  writeFileSync(path.join(root, shell + '-platform'), completionScript(shell, 'anhedral-platform'));
 const quote = (value) => "'" + value.replaceAll("'", "'\"'\"'") + "'";
 const available = (shell) => spawnSync(shell, ['-c', ':']).status === 0;
 const hasBash = available('bash'),
   hasZsh = available('zsh');
 function run(shell, args, body = '') {
-  const source =
-    args[0] === 'anhedral-platform'
-      ? path.join(root, shell + '-platform')
-      : shell === 'bash'
-        ? bash
-        : zsh;
-  const handler = args[0] === 'anhedral-platform' ? '_anhedral_platform' : '_anhedral';
+  const source = shell === 'bash' ? bash : zsh;
   const setup =
     shell === 'bash'
-      ? `COMP_WORDS=(${args.map(quote).join(' ')}); COMP_CWORD=$((${args.length}-1)); ${handler}; printf '%s\\n' "\${COMPREPLY[@]}"`
-      : `compdef() { :; }; compadd() { print -rl -- "\${matches[@]}"; }; _files() { print -r -- "files:$*"; }; source "$1"; words=(${args.map(quote).join(' ')}); CURRENT=${args.length}; ${handler}`;
+      ? `COMP_WORDS=(${args.map(quote).join(' ')}); COMP_CWORD=$((${args.length}-1)); _anhedral; printf '%s\\n' "\${COMPREPLY[@]}"`
+      : `compdef() { :; }; compadd() { print -rl -- "\${matches[@]}"; }; _files() { print -r -- "files:$*"; }; source "$1"; words=(${args.map(quote).join(' ')}); CURRENT=${args.length}; _anhedral`;
   const result = spawnSync(
     shell,
     ['-c', `${shell === 'bash' ? 'source "$1"; ' : ''}${body}${setup}`, '--', source],
@@ -66,17 +58,13 @@ test(
   { skip: !hasBash },
   () => {
     assert.ok(run('bash', ['anhedral', '']).includes('init'));
-    assert.ok(run('bash', ['anhedral-platform', '--quiet', 'source', 'u']).includes('upload'));
+    assert.ok(run('bash', ['anhedral', '--quiet', 'source', 'u']).includes('upload'));
     assert.ok(
-      run('bash', [
-        'anhedral-platform',
-        'deploy',
-        '--api-url',
-        'https://example.test',
-        'p',
-      ]).includes('plan'),
+      run('bash', ['anhedral', 'deploy', '--api-url', 'https://example.test', 'p']).includes(
+        'plan',
+      ),
     );
-    assert.deepEqual(run('bash', ['anhedral-platform', 'help', 'source', 'u']), ['upload']);
+    assert.deepEqual(run('bash', ['anhedral', 'help', 'source', 'u']), ['upload']);
   },
 );
 test('Bash completes capabilities and avoids consumed names', { skip: !hasBash }, () => {
@@ -105,7 +93,7 @@ test(
   'Bash exposes contextual flags, aliases and excludes used/conflicting flags',
   { skip: !hasBash },
   () => {
-    const prepare = run('bash', ['anhedral-platform', 'deploy', 'prepare', '--']);
+    const prepare = run('bash', ['anhedral', 'deploy', 'prepare', '--']);
     assert.ok(prepare.includes('--api-url'));
     assert.ok(!prepare.includes('--manifest'));
     assert.ok(!run('bash', ['anhedral', 'init', '--git', '--']).includes('--no-git'));
@@ -121,17 +109,15 @@ test(
     assert.deepEqual(run('bash', ['anhedral', '--cwd', 'project']), ['project directory']);
     assert.deepEqual(run('bash', ['anhedral', '-c', 'project']), ['project directory']);
     assert.deepEqual(run('bash', ['anhedral', 'init', 'project']), ['project directory']);
-    assert.deepEqual(
-      run('bash', ['anhedral-platform', 'deploy', 'plan', '--manifest', 'manifest']),
-      ['manifest file.json'],
-    );
-    assert.deepEqual(run('bash', ['anhedral-platform', 'whoami', '--credential-file=manifest']), [
+    assert.deepEqual(run('bash', ['anhedral', 'deploy', 'plan', '--manifest', 'manifest']), [
+      'manifest file.json',
+    ]);
+    assert.deepEqual(run('bash', ['anhedral', 'whoami', '--credential-file=manifest']), [
       '--credential-file=manifest file.json',
     ]);
-    assert.deepEqual(
-      run('bash', ['anhedral-platform', 'deploy', 'plan', '--manifest', '=', 'manifest']),
-      ['manifest file.json'],
-    );
+    assert.deepEqual(run('bash', ['anhedral', 'deploy', 'plan', '--manifest', '=', 'manifest']), [
+      'manifest file.json',
+    ]);
   },
 );
 test(
@@ -140,23 +126,17 @@ test(
   () => {
     assert.deepEqual(run('bash', ['anhedral', 'init', '--', '--j']), []);
     assert.deepEqual(
-      run('bash', [
-        'anhedral-platform',
-        'source',
-        '--api-url',
-        '$(touch completion-executed)',
-        'u',
-      ]),
+      run('bash', ['anhedral', 'source', '--api-url', '$(touch completion-executed)', 'u']),
       ['upload'],
     );
     assert.equal(existsSync(path.join(root, 'completion-executed')), false);
   },
 );
 test('zsh completes nested verbs, values and contextual flags', { skip: !hasZsh }, () => {
-  assert.deepEqual(run('zsh', ['anhedral-platform', '--quiet', 'source', 'u']), ['upload']);
+  assert.deepEqual(run('zsh', ['anhedral', '--quiet', 'source', 'u']), ['upload']);
   assert.deepEqual(run('zsh', ['anhedral', 'add', 'back']), ['backend']);
   assert.ok(!run('zsh', ['anhedral', '']).includes('ui'));
-  const prepare = run('zsh', ['anhedral-platform', 'deploy', 'prepare', '--']);
+  const prepare = run('zsh', ['anhedral', 'deploy', 'prepare', '--']);
   assert.ok(prepare.includes('--api-url'));
   assert.ok(!prepare.includes('--manifest'));
   assert.ok(
@@ -169,19 +149,17 @@ for (const shell of ['bash', 'zsh']) {
     `${shell} completes project commands and operation-specific options offline`,
     { skip: !available(shell) },
     () => {
-      assert.ok(!run(shell, ['anhedral', '']).includes('projects'));
-      assert.ok(run(shell, ['anhedral-platform', '']).includes('projects'));
-      assert.deepEqual(run(shell, ['anhedral-platform', 'projects', '']), ['list', 'create']);
-      assert.deepEqual(run(shell, ['anhedral-platform', 'help', 'projects', 'c']), ['create']);
-      assert.deepEqual(
-        run(shell, ['anhedral-platform', 'projects', '--team', 'fixture-team', 'l']),
-        ['list'],
-      );
-      const create = run(shell, ['anhedral-platform', 'projects', 'create', '--']);
+      assert.ok(run(shell, ['anhedral', '']).includes('projects'));
+      assert.deepEqual(run(shell, ['anhedral', 'projects', '']), ['list', 'create']);
+      assert.deepEqual(run(shell, ['anhedral', 'help', 'projects', 'c']), ['create']);
+      assert.deepEqual(run(shell, ['anhedral', 'projects', '--team', 'fixture-team', 'l']), [
+        'list',
+      ]);
+      const create = run(shell, ['anhedral', 'projects', 'create', '--']);
       assert.ok(create.includes('--name'));
       assert.ok(create.includes('--link'));
       assert.ok(!create.includes('--cursor'));
-      const list = run(shell, ['anhedral-platform', 'projects', 'list', '--']);
+      const list = run(shell, ['anhedral', 'projects', 'list', '--']);
       assert.ok(list.includes('--limit'));
       assert.ok(!list.includes('--name'));
     },

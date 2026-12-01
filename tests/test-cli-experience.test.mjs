@@ -8,32 +8,14 @@ import path from 'node:path';
 // This suite can also prove the retained, installed tarball's entrypoint.
 const cli = path.resolve(process.env.ANHEDRAL_CLI_BIN ?? 'dist/bin.js');
 const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'anhedral-cli-experience-')));
-const invoke = (entry, args) =>
-  spawnSync(process.execPath, [entry, ...args], {
+const run = (...args) =>
+  spawnSync(process.execPath, [cli, ...args], {
     cwd: root,
     encoding: 'utf8',
     timeout: 15000,
     env: { ...process.env, CI: '1', NO_COLOR: '1' },
   });
 
-const run = (...args) => invoke(cli, args);
-const platform = (...args) => invoke(path.join(path.dirname(cli), 'platform-bin.js'), args);
-
-test('executables reject commands owned by the other client before doing any work', () => {
-  for (const [call, command, destination] of [
-    [run, 'deploy', 'anhedral-platform'],
-    [platform, 'init', 'anhedral'],
-  ]) {
-    for (const args of [[command], ['help', command], [command, '--help']]) {
-      const failure = call(...args, '--json');
-      assert.equal(failure.status, 1);
-      assert.equal(JSON.parse(failure.stderr).nextAction, `Run ${destination} ${command} --help.`);
-    }
-  }
-  assert.doesNotMatch(run('--help').stdout, /deploy|login/);
-  assert.match(platform('--help').stdout, /deploy/);
-  assert.doesNotMatch(platform('--help').stdout, /anhedral init/);
-});
 test.after(() => rmSync(root, { recursive: true, force: true }));
 
 test('public help is compact, contextual and requires no workspace or authentication', () => {
@@ -45,10 +27,10 @@ test('public help is compact, contextual and requires no workspace or authentica
     ['source', 'upload', '--help'],
     ['help', 'source', 'upload'],
   ]) {
-    const result = platform(...args);
+    const result = run(...args);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Examples:/);
-    assert.match(result.stdout, /anhedral-platform source upload --dry-run/);
+    assert.match(result.stdout, /anhedral source upload --dry-run/);
     assert.doesNotMatch(result.stdout, /undefined/);
   }
   for (const args of [
@@ -56,7 +38,7 @@ test('public help is compact, contextual and requires no workspace or authentica
     ['deploy', 'plan', 'garbage', '--help'],
     ['help', 'deploy', 'plan', 'garbage'],
   ]) {
-    const result = platform(...args, '--json');
+    const result = run(...args, '--json');
     assert.equal(result.status, 1);
     assert.equal(result.stdout, '');
     assert.equal(JSON.parse(result.stderr).code, 'INVALID_ARGUMENT');
@@ -85,14 +67,12 @@ test('init flag ordering and end-of-options preserve the same public plan shape'
 });
 
 test('Platform preserves implicit JSON and honors quiet, explicit JSON and opt-in human output', () => {
-  assert.equal(platform('unlink').stdout, '{"status":"unlinked"}\n');
-  const quiet = platform('unlink', '--quiet');
+  assert.equal(run('unlink').stdout, '{"status":"unlinked"}\n');
+  const quiet = run('unlink', '--quiet');
   assert.equal(quiet.status, 0, quiet.stderr);
   assert.equal(quiet.stdout + quiet.stderr, '');
-  assert.deepEqual(JSON.parse(platform('unlink', '--quiet', '--json').stdout), {
-    status: 'unlinked',
-  });
-  const human = platform('unlink', '--human');
+  assert.deepEqual(JSON.parse(run('unlink', '--quiet', '--json').stdout), { status: 'unlinked' });
+  const human = run('unlink', '--human');
   assert.equal(human.status, 0, human.stderr);
   assert.match(human.stdout, /Removed the local project link/);
 });
@@ -104,7 +84,7 @@ test('typed usage errors fail before credentials, preserve stderr and numeric ex
     ['whoami', '--api-url'],
     ['whoami', '--credential-file'],
   ]) {
-    const result = platform(...args, '--json');
+    const result = run(...args, '--json');
     assert.equal(result.status, 1, result.stderr);
     assert.equal(result.stdout, '');
     const error = JSON.parse(result.stderr);

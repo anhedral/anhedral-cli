@@ -12,7 +12,7 @@ import { readPrivate, writePrivate } from '../../dist/platform/state.js';
 const [action, harness, session] = process.argv.slice(2);
 const project = process.env.ANHEDRAL_HANDOFF_PROJECT,
   channel = process.env.ANHEDRAL_HANDOFF_CHANNEL;
-const bin = fileURLToPath(new URL('../../dist/platform-bin.js', import.meta.url));
+const bin = fileURLToPath(new URL('../../dist/bin.js', import.meta.url));
 const flags = ['--json'];
 if (process.env.ANHEDRAL_HANDOFF_API_URL)
   flags.push('--api-url', process.env.ANHEDRAL_HANDOFF_API_URL);
