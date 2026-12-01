@@ -387,9 +387,11 @@ try {
     );
   }
 
-  const binEntry = packed.files.find((file) => file.path === 'dist/bin.js');
-  assert.ok(binEntry, 'packlist should describe dist/bin.js');
-  assert.notEqual(binEntry.mode & 0o111, 0, 'dist/bin.js should be executable');
+  for (const entry of ['dist/bin.js', 'dist/platform-bin.js']) {
+    const bin = packed.files.find((file) => file.path === entry);
+    assert.ok(bin, `packlist should describe ${entry}`);
+    assert.notEqual(bin.mode & 0o111, 0, `${entry} should be executable`);
+  }
 
   console.log(`Packlist policy passed: ${files.length} files, ${packed.size} packed bytes`);
 } finally {

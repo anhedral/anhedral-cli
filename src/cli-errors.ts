@@ -1,3 +1,4 @@
+import { executableFor } from './command-schema.js';
 import { CliArgumentError } from './cli-arguments.js';
 import { PostCommitError } from './transactions/transaction.js';
 
@@ -60,7 +61,7 @@ export function describeFailure(error: unknown, command?: string) {
   return {
     error: error instanceof Error ? error.message : String(error),
     code,
-    nextAction: `Run anhedral ${command && /^[a-z-]+$/.test(command) ? command + ' ' : ''}--help.`,
+    nextAction: `Run ${executableFor(command ?? '')} ${command && /^[a-z-]+$/.test(command) ? command + ' ' : ''}--help.`,
     category: 'internal' as const,
     retryable: false,
   };

@@ -159,6 +159,15 @@ try {
     existsSync(path.join(installRoot, 'node_modules/anhedral/assets/patches/LICENSE.braces')),
   );
   assert.equal(packageJson.bin.anhedral, 'dist/bin.js');
+  assert.equal(packageJson.bin['anhedral-platform'], 'dist/platform-bin.js');
+  assert.match(
+    run(
+      process.execPath,
+      [path.join(installRoot, 'node_modules/anhedral/dist/platform-bin.js'), '--help'],
+      installRoot,
+    ).stdout,
+    /anhedral-platform <command>/,
+  );
   assert.equal(packageJson.types, './dist/index.d.ts');
   assert.ok(packageJson.dependencies.zod, 'portable schemas require Zod in production installs');
   assert.equal(

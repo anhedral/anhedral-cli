@@ -19,7 +19,7 @@ export function createPlatformRequest({
     message: string,
     category: PlatformFailureCategory = 'context',
     retryable = false,
-    nextAction = `Run anhedral ${command} --help.`,
+    nextAction = `Run anhedral-platform ${command} --help.`,
   ) => createPlatformFailure(message, nextAction, category, retryable);
   return async (path: string, method: string, body?: unknown, token?: string, team?: string) => {
     let response: Response;
@@ -51,8 +51,8 @@ export function createPlatformRequest({
         'network',
         true,
         command === 'projects' && operation === 'create'
-          ? 'Retry anhedral projects create with the same name, summary, team, API origin, credential store and working directory, omitting --new to reuse the saved request.'
-          : `Retry anhedral ${command} with the same API origin, working directory and options to resume.`,
+          ? 'Retry anhedral-platform projects create with the same name, summary, team, API origin, credential store and working directory, omitting --new to reuse the saved request.'
+          : `Retry anhedral-platform ${command} with the same API origin, working directory and options to resume.`,
       );
     }
     const data: unknown = await readSourceBounded(
@@ -95,7 +95,7 @@ export function createPlatformRequest({
       throw platformFailure(
         admissionProblem ??
           (response.status === 401
-            ? 'CLI login expired or was revoked. Run anhedral login.'
+            ? 'CLI login expired or was revoked. Run anhedral-platform login.'
             : response.status === 409
               ? command === 'deploy'
                 ? 'Deployment plan is stale or inputs conflict. Review deploy plan --new.'
@@ -138,10 +138,10 @@ export function createPlatformRequest({
               : 'network',
         response.status === 429 || response.status >= 500,
         response.status === 401
-          ? 'Run anhedral login with the same API origin and credential store.'
+          ? 'Run anhedral-platform login with the same API origin and credential store.'
           : response.status === 403 && command === 'production'
-            ? 'Run anhedral production status and review current production permissions and the team approval policy in Platform.'
-            : `Run anhedral ${command} --help.`,
+            ? 'Run anhedral-platform production status and review current production permissions and the team approval policy in Platform.'
+            : `Run anhedral-platform ${command} --help.`,
       );
     }
     return data;

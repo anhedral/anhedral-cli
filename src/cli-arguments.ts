@@ -1,4 +1,10 @@
-import { COMMANDS, commandDefinition, commandOptions, commandTopic } from './command-schema.js';
+import {
+  executableFor,
+  COMMANDS,
+  commandDefinition,
+  commandOptions,
+  commandTopic,
+} from './command-schema.js';
 
 export class CliArgumentError extends Error {
   constructor(
@@ -129,15 +135,18 @@ function collectArguments(command: string, input: readonly string[]) {
       const display = /^--?[a-z-]{1,64}$/.test(flag) ? `: ${flag}` : '';
       throw new CliArgumentError(
         `Unknown ${command} option${display}.${recommendation ? ` Did you mean ${recommendation}?` : ''}`,
-        `Run anhedral ${command} --help.`,
+        `Run ${executableFor(command)} ${command} --help.`,
       );
     }
     if (options.has(option.flag) && !option.repeatable)
-      throw new CliArgumentError(`Specify ${option.flag} once.`, `Run anhedral ${command} --help.`);
+      throw new CliArgumentError(
+        `Specify ${option.flag} once.`,
+        `Run ${executableFor(command)} ${command} --help.`,
+      );
     if (separator >= 0 && !option.arity)
       throw new CliArgumentError(
         'This option does not accept an inline value.',
-        `Run anhedral ${command} --help.`,
+        `Run ${executableFor(command)} ${command} --help.`,
       );
     const values = options.get(option.flag) ?? [];
     if (option.arity) {
@@ -146,13 +155,13 @@ function collectArguments(command: string, input: readonly string[]) {
         if (option.arity === 'required' || separator >= 0)
           throw new CliArgumentError(
             `Supply a value for ${option.flag}.`,
-            `Run anhedral ${command} --help.`,
+            `Run ${executableFor(command)} ${command} --help.`,
           );
       } else {
         if (option.choices && !option.choices.includes(value))
           throw new CliArgumentError(
             `Choose ${option.choices.join(', ')} for ${option.flag}.`,
-            `Run anhedral ${command} --help.`,
+            `Run ${executableFor(command)} ${command} --help.`,
           );
         values.push(value);
         if (separator < 0) index++;
@@ -183,7 +192,7 @@ export function validateCommand(command: string | undefined, args: readonly stri
         recommendation = child ? suggest(child, choices) : undefined;
       throw new CliArgumentError(
         `Choose ${topic.join(' ')} ${choices.join(', ')}.${recommendation ? ` Did you mean ${recommendation}?` : ''}`,
-        `Run anhedral ${topic.join(' ')} --help.`,
+        `Run ${executableFor(topic[0])} ${topic.join(' ')} --help.`,
       );
     }
     topic = [...topic, child];
@@ -194,12 +203,12 @@ export function validateCommand(command: string | undefined, args: readonly stri
   if (positional.length < (shape?.min ?? 0) || positional.length > (shape?.max ?? 0))
     throw new CliArgumentError(
       `Expected ${shape?.name ?? 'no extra arguments'} for ${topic.join(' ')}.`,
-      `Run anhedral ${topic.join(' ')} --help.`,
+      `Run ${executableFor(topic[0])} ${topic.join(' ')} --help.`,
     );
   if (shape?.choices && positional.some((value) => !shape.choices!.includes(value)))
     throw new CliArgumentError(
       `Choose ${shape.choices.join(', ')} for ${shape.name}.`,
-      `Run anhedral ${topic.join(' ')} --help.`,
+      `Run ${executableFor(topic[0])} ${topic.join(' ')} --help.`,
     );
   for (const group of [
     ...(definition.conflicts ?? []),
@@ -210,7 +219,7 @@ export function validateCommand(command: string | undefined, args: readonly stri
     if (used.length > 1)
       throw new CliArgumentError(
         `Choose one of ${group.join(', ')}.`,
-        `Run anhedral ${topic.join(' ')} --help.`,
+        `Run ${executableFor(topic[0])} ${topic.join(' ')} --help.`,
       );
   }
 }
@@ -236,7 +245,10 @@ export function inlineArguments(command: string | undefined, args: readonly stri
     const flag = argument.slice(0, separator),
       value = argument.slice(separator + 1);
     if (!value || value.startsWith('-'))
-      throw new CliArgumentError(`Supply a value for ${flag}.`, `Run anhedral ${command} --help.`);
+      throw new CliArgumentError(
+        `Supply a value for ${flag}.`,
+        `Run ${executableFor(command)} ${command} --help.`,
+      );
     result.push(flag, value);
   }
   return result;
@@ -255,5 +267,5 @@ export function commandArguments(command: string, input: readonly string[]) {
 }
 
 export function commandArgumentError(command: string, message: string): CliArgumentError {
-  return new CliArgumentError(message, `Run anhedral ${command} --help.`);
+  return new CliArgumentError(message, `Run ${executableFor(command)} ${command} --help.`);
 }

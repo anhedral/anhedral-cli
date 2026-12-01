@@ -90,7 +90,7 @@ export function sourceViolations(file, source, options = {}) {
           targetModule.startsWith('contracts/') ||
           policy.platformModules.includes(targetModule) ||
           clientShared.has(targetModule);
-      if (!client && module !== 'cli-commands')
+      if (!client && module !== 'platform-bin')
         allowed &&= !policy.platformModules.includes(targetModule);
     } else if (allowed) {
       allowed = builtins.has(reference) || policy.runtimeDependencies.includes(reference);

@@ -71,7 +71,7 @@ export async function runStagingCommand(
     (value) => {
       const data = value as Record<string, unknown>;
       if (data.status === 'requested' || data.status === 'already_requested')
-        return `Staging deployment requested (${visible((data.deployment as { id: string }).id)}).\nRun anhedral staging status to follow preparation.`;
+        return `Staging deployment requested (${visible((data.deployment as { id: string }).id)}).\nRun anhedral-platform staging status to follow preparation.`;
       const state = data.staging as z.infer<typeof stagingStateSchema>;
       return [
         `Staging generation ${state.generation}.`,
