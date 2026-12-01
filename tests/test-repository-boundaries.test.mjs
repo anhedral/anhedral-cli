@@ -37,6 +37,7 @@ test('private imports cannot bypass boundaries through types, re-exports or comp
 });
 test('generation, transport and Platform client keep distinct dependency layers', () => {
   for (const [file, source] of [
+    ['src/cli-commands.ts', 'import "./platform/command.js";'],
     ['src/standard.ts', 'import "./platform/command.js";'],
     ['src/platform/command.ts', 'import "../composition/recipes.js";'],
     ['src/contracts/deployment.ts', 'export * from "../platform/state.js";'],
@@ -44,7 +45,7 @@ test('generation, transport and Platform client keep distinct dependency layers'
     ['src/platform/state.ts', 'import "stripe";'],
   ])
     assert.ok(sourceViolations(file, source).length, file);
-  assert.deepEqual(sourceViolations('src/cli-commands.ts', 'import "./platform/command.js";'), []);
+  assert.deepEqual(sourceViolations('src/platform-bin.ts', 'import "./platform/command.js";'), []);
   assert.deepEqual(
     sourceViolations('src/platform/command.ts', 'import "../contracts/cli-transport.js";'),
     [],

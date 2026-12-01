@@ -185,7 +185,9 @@ export async function runDeploy({
         : 'This source is not eligible for candidate preparation.',
       'conflict',
       false,
-      issue ? visible(issue.action) : 'Review anhedral deploy plan output before preparing.',
+      issue
+        ? visible(issue.action)
+        : 'Review anhedral-platform deploy plan output before preparing.',
     );
   }
   const requestId = state.prepareRequestId ?? randomUUID();

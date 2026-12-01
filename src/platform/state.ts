@@ -10,7 +10,7 @@ import { trustedLinuxCredentialHelper } from './credential-helper.js';
 export type PlatformFailureCategory = ConstructorParameters<typeof CliFailure>[3];
 export const platformFailure = (
   message: string,
-  nextAction = 'Run anhedral login --help.',
+  nextAction = 'Run anhedral-platform login --help.',
   category: PlatformFailureCategory = 'context',
   retryable = false,
 ) => new CliFailure(message, 'PLATFORM_ACCESS_FAILED', nextAction, category, retryable);
@@ -21,7 +21,7 @@ export function platformOrigin(value = 'https://platform.anhedral.com') {
   } catch {
     throw new CliArgumentError(
       'Choose a valid HTTPS API origin with --api-url.',
-      'Run anhedral login --help.',
+      'Run anhedral-platform login --help.',
     );
   }
   if (
@@ -35,7 +35,7 @@ export function platformOrigin(value = 'https://platform.anhedral.com') {
   )
     throw new CliArgumentError(
       'Choose an HTTPS API origin (literal loopback is allowed for local testing).',
-      'Run anhedral login --help.',
+      'Run anhedral-platform login --help.',
     );
   return url.origin;
 }
@@ -93,7 +93,7 @@ export async function readPrivate(path: string): Promise<unknown | null> {
   } catch {
     throw platformFailure(
       'Saved Platform state is not valid JSON. Preserve the file and reconcile the selected context.',
-      'Run anhedral whoami --context --help.',
+      'Run anhedral-platform whoami --context --help.',
     );
   }
 }

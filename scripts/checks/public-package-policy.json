@@ -2,6 +2,8 @@
   "runtimeDependencies": ["ignore", "jsonc-parser", "semver", "tinyglobby", "yaml", "zod"],
   "modules": [
     "bin",
+    "cli-entry",
+    "platform-bin",
     "bounded-file",
     "cli-arguments",
     "cli-commands",

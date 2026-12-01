@@ -802,6 +802,17 @@ export const COMMANDS: Readonly<Record<string, CommandDefinition>> = {
   },
 };
 
+export type Executable = 'anhedral' | 'anhedral-platform';
+export function executableFor(command: string | undefined): Executable {
+  return commandDefinition(command)?.owner === 'platform' ? 'anhedral-platform' : 'anhedral';
+}
+
+export function commandNames(executable: Executable): string[] {
+  return Object.keys(COMMANDS).filter(
+    (name) => name === 'completion' || executableFor(name) === executable,
+  );
+}
+
 /** Complete topic lookup; leaf options are contextual while parser acceptance stays compatible. */
 export function commandTopic(topic: readonly string[]): CommandDefinition | undefined {
   let definition = commandDefinition(topic[0]);

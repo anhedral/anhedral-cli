@@ -55,7 +55,7 @@ export async function runProjects({
   }
   if (!selectedTeam)
     throw platformFailure(
-      'No team is selected. Run anhedral projects list to discover available teams, then use --team <uuid>.',
+      'No team is selected. Run anhedral-platform projects list to discover available teams, then use --team <uuid>.',
     );
   await withProjectLock(stateDir, async () => {
     const journalPath = join(stateDir, 'project-create.json');

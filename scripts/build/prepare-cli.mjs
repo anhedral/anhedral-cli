@@ -5,11 +5,13 @@ import { ANHEDRAL_STACK } from '../../dist/composition/catalog.js';
 import { GENERATOR_VERSION } from '../../dist/version.js';
 
 checkRepositoryBoundary();
-const entry = fileURLToPath(new URL('../../dist/bin.js', import.meta.url));
-if (!readFileSync(entry, 'utf8').startsWith('#!/usr/bin/env node\n')) {
-  throw new Error('Compiled CLI must preserve its Node.js shebang');
+for (const name of ['bin', 'platform-bin']) {
+  const entry = fileURLToPath(new URL(`../../dist/${name}.js`, import.meta.url));
+  if (!readFileSync(entry, 'utf8').startsWith('#!/usr/bin/env node\n')) {
+    throw new Error('Compiled CLI must preserve its Node.js shebang');
+  }
+  chmodSync(entry, 0o755);
 }
-chmodSync(entry, 0o755);
 // Ship the same registry and standard with the independently installable plugin.
 const references = new URL('../../plugin/references/', import.meta.url);
 mkdirSync(references, { recursive: true });
