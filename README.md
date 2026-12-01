@@ -7,6 +7,8 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
 
 ![Anhedral Stack grouped by workspace, applications, shared UI, API and data model, Cloudflare services, payments, and the five-service Docker Compose stack.](docs/assets/anhedral-stack.svg)
 
+[View the stack on the Developers page](https://anhedral.com/developers#stack).
+
 ## Build a project
 
 ```sh
