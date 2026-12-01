@@ -40,6 +40,7 @@ export async function packageSource(root: string) {
   const directoryFlags = constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW;
   const files = new Map<string, Uint8Array>();
   let bytes = 0;
+  let selfHosted = false;
   type Rule = { base: string; matcher: ReturnType<typeof ignore> };
   async function walk(handle: FileHandle, relative: string, rules: Rule[]) {
     const directory = await anchoredDirectory(handle);
@@ -65,12 +66,15 @@ export async function packageSource(root: string) {
         },
       ];
     }
-    for (const entry of (await readdir(directory, { withFileTypes: true })).sort((a, b) =>
-      a.name.localeCompare(b.name),
+    for (const entry of (await readdir(directory, { withFileTypes: true })).sort(
+      (a, b) =>
+        Number(b.name === 'anhedral.json') - Number(a.name === 'anhedral.json') ||
+        a.name.localeCompare(b.name),
     )) {
       const path = relative ? `${relative}/${entry.name}` : entry.name;
       if (
         /^(?:\.env|\.dev\.vars|\.anhedral$)/i.test(entry.name) ||
+        (selfHosted && /^data\/(?:postgres|seaweedfs)(?:\/|$)/.test(path)) ||
         excludedSource.test(path) ||
         generatedSource.test(path) ||
         secretSource.test(path) ||
@@ -139,6 +143,12 @@ export async function packageSource(root: string) {
         throw platformFailure('Source changed during packaging. Retry after saving your files.');
       if (sourceContainsCredential(content) || localCredentialMaterial(content))
         throw platformFailure('Source contains credential material. Remove it before uploading.');
+      if (path === 'anhedral.json') {
+        const project = JSON.parse(content.toString('utf8'));
+        selfHosted =
+          project?.standard?.hosting === 'self-hosted' ||
+          project?.composition?.target === 'self-hosted';
+      }
       files.set(path, content);
       setSourceExecutable(files, path, Boolean(info.mode & 0o111));
     }

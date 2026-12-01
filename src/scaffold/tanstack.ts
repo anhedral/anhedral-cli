@@ -2,13 +2,17 @@ import { readFileSync } from 'node:fs';
 
 import type { Capability } from '../composition/catalog.js';
 import { CapabilityEditor, fingerprint } from '../composition/editor.js';
-import { ANHEDRAL_STACK_DEPENDENCIES, WEB_DEPENDENCIES } from '../dependencies.js';
+import {
+  SELF_HOSTED_DEPENDENCIES,
+  ANHEDRAL_STACK_DEPENDENCIES,
+  WEB_DEPENDENCIES,
+} from '../dependencies.js';
 import { secureWorkspacePolicy } from '../pnpm-policy.js';
 import { resourceName } from '../render.js';
 import { json, launchTemplate, put, workerConfig } from './files.js';
 
 /** The launch foundation is a web service; Hono owns application services and data. */
-export function scaffoldTanstack(root: string, name: string): void {
+export function scaffoldTanstack(root: CapabilityEditor, name: string, selfHosted = false): void {
   const app = 'apps/web';
   const web = WEB_DEPENDENCIES.dependencies!;
   const dev = WEB_DEPENDENCIES.devDependencies!;
@@ -19,8 +23,10 @@ export function scaffoldTanstack(root: string, name: string): void {
     type: 'module',
     scripts: {
       test: 'node --experimental-strip-types --test tests/*.test.mjs',
-      ...ojScripts,
-      typecheck: 'wrangler types && tsr generate && tsc --noEmit',
+      ...(selfHosted
+        ? { dev: 'vite dev', build: 'vite build', start: 'node .output/server/index.mjs' }
+        : ojScripts),
+      typecheck: (selfHosted ? '' : 'wrangler types && ') + 'tsr generate && tsc --noEmit',
       lint: 'eslint . --max-warnings 0',
     },
     dependencies: {
@@ -35,11 +41,15 @@ export function scaffoldTanstack(root: string, name: string): void {
       '@workspace/styling': 'workspace:*',
     },
     devDependencies: {
-      '@cloudflare/vite-plugin': ANHEDRAL_STACK_DEPENDENCIES['@cloudflare/vite-plugin'],
+      ...(selfHosted
+        ? { nitro: SELF_HOSTED_DEPENDENCIES.nitro }
+        : {
+            '@cloudflare/vite-plugin': ANHEDRAL_STACK_DEPENDENCIES['@cloudflare/vite-plugin'],
+          }),
       '@tanstack/router-cli': ANHEDRAL_STACK_DEPENDENCIES['@tanstack/router-cli'],
       '@vitejs/plugin-react': ANHEDRAL_STACK_DEPENDENCIES['@vitejs/plugin-react'],
       vite: ANHEDRAL_STACK_DEPENDENCIES.vite,
-      wrangler: ANHEDRAL_STACK_DEPENDENCIES.wrangler,
+      ...(selfHosted ? {} : { wrangler: ANHEDRAL_STACK_DEPENDENCIES.wrangler }),
       typescript: dev.typescript,
       '@types/node': dev['@types/node'],
       '@types/react': dev['@types/react'],
@@ -50,10 +60,11 @@ export function scaffoldTanstack(root: string, name: string): void {
       '@workspace/eslint-config': 'workspace:*',
     },
   });
-  json(root, `${app}/wrangler.jsonc`, {
-    ...workerConfig(resourceName(name, 'web'), 'src/server.ts', '2026-11-02'),
-    services: [],
-  });
+  if (!selfHosted)
+    json(root, `${app}/wrangler.jsonc`, {
+      ...workerConfig(resourceName(name, 'web'), 'src/server.ts', '2026-11-02'),
+      services: [],
+    });
   json(root, `${app}/tsconfig.json`, {
     compilerOptions: {
       target: 'ES2022',
@@ -83,7 +94,7 @@ export function scaffoldTanstack(root: string, name: string): void {
     `import { config } from '@workspace/eslint-config/react-internal';
 export default [
   ...config,
-  { ignores: ['dist/**', '.wrangler/**', 'src/routeTree.gen.ts', 'worker-configuration.d.ts'] },
+  { ignores: ['dist/**', ${selfHosted ? "'.output/**', '.nitro/**', " : ''}'.wrangler/**', 'src/routeTree.gen.ts', 'worker-configuration.d.ts'] },
 ];
 `,
   );
@@ -143,7 +154,13 @@ export function cn(...values: ClassValue[]) {
     'src/styles.css': 'styles.css.txt',
   };
   for (const [destination, source] of Object.entries(files))
-    put(root, `${app}/${destination}`, launchTemplate(source));
+    put(
+      root,
+      `${app}/${destination}`,
+      selfHosted && source === 'styles.css.txt'
+        ? launchTemplate(source).replace("'tailwindcss'", "'tailwindcss/index.css'")
+        : launchTemplate(source),
+    );
   put(root, `${app}/public/robots.txt`, 'User-agent: *\nAllow: /\n');
   put(
     root,
