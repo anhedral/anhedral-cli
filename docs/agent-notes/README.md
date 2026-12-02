@@ -6,21 +6,21 @@
 
 2026-11-29 — Verified self-hosted init with a Compose signup, private upload and fresh sign-in/download after container recreation. The target uses project-local PostgreSQL and SeaweedFS bind mounts.
 
-2026-11-23 — Added a dedicated message watcher connection for the linked project. See the [CLI workflow](../software-factory.md) for subscription, receiver and revocation semantics.
+2026-11-23 — Added a dedicated message watcher connection for the linked project. See the [CLI workflow](../../README.md#anhedral-cli-workflow) for subscription, receiver and revocation semantics.
 
-2026-11-22 — Workspace tools support private meeting transcript imports and project reads after sign-in. The CLI and MCP use the same Platform tool handlers. See [workspace access](../software-factory.md#authenticated-reports-and-handoffs).
+2026-11-22 — Workspace tools support private meeting transcript imports and project reads after sign-in. The CLI and MCP use the same Platform tool handlers. See [workspace access](../../README.md#authenticated-reports-and-handoffs).
 
-2026-11-22 — Project reports use a scoped MCP connection and opt-in Codex, Claude Code and Pi handoff adapters. See [authenticated handoffs](../software-factory.md#authenticated-reports-and-handoffs).
+2026-11-22 — Project reports use a scoped MCP connection and opt-in Codex, Claude Code and Pi handoff adapters. See [authenticated handoffs](../../README.md#authenticated-reports-and-handoffs).
 
-2026-11-22 — New database and auth additions use Neon Postgres. Client sync uses account-scoped hibernating WebSockets. Local examples cover standalone Electron and full composition. See [stack additions](../capabilities.md).
+2026-11-22 — New database and auth additions use Neon Postgres. Client sync uses account-scoped hibernating WebSockets. Local examples cover standalone Electron and full composition. See [stack additions](../../plugin/references/stack-additions.md).
 
-2026-11-22 — Electron is the default for new desktop apps. Earlier Tauri projects retain their source checks and Rust lockfile updates. See [desktop setup](../capabilities.md#client-and-cloud-setup).
+2026-11-22 — Electron is the default for new desktop apps. Earlier Tauri projects retain their source checks and Rust lockfile updates. See [desktop setup](../../plugin/references/stack-additions.md#client-and-cloud-setup).
 
-2026-11-22 — Existing projects can preview compatible dependency pins and lockfiles and apply the reviewed plan in one local transaction. See [updating an existing app](../capabilities.md#updating-an-existing-app).
+2026-11-22 — Existing projects can preview compatible dependency pins and lockfiles and apply the reviewed plan in one local transaction. See [updating an existing app](../../plugin/references/stack-additions.md#updating-an-existing-app).
 
-2026-11-22 — Init and add select compatible stable registry versions, preserve existing pins and support explicit catalog baselines for offline fixtures. See [dependency selection](../capabilities.md).
+2026-11-22 — Init and add select compatible stable registry versions, preserve existing pins and support explicit catalog baselines for offline fixtures. See [dependency selection](../../plugin/references/stack-additions.md).
 
-2026-11-22 — Blank Turborepo initialization, independent client and backend recipes, Cloudflare Worker integration and v2 source recognition. See [stack additions](../capabilities.md) for configuration and runtime boundaries.
+2026-11-22 — Blank Turborepo initialization, independent client and backend recipes, Cloudflare Worker integration and v2 source recognition. See [stack additions](../../plugin/references/stack-additions.md) for configuration and runtime boundaries.
 
 2026-11-21 — The generated examples check runs the four progressive CLI stages and verifies their source formatting and snapshot contents. The generated project README and agent instructions live in `assets/launch/`. See the [contributor guide](../../.github/CONTRIBUTING.md).
 
@@ -69,7 +69,7 @@ metadata. Use the matching Platform API and refresh saved plans with `--new`.
 Source versions and runtime admission remain independently reviewed. Release
 preparation uses the existing action with exact artifact identities (#132).
 
-Current source and release procedures are in [the workflow](../software-factory.md).
+Current source and release procedures are in [the workflow](../../README.md#anhedral-cli-workflow).
 Completed migration and verification narratives remain in Git history. Keep public
 CLI notes within 100 lines and the repository within 20 Markdown files; private
 operational evidence stays outside this repository.

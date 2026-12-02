@@ -17,16 +17,31 @@ writeFileSync(
   new URL('stack-registry.json', references),
   JSON.stringify({ ...ANHEDRAL_STACK, cliVersion: GENERATOR_VERSION }, null, 2) + '\n',
 );
-writeFileSync(
-  new URL('stack-architecture.md', references),
-  readFileSync(new URL('../../docs/stack-standard.md', import.meta.url), 'utf8')
-    .replaceAll('](capabilities.md)', '](stack-additions.md)')
-    .replaceAll('](ui.md)', '](web-ui.md)')
+// Preserve existing npm documentation paths from their canonical guides.
+const docs = new URL('../../docs/', import.meta.url);
+for (const [source, destination] of [
+  ['stack-architecture.md', 'stack-standard.md'],
+  ['stack-additions.md', 'capabilities.md'],
+  ['web-ui.md', 'ui.md'],
+]) {
+  const contents = readFileSync(new URL(source, references), 'utf8')
+    .replaceAll('](stack-additions.md)', '](capabilities.md)')
+    .replaceAll('](web-ui.md)', '](ui.md)')
     .replace(
-      '](assets/anhedral-stack.svg)',
-      '](https://github.com/anhedral/anhedral-cli/blob/main/docs/assets/anhedral-stack.svg)',
-    ),
+      'https://github.com/anhedral/anhedral-cli/blob/main/docs/assets/anhedral-stack.svg',
+      'assets/anhedral-stack.svg',
+    );
+  writeFileSync(new URL(destination, docs), contents);
+}
+const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+const workflow = readme.indexOf('## Anhedral CLI workflow\n');
+const evidence = readme.indexOf('## Development evidence\n', workflow);
+if (workflow < 0 || evidence < 0) throw new Error('Missing packaged README sections');
+writeFileSync(
+  new URL('software-factory.md', docs),
+  readme.slice(workflow, evidence).trimEnd() + '\n',
 );
+writeFileSync(new URL('verification.md', docs), readme.slice(evidence));
 writeFileSync(
   new URL('../../plugin/LICENSE', import.meta.url),
   readFileSync(new URL('../../LICENSE', import.meta.url)),
@@ -59,19 +74,6 @@ for (const name of [
     if (error.code !== 'ENOENT') throw error;
   }
 }
-
-writeFileSync(
-  new URL('web-ui.md', references),
-  readFileSync(new URL('../../docs/ui.md', import.meta.url), 'utf8').replaceAll(
-    '](capabilities.md)',
-    '](stack-additions.md)',
-  ),
-);
-
-writeFileSync(
-  new URL('stack-additions.md', references),
-  readFileSync(new URL('../../docs/capabilities.md', import.meta.url)),
-);
 
 const marketplaceUrl = new URL('../../.agents/plugins/marketplace.json', import.meta.url);
 const marketplace = JSON.parse(readFileSync(marketplaceUrl, 'utf8'));
