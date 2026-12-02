@@ -64,7 +64,7 @@ dist module or private import requires explicit review. Portable contracts are
 synced only from a reviewed, licensed Platform projection with exact provenance,
 never as a build side effect. Local credential scanning additionally retains the
 CLI's stricter source-upload policy. Plugin packaging accepts its explicit reviewed
-skills-only file set, refuses linked distribution roots and verifies the bounded
+plugin file set, refuses linked distribution roots and verifies the bounded
 publisher archive format before npm publication. Oversized unscanned text is an
 explicit review failure, not a clean secret scan.
 
@@ -260,14 +260,7 @@ production explicitly with `--environment production`; filter by deployment,
 level, source or range, and pass `--cursor` for the next page. Coverage, dropped
 events and seven-day retention are part of the response.
 
-The plugin includes Init, Design, Cloud deployment and Self-hosted deployment skills. Cloud deployment follows the generated web/API Worker bindings, Neon database and private R2 storage. Self-hosted deployment follows the generated Compose installation, ingress and persistent storage. Both use the project owner’s release workflow. It registers no MCP server, remote
-app, OAuth connection or executable hook, and it does not bundle a CLI runtime.
-Users run the reviewed CLI version in a host terminal; managed project operations
-use the separately configured CLI client described above. Packaging admits only
-reviewed skills, references, assets and host manifests, and rejects connection files
-or executable declarations. `tests/test-plugin-codex.test.mjs` installs the exact
-archive in an isolated Codex home and verifies the four skills with no MCP, app or hook
-registration when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary).
+The plugin includes Scaffolding, Migration, Development, Billing, Provider plugins, and Deployment. Deployment, Billing and Recommended plugins keep their destination or provider procedures in skill-local reference files. The recommended plugins skill inventories the active host, matches providers to the project and offers commands for missing optional plugins. The plugin’s Anhedral Platform section covers hosting, including staging and production promotion. Project collaboration workflows are documented separately in this CLI guide. Cloud deployment follows the generated web/API Worker bindings, Neon database and private R2 storage. Self-hosted deployment follows the generated Compose installation, ingress and persistent storage. Both use the project owner’s release workflow. The plugin connects to the public HTTPS Stack catalog at `https://mcp.anhedral.com/mcp` through portable and Claude MCP manifests. Its two read-only tools check published npm and GitHub release data. The standalone Worker source and protocol verification client are in `services/stack-catalog/`. Anhedral hosting operations still use the authenticated CLI. The Codex installation test checks six skills, the catalog connection and the absence of apps and hooks when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary).
 `ANHEDRAL_CLAUDE_BIN` selects an explicitly installed Claude validator; use a current
 version supporting `plugin validate --strict`. Installed older validators fail the
 gate rather than silently dropping strict validation.

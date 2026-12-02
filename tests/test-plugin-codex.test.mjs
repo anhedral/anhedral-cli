@@ -13,7 +13,7 @@ import { readStoredArchive } from '../scripts/plugin/publish-plugin-source.mjs';
 const binary = process.env.ANHEDRAL_CODEX_BIN || 'codex';
 const available = spawnSync(binary, ['--version'], { encoding: 'utf8', timeout: 10000 });
 test(
-  'Codex installs the exact plugin archive and discovers all four CLI skills without remote connections',
+  'Codex installs the exact plugin archive and discovers all six CLI skills and the public Stack catalog',
   {
     skip: available.error?.code === 'ENOENT' ? 'Codex CLI is unavailable' : false,
     timeout: 30000,
@@ -123,7 +123,7 @@ test(
       });
       const { plugin } = await request('plugin/read', { marketplacePath, pluginName: 'anhedral' });
       assert.equal(plugin.summary.enabled, true);
-      assert.deepEqual(plugin.mcpServers, []);
+      assert.deepEqual(plugin.mcpServers, ['anhedral-stack-catalog']);
       assert.deepEqual(plugin.apps, []);
       assert.deepEqual(plugin.hooks, []);
       const result = await request('skills/list', { cwds: [root], forceReload: true });
@@ -132,10 +132,12 @@ test(
         return item.skills.filter((skill) => skill.pluginId === 'anhedral@anhedral-host-test');
       });
       assert.deepEqual(skills.map((skill) => skill.name).sort(), [
-        'anhedral:anhedral-deploy-cloud',
-        'anhedral:anhedral-deploy-self-hosted',
-        'anhedral:anhedral-design',
-        'anhedral:anhedral-init',
+        'anhedral:billing',
+        'anhedral:deployment',
+        'anhedral:development',
+        'anhedral:migration',
+        'anhedral:provider-plugins',
+        'anhedral:scaffolding',
       ]);
       assert.ok(skills.every((skill) => skill.enabled));
       assert.doesNotMatch(diagnostics, /failed to parse plugin MCP server/);

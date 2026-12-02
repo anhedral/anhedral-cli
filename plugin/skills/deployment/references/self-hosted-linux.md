@@ -1,9 +1,4 @@
----
-name: anhedral-deploy-self-hosted
-description: Deploy an Anhedral self-hosted application on Linux using its Docker Compose scaffold. Use for staging or production setup, HTTPS ingress, PostgreSQL and SeaweedFS persistence, backups, and release verification.
----
-
-# Self-hosted deployment
+# Self-hosted Linux
 
 Read the generated README, Compose file, Caddyfile, migrations and existing operator configuration. For a new project, run `anhedral init <directory> --target self-hosted`. This target generates TanStack Start and Hono on Node, Better Auth, PostgreSQL, SeaweedFS and Caddy together. Preserve the source and deployment workflow of an existing application.
 

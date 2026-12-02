@@ -18,12 +18,14 @@ writeFileSync(
   JSON.stringify({ ...ANHEDRAL_STACK, cliVersion: GENERATOR_VERSION }, null, 2) + '\n',
 );
 writeFileSync(
-  new URL('software-factory.md', references),
-  readFileSync(new URL('../../docs/software-factory.md', import.meta.url)),
-);
-writeFileSync(
-  new URL('stack-standard.md', references),
-  readFileSync(new URL('../../docs/stack-standard.md', import.meta.url)),
+  new URL('stack-architecture.md', references),
+  readFileSync(new URL('../../docs/stack-standard.md', import.meta.url), 'utf8')
+    .replaceAll('](capabilities.md)', '](stack-additions.md)')
+    .replaceAll('](ui.md)', '](web-ui.md)')
+    .replace(
+      '](assets/anhedral-stack.svg)',
+      '](https://github.com/anhedral/anhedral-cli/blob/main/docs/assets/anhedral-stack.svg)',
+    ),
 );
 writeFileSync(
   new URL('../../plugin/LICENSE', import.meta.url),
@@ -43,7 +45,14 @@ claudeManifest.version = GENERATOR_VERSION;
 writeFileSync(claudeManifestUrl, JSON.stringify(claudeManifest, null, 2) + '\n');
 
 // Retired guides remain in repository history/source, outside current discovery.
-for (const name of ['native-ui.md', 'anhedral-stack.md']) {
+for (const name of [
+  'native-ui.md',
+  'anhedral-stack.md',
+  'software-factory.md',
+  'capabilities.md',
+  'stack-standard.md',
+  'ui.md',
+]) {
   try {
     unlinkSync(new URL(name, references));
   } catch (error) {
@@ -52,12 +61,15 @@ for (const name of ['native-ui.md', 'anhedral-stack.md']) {
 }
 
 writeFileSync(
-  new URL('ui.md', references),
-  readFileSync(new URL('../../docs/ui.md', import.meta.url)),
+  new URL('web-ui.md', references),
+  readFileSync(new URL('../../docs/ui.md', import.meta.url), 'utf8').replaceAll(
+    '](capabilities.md)',
+    '](stack-additions.md)',
+  ),
 );
 
 writeFileSync(
-  new URL('capabilities.md', references),
+  new URL('stack-additions.md', references),
   readFileSync(new URL('../../docs/capabilities.md', import.meta.url)),
 );
 

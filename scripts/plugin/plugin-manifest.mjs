@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 
 /** Claude Code reads `.claude-plugin/plugin.json`; both manifests must describe one release. */
-export function validateClaudePluginManifest(manifest, codexManifest) {
+export function validateClaudePluginManifest(manifest, codexManifest, { legacy = false } = {}) {
   const { keywords, ...identity } = manifest;
   assert.deepEqual(
     identity,
     {
       name: 'anhedral',
-      displayName: 'Anhedral',
+      ...(legacy && 'displayName' in identity ? { displayName: 'Anhedral' } : {}),
       version: codexManifest.version,
       description: codexManifest.description,
       author: codexManifest.author,
@@ -23,8 +23,8 @@ export function validateClaudePluginManifest(manifest, codexManifest) {
   );
 }
 
-/** The plugin is instructions only: no connection, app or executable hook declarations. */
-export function validateCliPluginManifest(manifest) {
+/** The root identity and interface are allowlisted; MCP transports are validated separately. */
+export function validateCliPluginManifest(manifest, { legacy = false } = {}) {
   assert.deepEqual(
     Object.keys(manifest).sort(),
     [
@@ -55,6 +55,9 @@ export function validateCliPluginManifest(manifest) {
       'shortDescription',
       'longDescription',
       'developerName',
+      ...['websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL'].filter(
+        (field) => !legacy || Object.hasOwn(openai.interface, field),
+      ),
       'category',
       'composerIcon',
       'composerIconDark',
@@ -65,4 +68,13 @@ export function validateCliPluginManifest(manifest) {
     ].sort(),
     'CLI plugin interface must match reviewed source guidance metadata.',
   );
+}
+
+export function validateCatalogTransport(portable, claude) {
+  const url = 'https://mcp.anhedral.com/mcp';
+  assert.deepEqual(portable, {
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+    mcpServers: { 'anhedral-stack-catalog': { type: 'streamable-http', url } },
+  });
+  assert.deepEqual(claude, { mcpServers: { 'anhedral-stack-catalog': { type: 'http', url } } });
 }
