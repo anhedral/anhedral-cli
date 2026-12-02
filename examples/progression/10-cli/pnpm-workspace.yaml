@@ -1,4 +1,4 @@
 packages: ["apps/*","packages/*"]
 sharedWorkspaceLockfile: true
-overrides: {"esbuild@0.18.20":"0.28.2","minimatch@10.2.6":"11.0.10"}
+overrides: {"ws@8.21.0":"8.23.0","ws@8.22.0":"8.23.0","undici@7.29.1":"7.30.1","esbuild@0.18.20":"0.28.2","minimatch@10.2.6":"11.0.10"}
 allowBuilds: {"esbuild":true,"workerd":true}
