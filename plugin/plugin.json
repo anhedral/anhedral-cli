@@ -35,7 +35,57 @@
           "Write"
         ]
       },
-      "requires_local_executor": true
+      "requires_local_executor": true,
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Latest release",
+              "prompt": "What is the latest published Anhedral CLI version, and which plugin ZIP matches it?",
+              "tools_triggered": "get_stack_release",
+              "expected_behavior": "Return the current published CLI and matching plugin version and download links. Both versions must match."
+            },
+            {
+              "description": "Pinned release integrity",
+              "prompt": "Show the source revision and integrity values for the Anhedral 0.26.0 CLI and plugin.",
+              "tools_triggered": "get_stack_release",
+              "expected_behavior": "Return version 0.26.0, a 40-character Git revision, and distinct SHA-512 integrity values for the CLI tarball and plugin ZIP."
+            },
+            {
+              "description": "List stack additions",
+              "prompt": "Which additions are in the default Anhedral Stack catalog for CLI 0.26.0?",
+              "tools_triggered": "get_stack_capability",
+              "expected_behavior": "List the available capability IDs from the 0.26.0 catalog, including auth and storage, and identify the default target."
+            },
+            {
+              "description": "Inspect storage",
+              "prompt": "For Anhedral CLI 0.26.0, what does the storage addition require and which source paths does it generate?",
+              "tools_triggered": "get_stack_capability",
+              "expected_behavior": "Identify storage, include auth in its prerequisites, and list its generated paths from the pinned catalog."
+            },
+            {
+              "description": "Unknown capability",
+              "prompt": "Does the Anhedral 0.26.0 catalog include an addition called absent-capability?",
+              "tools_triggered": "get_stack_capability",
+              "expected_behavior": "Report that the named capability is unknown and suggest listing available additions. Do not invent generated paths."
+            }
+          ],
+          "negative": [
+            {
+              "description": "General JavaScript question",
+              "prompt": "How does Array.prototype.map differ from Array.prototype.forEach?"
+            },
+            {
+              "description": "Private provider operation",
+              "prompt": "Rotate the database password for my Neon production branch."
+            },
+            {
+              "description": "Unrelated package release",
+              "prompt": "Which version of the TypeScript compiler is currently published on npm?"
+            }
+          ]
+        }
+      }
     }
   }
 }
