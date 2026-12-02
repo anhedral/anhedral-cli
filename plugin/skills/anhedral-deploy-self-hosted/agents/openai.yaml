@@ -1,0 +1,3 @@
+interface:
+  display_name: "Anhedral Self-hosted Deployment"
+  short_description: "Deploy Anhedral apps with Docker Compose"

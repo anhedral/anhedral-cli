@@ -13,7 +13,7 @@ import { readStoredArchive } from '../scripts/plugin/publish-plugin-source.mjs';
 const binary = process.env.ANHEDRAL_CODEX_BIN || 'codex';
 const available = spawnSync(binary, ['--version'], { encoding: 'utf8', timeout: 10000 });
 test(
-  'Codex installs the exact plugin archive and discovers both CLI skills without remote connections',
+  'Codex installs the exact plugin archive and discovers all four CLI skills without remote connections',
   {
     skip: available.error?.code === 'ENOENT' ? 'Codex CLI is unavailable' : false,
     timeout: 30000,
@@ -132,6 +132,8 @@ test(
         return item.skills.filter((skill) => skill.pluginId === 'anhedral@anhedral-host-test');
       });
       assert.deepEqual(skills.map((skill) => skill.name).sort(), [
+        'anhedral:anhedral-deploy-cloud',
+        'anhedral:anhedral-deploy-self-hosted',
         'anhedral:anhedral-design',
         'anhedral:anhedral-init',
       ]);

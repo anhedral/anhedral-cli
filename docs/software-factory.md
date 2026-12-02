@@ -260,26 +260,26 @@ production explicitly with `--environment production`; filter by deployment,
 level, source or range, and pass `--cursor` for the next page. Coverage, dropped
 events and seven-day retention are part of the response.
 
-The plugin contains CLI usage instructions only. It registers no MCP server, remote
+The plugin includes Init, Design, Cloud deployment and Self-hosted deployment skills. Cloud deployment follows the generated web/API Worker bindings, Neon database and private R2 storage. Self-hosted deployment follows the generated Compose installation, ingress and persistent storage. Both use the project owner’s release workflow. It registers no MCP server, remote
 app, OAuth connection or executable hook, and it does not bundle a CLI runtime.
 Users run the reviewed CLI version in a host terminal; managed project operations
 use the separately configured CLI client described above. Packaging admits only
 reviewed skills, references, assets and host manifests, and rejects connection files
 or executable declarations. `tests/test-plugin-codex.test.mjs` installs the exact
-archive in an isolated Codex home and verifies both skills with no MCP, app or hook
+archive in an isolated Codex home and verifies the four skills with no MCP, app or hook
 registration when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary).
 `ANHEDRAL_CLAUDE_BIN` selects an explicitly installed Claude validator; use a current
 version supporting `plugin validate --strict`. Installed older validators fail the
 gate rather than silently dropping strict validation.
+
+For local website review, run `node scripts/plugin/package-preview.mjs` after building. It wraps the verified plugin files in a downloadable local marketplace for both hosts, named `anhedral-preview`. Extract the archive and register that directory with the host before installing `anhedral@anhedral-preview`.
 
 One distribution directory, `plugin/`, serves Codex and Claude Code. Codex reads
 `plugin.json` and `skills/*/agents/openai.yaml`; Claude Code reads
 `.claude-plugin/plugin.json` and the same `skills/*/SKILL.md`. Packaging validates
 both manifests against one release identity. Root `.claude-plugin/marketplace.json`
 is the Claude marketplace; add it with `claude plugin marketplace add
-anhedral/anhedral-cli`, then install `anhedral@anhedral`. The existing pinned tag
-predates the Claude files and this cleanup; a coordinated versioned release is
-required before those changes are installable from the public marketplace. Local
+anhedral/anhedral-cli`, then install `anhedral@anhedral`. New deployment skills become available through the public catalogs after a coordinated plugin release. Local
 review uses `claude plugin validate --strict plugin`, `claude --plugin-dir plugin`
 and a temporary Codex marketplace, without account connection.
 

@@ -11,15 +11,26 @@ export const pluginPackageFiles = Object.freeze([
   'references/stack-registry.json',
   'references/stack-standard.md',
   'references/ui.md',
+  'skills/anhedral-deploy-cloud/SKILL.md',
+  'skills/anhedral-deploy-cloud/agents/openai.yaml',
+  'skills/anhedral-deploy-self-hosted/SKILL.md',
+  'skills/anhedral-deploy-self-hosted/agents/openai.yaml',
   'skills/anhedral-design/SKILL.md',
   'skills/anhedral-design/agents/openai.yaml',
   'skills/anhedral-init/SKILL.md',
   'skills/anhedral-init/agents/openai.yaml',
 ]);
-export function assertPluginPackageFiles(names) {
+export function assertPluginPackageFiles(names, { publishedVersion } = {}) {
+  // Previously published two-skill archives remain verifiable for release recovery.
+  const [major, minor, patch] = (publishedVersion ?? '').split('.').map(Number);
+  const twoSkillRelease = major === 0 && (minor < 26 || (minor === 26 && patch === 0));
+  const expected =
+    twoSkillRelease && !names.some((name) => name.startsWith('skills/anhedral-deploy-'))
+      ? pluginPackageFiles.filter((name) => !name.startsWith('skills/anhedral-deploy-'))
+      : pluginPackageFiles;
   assert.deepEqual(
     [...names].sort(),
-    [...pluginPackageFiles].sort(),
+    [...expected].sort(),
     'Plugin files must match the reviewed public distribution',
   );
 }

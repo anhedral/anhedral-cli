@@ -145,7 +145,10 @@ export function loadPluginRelease(metadataPath) {
   )
     throw new Error('Plugin release integrity mismatch.');
   const files = readStoredArchive(bytes);
-  assertPluginPackageFiles(files.map((file) => file.name));
+  assertPluginPackageFiles(
+    files.map((file) => file.name),
+    { publishedVersion: release.version },
+  );
   const json = (name) => {
     const file = files.find((file) => file.name === name);
     if (!file || file.contents.length > 1024 * 1024)

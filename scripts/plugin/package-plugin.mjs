@@ -103,6 +103,12 @@ export function buildPluginArchive(root) {
     )
       throw new Error(`Plugin interface ${field} must reference a bundled asset.`);
   }
+  const contents = storedArchive(files);
+  readStoredArchive(contents); // Candidate bytes must satisfy the publisher's bounds and format.
+  return { contents, version: manifest.version };
+}
+
+export function storedArchive(files) {
   const local = [],
     central = [];
   let offset = 0;
@@ -119,9 +125,7 @@ export function buildPluginArchive(root) {
   end.writeUInt16LE(local.length, 10);
   end.writeUInt32LE(directory.length, 12);
   end.writeUInt32LE(offset, 16);
-  const contents = Buffer.concat([...local, directory, end]);
-  readStoredArchive(contents); // Candidate bytes must satisfy the publisher's bounds and format.
-  return { contents, version: manifest.version };
+  return Buffer.concat([...local, directory, end]);
 }
 
 export function packagePlugin(root, outputDirectory) {

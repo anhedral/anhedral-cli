@@ -1,0 +1,3 @@
+interface:
+  display_name: "Anhedral Cloud Deployment"
+  short_description: "Deploy Workers and Neon applications"

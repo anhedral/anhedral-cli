@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "Anhedral",
         "shortDescription": "Build apps on Anhedral",
-        "longDescription": "Describe an app and use the Anhedral CLI to create or update source, connect projects, configure environments, deploy and inspect runtime logs. Skills guide terminal commands; Platform enforces authentication and project permissions.",
+        "longDescription": "Use the Anhedral CLI to scaffold and design an app, deploy directly to Cloudflare and Neon or a self-hosted Linux server, or manage projects through the Anhedral Platform.",
         "developerName": "Anhedral",
         "category": "Developer Tools",
         "composerIcon": "./assets/anhedral-mark.svg",

@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-02 — Added direct cloud and self-hosted deployment skills to the existing shared plugin. Public installation requires a coordinated release.
+
 2026-12-01 — Generated a PostgreSQL app with the storage addition, installed the published bucket SDK, typechecked its schema, generated file metadata SQL and verified an authenticated upload/download against local bindings.
 
 2026-11-29 — Verified self-hosted init with a Compose signup, private upload and fresh sign-in/download after container recreation. The target uses project-local PostgreSQL and SeaweedFS bind mounts.
