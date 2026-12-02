@@ -90,6 +90,14 @@ test('dry run does not create a destination and distinguishes literal flag-shape
   assert.equal(JSON.parse(literal.stdout).capabilities.includes('stripe'), false);
 });
 
+function assertBucketSchema(root) {
+  assert.ok(json(path.join(root, 'packages/db/package.json')).dependencies['@anhedral/bucket']);
+  assert.match(
+    readFileSync(path.join(root, 'packages/db/src/schema.ts'), 'utf8'),
+    /bucket\('files'\)\.files\(storedFiles,/,
+  );
+}
+
 test('backend is one atomic addition, with storage and Stripe independently progressive', () => {
   const root = generate('progression');
   let result = run(['add', 'backend', '--skip-install', '--catalog-pins', '--json'], root);
@@ -115,10 +123,15 @@ test('backend is one atomic addition, with storage and Stripe independently prog
     readFileSync(path.join(root, 'apps/api/src/auth-features.ts'), 'utf8'),
     /emailPassword: false/,
   );
+  assert.equal(
+    json(path.join(root, 'packages/db/package.json')).dependencies['@anhedral/bucket'],
+    undefined,
+  );
   result = run(['add', 'storage', '--skip-install', '--catalog-pins', '--json'], root);
   assert.equal(result.status, 0, result.stderr);
   result = run(['add', 'payment', '--skip-install', '--catalog-pins', '--json'], root);
   assert.equal(result.status, 0, result.stderr);
+  assertBucketSchema(root);
   assert.ok(existsSync(path.join(root, 'apps/api/src/features/storage.ts')));
   assert.ok(existsSync(path.join(root, 'apps/api/src/features/stripe.ts')));
   assert.equal(json(path.join(root, 'anhedral.json')).composition.foundation, 'turborepo');
@@ -202,6 +215,7 @@ test('self-hosted init previews and generates project-local service data', () =>
   assert.equal(existsSync(root), false);
   const result = run(args);
   assert.equal(result.status, 0, result.stderr);
+  assertBucketSchema(root);
   const compose = parseYaml(readFileSync(path.join(root, 'compose.yaml'), 'utf8'));
   assert.equal(compose.services.api.depends_on.seaweedfs.condition, 'service_healthy');
   assert.ok(compose.services.seaweedfs.healthcheck.test[1].includes('/dir/status'));

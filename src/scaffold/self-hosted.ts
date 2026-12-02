@@ -2,7 +2,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { selfHostedCompositionSchema } from '../composition/composition.js';
 import type { CapabilityEditor } from '../composition/editor.js';
-import { addCapabilityRecipe } from '../composition/recipes.js';
+import { addCapabilityRecipe, addStorageFiles } from '../composition/recipes.js';
 import {
   CAPABILITY_DEPENDENCIES,
   SELF_HOSTED_DEPENDENCIES,
@@ -95,7 +95,7 @@ export function scaffoldSelfHosted(e: CapabilityEditor, name: string) {
   addCapabilityRecipe(e, 'db', name);
   addCapabilityRecipe(e, 'database-auth', name);
   e.create('apps/api/src/index.ts', stackTemplate('api-index.ts.txt'));
-  e.create('apps/api/src/features/storage.ts', stackTemplate('storage.ts.txt'));
+  addStorageFiles(e);
   e.create('apps/api/src/auth-platform.ts', 'export const platformAuthPlugins = () => [];\n');
   e.create(
     'apps/api/src/capabilities.ts',

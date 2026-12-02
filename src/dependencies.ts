@@ -111,6 +111,8 @@ export const STACK_DEPENDENCIES = {
 
 // Backend, storage and payments extend the same Anhedral Stack foundation.
 export const CAPABILITY_DEPENDENCIES = {
+  // renovate: datasource=npm depName=@anhedral/bucket
+  '@anhedral/bucket': '0.1.0',
   tsx: '4.23.15',
   // renovate: datasource=npm depName=better-auth
   'better-auth': '1.7.7',
