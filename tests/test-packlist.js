@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { assertPublishedModules } from '../scripts/checks/repository-boundaries.mjs';
 import { spawnSyncPortable } from '../scripts/spawn-command.mjs';
-import { parseNpmPackJson } from './support/npm-pack.js';
+import { parseNpmPackJson } from '../scripts/release/npm-pack.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -27,6 +27,7 @@ const stackFiles = [
   'assets/stack/api-session.d.ts.txt',
   'assets/stack/mobile-app.tsx.txt',
   'assets/stack/file-events.ts.txt',
+  'assets/stack/file-key.ts.txt',
   'assets/stack/mobile-sync.js.txt',
   'assets/stack/pg-auth-journal.json.txt',
   'assets/stack/pg-auth-migration.sql.txt',
@@ -38,6 +39,8 @@ const stackFiles = [
   'assets/stack/pg-db-index.ts.txt',
   'assets/stack/pg-db-migrate.mjs.txt',
   'assets/stack/pg-drizzle.config.ts.txt',
+  'assets/stack/pg-file-key.ts.txt',
+  'assets/stack/pg-file-schema.ts.txt',
   'assets/stack/pg-payment.test.mjs.txt',
   'assets/stack/pg-rtc-schema.ts.txt',
   'assets/stack/pg-security.ts.txt',
@@ -134,6 +137,7 @@ const requiredFiles = new Set([
     'compose.yaml',
     'data-readme.md.txt',
     'environment.ts',
+    'eslint.config.mjs',
     'server.ts',
     'vite.config.ts',
   ].map((name) => `assets/launch/self-hosted/${name}`),

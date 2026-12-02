@@ -58,6 +58,37 @@ function schemaExport(e: CapabilityEditor, module: string) {
   // Appending an export preserves all consumer-owned schema declarations.
   e.writes.set(file, source + `\nexport * from './${module}';\n`);
 }
+export function addStorageFiles(e: CapabilityEditor) {
+  if (usesD1(e)) {
+    e.create('packages/db/src/file-key.ts', stackTemplate('file-key.ts.txt'));
+  } else {
+    dependency(e, 'packages/db', {
+      '@anhedral/bucket': CAPABILITY_DEPENDENCIES['@anhedral/bucket'],
+    });
+    const file = 'packages/db/src/schema.ts';
+    const source = e.read(file);
+    if (source === null) throw Error('Database schema is missing.');
+    const declarations = stackTemplate('pg-file-schema.ts.txt');
+    // A customized schema may already import pgTable, text or bucket.
+    if (
+      source
+        .split('\n')
+        .every(
+          (line) =>
+            !line.trim() || line === 'export {};' || /^export \* from '\.\/[\w/-]+';$/.test(line),
+        )
+    ) {
+      e.writes.set(file, source + '\n' + declarations);
+    } else {
+      e.create('packages/db/src/storage/schema.ts', declarations);
+      schemaExport(e, 'storage/schema');
+    }
+    e.create('packages/db/src/file-key.ts', stackTemplate('pg-file-key.ts.txt'));
+  }
+  e.set('packages/db/package.json', ['exports', './file-key'], './src/file-key.ts');
+  e.create('apps/api/src/features/storage.ts', stackTemplate('storage.ts.txt'));
+}
+
 export function addCapabilityRecipe(e: CapabilityEditor, id: Capability, name: string) {
   const d1 = usesD1(e);
   const dbTemplate = (file: string) => stackTemplate((d1 ? '' : 'pg-') + file);
@@ -254,7 +285,7 @@ export function addCapabilityRecipe(e: CapabilityEditor, id: Capability, name: s
     case 'r2':
       e.create('apps/api/tests/storage.test.mjs', dbTemplate('storage.test.mjs.txt'));
       apiConfig(e, 'r2_buckets', [{ binding: 'FILES', bucket_name: resourceName(name, 'files') }]);
-      e.create('apps/api/src/features/storage.ts', stackTemplate('storage.ts.txt'));
+      addStorageFiles(e);
       break;
     case 'stripe':
       e.create(

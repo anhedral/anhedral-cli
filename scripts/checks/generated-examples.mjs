@@ -46,7 +46,7 @@ async function snapshotStage(stage, app) {
     const file = path.join(entry.parentPath, entry.name);
     const relative = path.relative(app, file);
     // Generated prose is maintained in the owning templates.
-    if (stage !== '01-init' && relative.endsWith('.md')) continue;
+    if (relative.endsWith('.md') && !['01-init', 'self-hosted'].includes(stage)) continue;
     const destination = path.join(snapshot, relative);
     expected.add(destination);
     const source = readFileSync(file);
@@ -116,6 +116,9 @@ try {
   const all = project('all');
   initialize(all, ['all']);
   await snapshotStage('05-init-all', all);
+  const selfHosted = project('self-hosted');
+  initialize(selfHosted, ['--target', 'self-hosted']);
+  await snapshotStage('self-hosted', selfHosted);
   if (errors.length) throw Error(errors.join('\n'));
   console.log('Generated examples match and their source is formatted.');
 } finally {

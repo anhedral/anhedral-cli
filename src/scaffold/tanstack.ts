@@ -91,10 +91,12 @@ export function scaffoldTanstack(root: CapabilityEditor, name: string, selfHoste
   put(
     root,
     `${app}/eslint.config.mjs`,
-    `import { config } from '@workspace/eslint-config/react-internal';
+    selfHosted
+      ? launchTemplate('self-hosted/eslint.config.mjs')
+      : `import { config } from '@workspace/eslint-config/react-internal';
 export default [
   ...config,
-  { ignores: ['dist/**', ${selfHosted ? "'.output/**', '.nitro/**', " : ''}'.wrangler/**', 'src/routeTree.gen.ts', 'worker-configuration.d.ts'] },
+  { ignores: ['dist/**', '.wrangler/**', 'src/routeTree.gen.ts', 'worker-configuration.d.ts'] },
 ];
 `,
   );

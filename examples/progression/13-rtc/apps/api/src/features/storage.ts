@@ -1,3 +1,4 @@
+import { privateFileKey } from '@workspace/db/file-key';
 import { Hono } from 'hono';
 
 import type { AppEnv } from '../environment';
@@ -9,7 +10,7 @@ storageRoutes.use('/files/:name', async (c, next) => {
   const name = c.req.param('name');
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(name))
     return c.json({ error: 'Invalid filename' }, 400);
-  c.set('fileKey', encodeURIComponent(c.get('userId')) + '/' + name);
+  c.set('fileKey', privateFileKey(c.get('userId'), name));
   await next();
 });
 storageRoutes.get('/files/:name', async (c) => {
