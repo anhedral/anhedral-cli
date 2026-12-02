@@ -9,7 +9,7 @@ This compatibility-named skill provides web design guidance, not a separate Anhe
 
 Read consumer instructions and source, then ../../references/ui.md. Adding web includes standard shadcn configuration and editable Button, Input and Label components. Consumers may use any UI library; preserve their existing choice and authored source. There is no Anhedral UI catalog or `anhedral ui` command.
 
-For the default shadcn setup, run the upstream CLI from `apps/web`, for example `pnpm dlx shadcn@4.22.1 add card` or `pnpm dlx shadcn@4.22.1 diff card`. Inspect upstream help and source changes before applying. Do not request automatic overwrite. Review dependencies and diffs and reconcile customized files explicitly.
+For the default shadcn setup, run the upstream CLI from `apps/web`, using the tested 4.23.1 commands `pnpm dlx shadcn@4.23.1 add card` or `pnpm dlx shadcn@4.23.1 diff card`. Inspect upstream help and source changes before applying. Do not request automatic overwrite. Review dependencies and diffs and reconcile customized files explicitly.
 
 Preserve semantic tokens, existing components and required upstream notices, including the starter's `LICENSE.shadcn` and `UPSTREAM.json`. Keep visible keyboard focus and browser interactions intact. Read version-matched framework guidance and validate actual browser behavior; source/type checks alone are not acceptance. Existing legacy UI metadata does not require a destructive migration.
 

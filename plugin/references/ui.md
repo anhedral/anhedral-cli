@@ -6,8 +6,8 @@ Use upstream shadcn directly from the web application:
 
 ```sh
 cd apps/web
-pnpm dlx shadcn@4.22.1 add card
-pnpm dlx shadcn@4.22.1 diff card
+pnpm dlx shadcn@4.23.1 add card
+pnpm dlx shadcn@4.23.1 diff card
 ```
 
 Inspect the consuming project's instructions and existing source first. Review upstream changes and reconcile customized files; do not request automatic overwrite. Upstream installation can change dependencies and source, so inspect Git and run consumer checks afterward. Validate browser behavior, keyboard focus and interactions as well as types.
