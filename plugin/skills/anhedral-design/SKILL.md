@@ -5,9 +5,7 @@ description: "Design Anhedral Stack web applications with standard shadcn defaul
 
 # Web design
 
-This compatibility-named skill provides web design guidance, not a separate Anhedral UI library or installer. It registers no remote tools, account connection or bundled CLI runtime.
-
-Read consumer instructions and source, then ../../references/ui.md. Adding web includes standard shadcn configuration and editable Button, Input and Label components. Consumers may use any UI library; preserve their existing choice and authored source. There is no Anhedral UI catalog or `anhedral ui` command.
+Read the app’s instructions, its existing components and the [Web UI guide](../../references/ui.md). A new web app starts with editable shadcn Button, Input and Label components. Keep the owner’s chosen UI library and preserve customized source.
 
 For the default shadcn setup, run the upstream CLI from `apps/web`, using the tested 4.23.1 commands `pnpm dlx shadcn@4.23.1 add card` or `pnpm dlx shadcn@4.23.1 diff card`. Inspect upstream help and source changes before applying. Do not request automatic overwrite. Review dependencies and diffs and reconcile customized files explicitly.
 

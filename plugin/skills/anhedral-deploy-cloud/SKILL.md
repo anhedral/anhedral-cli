@@ -5,7 +5,7 @@ description: Deploy an Anhedral CLI application directly to Cloudflare Workers a
 
 # Cloud deployment
 
-Inspect the project's manifests, Wrangler configurations, migrations and existing release workflow. Preserve the owner's infrastructure-as-code, regions, domains and promotion policy. For a new web project, run `anhedral init <directory>`, enter it, then select additions such as `anhedral add web api db auth storage`. For existing projects, inspect with `anhedral stack doctor` and preserve customized source. Direct provider deployment uses the owner's Cloudflare and Neon access.
+Inspect the project's manifests, Wrangler configurations, migrations and existing release workflow. Preserve the owner's infrastructure-as-code, regions, domains and promotion policy. For a new web project, run `anhedral init <directory>`, enter it, then run `anhedral add web backend storage` for a web app with authentication, a database and private files. For existing projects, inspect with `anhedral stack doctor` and preserve customized source. Direct provider deployment uses the owner's Cloudflare and Neon access.
 
 For optional provider guidance, use [Cloudflare’s official agent skills](https://github.com/cloudflare/skills) and [Neon’s agent guidance](https://neon.com/blog/agent-skills-in-2026). Use the project’s pinned Wrangler and the owner’s existing Neon CLI, connector or infrastructure-as-code. Confirm the account, project and environment before using provider access.
 
