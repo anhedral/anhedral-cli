@@ -272,8 +272,6 @@ registration when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary)
 version supporting `plugin validate --strict`. Installed older validators fail the
 gate rather than silently dropping strict validation.
 
-For local website review, run `node scripts/plugin/package-preview.mjs` after building. It wraps the verified plugin files in a downloadable local marketplace for both hosts, named `anhedral-preview`. Extract the archive and register that directory with the host before installing `anhedral@anhedral-preview`.
-
 One distribution directory, `plugin/`, serves Codex and Claude Code. Codex reads
 `plugin.json` and `skills/*/agents/openai.yaml`; Claude Code reads
 `.claude-plugin/plugin.json` and the same `skills/*/SKILL.md`. Packaging validates

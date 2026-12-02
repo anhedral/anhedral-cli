@@ -29,7 +29,8 @@
           "Read",
           "Write"
         ]
-      }
+      },
+      "requires_local_executor": true
     }
   }
 }

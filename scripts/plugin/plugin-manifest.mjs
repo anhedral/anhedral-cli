@@ -41,8 +41,10 @@ export function validateCliPluginManifest(manifest) {
   );
   assert.deepEqual(Object.keys(manifest.extensions), ['com.openai']);
   const openai = manifest.extensions['com.openai'];
+  const { requires_local_executor, ...metadata } = openai;
+  if (Object.hasOwn(openai, 'requires_local_executor')) assert.equal(requires_local_executor, true);
   assert.deepEqual(
-    Object.keys(openai),
+    Object.keys(metadata),
     ['interface'],
     'CLI plugin supports interface metadata only, without remote apps or hooks.',
   );
