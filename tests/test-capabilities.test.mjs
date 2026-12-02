@@ -120,7 +120,20 @@ test('JSONC comments, custom scripts and application source survive sequential a
     const value = JSON.parse(readFileSync(pkg));
     value.scripts.custom = 'echo custom';
     writeFileSync(pkg, JSON.stringify(value, null, 2) + '\n');
+    const schema = path.join(app, 'packages/db/src/schema.ts');
+    const customSchema =
+      readFileSync(schema, 'utf8') +
+      "\nimport { pgTable } from 'drizzle-orm/pg-core';\nexport const notes = pgTable('notes', {});\n";
+    writeFileSync(schema, customSchema);
     await add(app, ['storage']);
+    assert.equal(
+      readFileSync(schema, 'utf8'),
+      customSchema + "\nexport * from './storage/schema';\n",
+    );
+    assert.match(
+      readFileSync(path.join(app, 'packages/db/src/storage/schema.ts'), 'utf8'),
+      /bucket\('files'\)\.files/,
+    );
     assert.match(readFileSync(index, 'utf8'), /owned application behavior/);
     assert.match(readFileSync(config, 'utf8'), /custom operational note/);
     assert.equal(JSON.parse(readFileSync(pkg)).scripts.custom, 'echo custom');
