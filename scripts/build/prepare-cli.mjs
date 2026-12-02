@@ -19,6 +19,7 @@ writeFileSync(
 );
 // Preserve existing npm documentation paths from their canonical guides.
 const docs = new URL('../../docs/', import.meta.url);
+mkdirSync(docs, { recursive: true });
 for (const [source, destination] of [
   ['stack-architecture.md', 'stack-standard.md'],
   ['stack-additions.md', 'capabilities.md'],
