@@ -46,7 +46,7 @@ async function snapshotStage(stage, app) {
     const file = path.join(entry.parentPath, entry.name);
     const relative = path.relative(app, file);
     // Generated prose is maintained in the owning templates.
-    if (relative.endsWith('.md') && !['01-init', 'self-hosted'].includes(stage)) continue;
+    if (relative.endsWith('.md') && stage !== '01-init') continue;
     const destination = path.join(snapshot, relative);
     expected.add(destination);
     const source = readFileSync(file);
@@ -118,6 +118,14 @@ try {
   await snapshotStage('05-init-all', all);
   const selfHosted = project('self-hosted');
   initialize(selfHosted, ['--target', 'self-hosted']);
+  for (const [file, template] of [
+    ['README.md', 'README.md.txt'],
+    ['data/README.md', 'data-readme.md.txt'],
+  ]) {
+    const generated = readFileSync(path.join(selfHosted, file));
+    const canonical = readFileSync(path.join('assets/launch/self-hosted', template));
+    if (!generated.equals(canonical)) errors.push('Outdated generated self-hosted guide: ' + file);
+  }
   await snapshotStage('self-hosted', selfHosted);
   if (errors.length) throw Error(errors.join('\n'));
   console.log('Generated examples match and their source is formatted.');

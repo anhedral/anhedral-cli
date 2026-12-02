@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { buildPluginArchive } from '../scripts/plugin/package-plugin.mjs';
 import { readStoredArchive } from '../scripts/plugin/publish-plugin-source.mjs';
 import { scanText } from '../scripts/secret-scanner.mjs';
-test('plugin ownership rejects extra files and linked distribution roots without remote connections', () => {
+test('plugin ownership rejects extra files and linked distribution roots outside the public catalog', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'anhedral-plugin-boundary-'));
   try {
     const folder = path.join(root, 'plugin');
@@ -23,7 +23,13 @@ test('plugin ownership rejects extra files and linked distribution roots without
     cpSync(new URL('../package.json', import.meta.url), path.join(root, 'package.json'));
     const good = buildPluginArchive(root);
     const files = readStoredArchive(good.contents);
-    assert.ok(!files.some((file) => /(?:^|\/)\.?mcp\.json$/.test(file.name)));
+    assert.deepEqual(
+      files
+        .filter((file) => /(?:^|\/)\.?mcp\.json$/.test(file.name))
+        .map((file) => file.name)
+        .sort(),
+      ['.mcp.json', 'mcp.json'],
+    );
     // One distribution serves Codex and Claude Code; both manifests ship in the archive.
     for (const name of ['.claude-plugin/plugin.json'])
       assert.ok(
@@ -31,12 +37,13 @@ test('plugin ownership rejects extra files and linked distribution roots without
         name,
       );
     for (const name of ['mcp.json', '.mcp.json']) {
+      const transport = readFileSync(path.join(folder, name));
       writeFileSync(
         path.join(folder, name),
         JSON.stringify({ mcpServers: { remote: { url: 'https://example.invalid/mcp' } } }),
       );
-      assert.throws(() => buildPluginArchive(root), /reviewed public distribution/);
-      rmSync(path.join(folder, name));
+      assert.throws(() => buildPluginArchive(root), { code: 'ERR_ASSERTION' });
+      writeFileSync(path.join(folder, name), transport);
     }
     const manifestFile = path.join(folder, 'plugin.json');
     const original = readFileSync(manifestFile, 'utf8');

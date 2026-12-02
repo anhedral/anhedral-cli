@@ -39,3 +39,10 @@ yarn-error.log*
 **/.output/
 **/playwright-report/
 **/test-results/
+
+# Compatibility paths generated for npm packages.
+/docs/stack-standard.md
+/docs/capabilities.md
+/docs/ui.md
+/docs/software-factory.md
+/docs/verification.md

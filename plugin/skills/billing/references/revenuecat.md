@@ -1,0 +1,3 @@
+# Mobile purchases with RevenueCat
+
+Preview `anhedral add in-app-purchases --with-dependencies --dry-run --json` and review its mobile and auth prerequisites before applying. Map store products to the RevenueCat entitlement and offering used by the paywall. Configure platform-specific public iOS and Android SDK keys in Expo. Keep `REVENUECAT_SECRET_KEY` and `REVENUECAT_ENTITLEMENT` in the API configuration. Connect purchases to the signed-in app user ID before purchasing, restoring or switching accounts. Use an Expo native development build and store sandbox accounts to exercise purchase, restore, account switching and denied access. Verify the API's entitlement response and the protected operation.
