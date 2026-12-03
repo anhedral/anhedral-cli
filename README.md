@@ -5,7 +5,53 @@
 
 Start with a blank pnpm/Turborepo workspace and add the clients and services your app needs. Generated applications are editable source.
 
-![Anhedral Stack grouped by workspace, applications, shared UI, API and data model, Cloudflare services, payments, and the five-service Docker Compose stack.](docs/assets/anhedral-stack.svg)
+## Anhedral Stack
+
+### Workspace
+
+- **pnpm and Turborepo** manage packages and workspace tasks.
+
+### Applications
+
+- **TanStack Start** provides the web application.
+- **Expo** builds iOS and Android apps.
+- **Electron** runs the desktop application.
+- **WXT** builds browser extensions.
+- **Commander on Node.js** runs the command-line application.
+
+### Shared UI
+
+- **shadcn/ui** provides editable starter components and theme tokens for the web app. You can use any UI library.
+
+### API and data model
+
+- **Hono** serves the HTTP API and handles access to application data.
+- **Better Auth** handles accounts, sessions, and sign-in.
+- **Drizzle ORM** defines tables, relations, and SQL migrations.
+- **`@anhedral/bucket`** defines typed keys for private files when you add storage to a PostgreSQL app.
+
+### Cloudflare stack
+
+- **Cloudflare Workers** hosts the web application and API.
+- **Neon PostgreSQL** stores application data.
+- **Cloudflare R2** stores private files.
+- **Durable Objects** support optional per-account sync over WebSockets.
+- **Cloudflare RealtimeKit** provides optional private web and mobile calls through `anhedral add rtc`.
+
+### Payments
+
+- **Stripe** supports optional web checkout, subscriptions, and entitlements.
+- **RevenueCat** supports optional mobile purchases and restores.
+
+### Self-hosted stack
+
+**Docker Compose** runs five services on one Linux host.
+
+- **Caddy** routes page requests to the web service and `/api` requests to Hono.
+- **TanStack Start** serves the web application on Node.js.
+- **Hono** serves the API with Better Auth and Drizzle.
+- **PostgreSQL** stores database files in `data/postgres/`.
+- **SeaweedFS** stores private files in `data/seaweedfs/` and serves them through its HTTP Filer.
 
 [View the stack on the Developers page](https://anhedral.com/developers#stack).
 

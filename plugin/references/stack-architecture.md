@@ -10,4 +10,4 @@ Auth methods and payment providers require explicit activation. Apply reviewed m
 
 Recorded source provenance is not a hosting receipt. Runtime profile `anhedral-stack` identifies the current deployment contract; exact artifact/runtime policy, current authority and production approval still apply. Legacy generators, framework aliases and compatibility stack selection are removed. OJ is pinned by the generated runtime manifest.
 
-The README uses the transparent [stack diagram](https://github.com/anhedral/anhedral-cli/blob/main/docs/assets/anhedral-stack.svg). After editing the SVG, run `node docs/assets/render-stack.mjs --png` to refresh its PNG export using sharp from the checkout or `DOCS_NODE_MODULES`.
+The [README Stack overview](https://github.com/anhedral/anhedral-cli#anhedral-stack) uses Markdown. To refresh the PNG export of the standalone [stack artwork](https://github.com/anhedral/anhedral-cli/blob/main/docs/assets/anhedral-stack.svg), run `node docs/assets/render-stack.mjs --png` with sharp available in the checkout or through `DOCS_NODE_MODULES`.

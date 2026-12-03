@@ -91,4 +91,4 @@ The required CI gate runs the pinned credential scanner and private-file admissi
 
 After editing a generator or template, run `pnpm build` and `pnpm examples:refresh`. Review the cumulative `examples/progression/` snapshots (one CLI addition per step), backend shorthand examples, standalone Electron app, full managed workspace and self-hosted Docker Compose project, then run `pnpm examples:check` to verify their contents and the formatting of freshly generated TypeScript, JavaScript, and CSS.
 
-When preparing a release, update the diagram and example links in the public README to the matching version tag. The packlist check verifies both diagram variants and the examples link against `package.json`.
+When preparing a release, update the versioned examples link in the public README to the matching version tag. The packlist check compares that link with the version in `package.json`.
