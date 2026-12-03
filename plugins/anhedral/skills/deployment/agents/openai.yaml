@@ -1,0 +1,3 @@
+interface:
+  display_name: "Deployment"
+  short_description: "Choose and verify a hosting destination"

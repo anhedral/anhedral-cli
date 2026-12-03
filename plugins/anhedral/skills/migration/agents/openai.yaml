@@ -1,0 +1,3 @@
+interface:
+  display_name: "Migration"
+  short_description: "Port an existing app to Anhedral Stack"

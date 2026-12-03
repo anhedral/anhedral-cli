@@ -1,0 +1,91 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "anhedral",
+  "version": "0.27.10",
+  "description": "Build and manage apps on Anhedral through the Anhedral CLI with Codex or Claude Code.",
+  "author": {
+    "name": "Anhedral",
+    "email": "support@anhedral.com"
+  },
+  "repository": "https://github.com/anhedral/anhedral-cli",
+  "license": "Apache-2.0",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Anhedral",
+        "shortDescription": "Build and deploy apps",
+        "longDescription": "Use the Anhedral CLI to scaffold a new app, migrate an existing app to Anhedral Stack, develop features, add web or mobile subscriptions, and deploy to your Cloudflare and Neon accounts, self-host on Linux with Docker Compose, or use Anhedral hosting. Look up published releases and capabilities through the public Stack catalog. Install the matching Anhedral CLI for local source workflows.",
+        "developerName": "Anhedral",
+        "websiteURL": "https://anhedral.com",
+        "supportURL": "https://github.com/anhedral/anhedral-cli/issues",
+        "privacyPolicyURL": "https://anhedral.com/privacy",
+        "termsOfServiceURL": "https://anhedral.com/terms",
+        "category": "Developer Tools",
+        "composerIcon": "./assets/anhedral-mark.svg",
+        "composerIconDark": "./assets/anhedral-mark-dark.svg",
+        "logo": "./assets/anhedral-mark.svg",
+        "logoDark": "./assets/anhedral-mark-dark.svg",
+        "defaultPrompt": [
+          "Scaffold a new app from my idea and start a local preview.",
+          "Help me choose Cloudflare and Neon, self-hosting, or Anhedral hosting.",
+          "Self-host my app with Docker Compose and verify a backup and restore."
+        ],
+        "capabilities": [
+          "Read",
+          "Write"
+        ]
+      },
+      "requires_local_executor": true,
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Latest release",
+              "prompt": "What is the latest published Anhedral CLI version, and which plugin ZIP matches it?",
+              "tools_triggered": "get_stack_release",
+              "expected_behavior": "Return the current published CLI and matching plugin version and download links. Both versions must match."
+            },
+            {
+              "description": "Pinned release integrity",
+              "prompt": "Show the source revision and integrity values for the Anhedral 0.26.0 CLI and plugin.",
+              "tools_triggered": "get_stack_release",
+              "expected_behavior": "Return version 0.26.0, a 40-character Git revision, and distinct SHA-512 integrity values for the CLI tarball and plugin ZIP."
+            },
+            {
+              "description": "List stack additions",
+              "prompt": "Which additions are in the default Anhedral Stack catalog for CLI 0.26.0?",
+              "tools_triggered": "get_stack_capability",
+              "expected_behavior": "List the available capability IDs from the 0.26.0 catalog, including auth and storage, and identify the default target."
+            },
+            {
+              "description": "Inspect storage",
+              "prompt": "For Anhedral CLI 0.26.0, what does the storage addition require and which source paths does it generate?",
+              "tools_triggered": "get_stack_capability",
+              "expected_behavior": "Identify storage, include auth in its prerequisites, and list its generated paths from the pinned catalog."
+            },
+            {
+              "description": "Unknown capability",
+              "prompt": "Does the Anhedral 0.26.0 catalog include an addition called absent-capability?",
+              "tools_triggered": "get_stack_capability",
+              "expected_behavior": "Report that the named capability is unknown and suggest listing available additions. Do not invent generated paths."
+            }
+          ],
+          "negative": [
+            {
+              "description": "General JavaScript question",
+              "prompt": "How does Array.prototype.map differ from Array.prototype.forEach?"
+            },
+            {
+              "description": "Private provider operation",
+              "prompt": "Rotate the database password for my Neon production branch."
+            },
+            {
+              "description": "Unrelated package release",
+              "prompt": "Which version of the TypeScript compiler is currently published on npm?"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
