@@ -9,13 +9,13 @@
     {
       "name": "anhedral",
       "description": "Build and manage apps on Anhedral through the CLI.",
-      "version": "0.26.0",
+      "version": "0.27.10",
       "category": "Developer Tools",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anhedral/anhedral-cli.git",
         "path": "plugins/anhedral",
-        "ref": "plugin-v0.26.0"
+        "ref": "plugin-v0.27.10"
       }
     }
   ]

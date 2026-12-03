@@ -58,8 +58,9 @@ test('candidate build coordinates the marketplace pointer without publishing a t
       }),
     );
     write('LICENSE', 'fixture license');
-    for (const name of ['software-factory', 'stack-standard', 'ui', 'capabilities'])
-      write(`docs/${name}.md`, 'fixture guide\n');
+    write('README.md', '## Anhedral CLI workflow\n\nFixture guide.\n\n## Development evidence\n');
+    for (const name of ['stack-architecture', 'web-ui', 'stack-additions'])
+      write(`plugin/references/${name}.md`, 'fixture guide\n');
     execFileSync(process.execPath, [path.join(root, 'scripts/build/prepare-cli.mjs')], {
       cwd: root,
     });

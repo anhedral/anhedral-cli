@@ -125,7 +125,12 @@ export const CAPABILITY_DEPENDENCIES = {
 const DRIZZLE_ESBUILD_VERSION = '0.28.2';
 // renovate: datasource=npm depName=minimatch
 const ESLINT_MINIMATCH_VERSION = '11.0.10';
+// renovate: datasource=npm depName=ws
+const PATCHED_WS_VERSION = '8.23.0';
 export const SECURITY_OVERRIDES = {
+  'ws@8.21.0': PATCHED_WS_VERSION,
+  'ws@8.22.0': PATCHED_WS_VERSION,
+  'undici@7.29.1': STACK_DEPENDENCIES.undici,
   'esbuild@0.18.20': DRIZZLE_ESBUILD_VERSION,
   'minimatch@10.2.6': ESLINT_MINIMATCH_VERSION,
 } as const;

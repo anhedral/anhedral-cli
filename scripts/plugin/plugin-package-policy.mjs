@@ -1,25 +1,116 @@
 import assert from 'node:assert/strict';
 // Reviewed public distribution: changing this list requires ownership review.
-export const pluginPackageFiles = Object.freeze([
+const sharedFiles = [
   '.claude-plugin/plugin.json',
   'LICENSE',
   'assets/anhedral-mark-dark.svg',
   'assets/anhedral-mark.svg',
   'plugin.json',
   'references/capabilities.md',
-  'references/software-factory.md',
   'references/stack-registry.json',
   'references/stack-standard.md',
   'references/ui.md',
-  'skills/anhedral-design/SKILL.md',
-  'skills/anhedral-design/agents/openai.yaml',
-  'skills/anhedral-init/SKILL.md',
-  'skills/anhedral-init/agents/openai.yaml',
+];
+function distribution(skills) {
+  return [
+    ...sharedFiles,
+    ...skills.flatMap((skill) => [
+      `skills/anhedral-${skill}/SKILL.md`,
+      `skills/anhedral-${skill}/agents/openai.yaml`,
+    ]),
+  ];
+}
+const corePluginFiles = distribution([
+  'scaffold-stack',
+  'migrate-to-stack',
+  'develop-stack',
+  'monetize-stack',
+  'recommended-plugins',
+  'deployment-strategies',
 ]);
-export function assertPluginPackageFiles(names) {
+const previousPluginFiles = Object.freeze([
+  ...corePluginFiles,
+  'mcp.json',
+  '.mcp.json',
+  'skills/anhedral-deployment-strategies/references/anhedral-platform.md',
+  'skills/anhedral-deployment-strategies/references/cloudflare-and-neon.md',
+  'skills/anhedral-deployment-strategies/references/self-hosted-linux.md',
+  'skills/anhedral-monetize-stack/references/revenuecat.md',
+  'skills/anhedral-monetize-stack/references/stripe.md',
+  'skills/anhedral-recommended-plugins/references/providers.md',
+]);
+export const pluginPackageFiles = Object.freeze([
+  '.claude-plugin/plugin.json',
+  '.mcp.json',
+  'LICENSE',
+  'assets/anhedral-mark-dark.svg',
+  'assets/anhedral-mark.svg',
+  'mcp.json',
+  'plugin.json',
+  'references/stack-additions.md',
+  'references/stack-architecture.md',
+  'references/stack-registry.json',
+  'references/web-ui.md',
+  'skills/billing/SKILL.md',
+  'skills/billing/agents/openai.yaml',
+  'skills/billing/references/revenuecat.md',
+  'skills/billing/references/stripe.md',
+  'skills/deployment/SKILL.md',
+  'skills/deployment/agents/openai.yaml',
+  'skills/deployment/references/anhedral-platform.md',
+  'skills/deployment/references/cloudflare-and-neon.md',
+  'skills/deployment/references/self-hosted-linux.md',
+  'skills/development/SKILL.md',
+  'skills/development/agents/openai.yaml',
+  'skills/migration/SKILL.md',
+  'skills/migration/agents/openai.yaml',
+  'skills/provider-plugins/SKILL.md',
+  'skills/provider-plugins/agents/openai.yaml',
+  'skills/provider-plugins/references/installation.md',
+  'skills/scaffolding/SKILL.md',
+  'skills/scaffolding/agents/openai.yaml',
+]);
+export function assertPluginPackageFiles(names, { publishedVersion } = {}) {
+  const [major, minor, patch] = (publishedVersion ?? '').split('.').map(Number);
+  const previousLayout = major === 0 && (minor < 27 || (minor === 27 && patch <= 7));
+  let expected = previousLayout ? corePluginFiles : pluginPackageFiles;
+  if (major === 0 && (minor < 27 || (minor === 27 && patch <= 1))) {
+    const skills = ['init', 'design'];
+    const earlyRelease = minor < 26 || (minor === 26 && patch === 0);
+    if (!earlyRelease || [...names].some((name) => name.startsWith('skills/anhedral-deploy-'))) {
+      skills.push('deploy-cloud', 'deploy-self-hosted');
+    }
+    if (minor === 27 && patch === 1) skills.push('platform');
+    expected = distribution(skills);
+  }
+  if (publishedVersion === '0.27.2')
+    expected = distribution([
+      'scaffold-app',
+      'design-web-ui',
+      'deploy-cloudflare-neon',
+      'self-host-compose',
+      'manage-platform-project',
+    ]);
+  if (major === 0 && minor === 27 && patch >= 3 && patch <= 5) {
+    const skills = [
+      'scaffold-stack',
+      'migrate-to-stack',
+      'develop-stack',
+      'deploy-cloudflare-neon',
+      'deploy-self-hosted-linux',
+      'deploy-anhedral-platform',
+    ];
+    if (patch >= 4) skills.push('monetize-stack', 'recommended-plugins');
+    expected = distribution(skills);
+  }
+  if (major === 0 && (minor < 27 || (minor === 27 && patch <= 6)))
+    expected = [...expected, 'references/software-factory.md'];
+  if (publishedVersion === '0.27.8')
+    expected = previousPluginFiles.filter((name) => !['mcp.json', '.mcp.json'].includes(name));
+  if (publishedVersion === '0.27.9') expected = previousPluginFiles;
   assert.deepEqual(
     [...names].sort(),
-    [...pluginPackageFiles].sort(),
+    [...expected].sort(),
     'Plugin files must match the reviewed public distribution',
   );
 }

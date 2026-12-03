@@ -1,5 +1,9 @@
 import { validStackCatalog, assertPluginPackageFiles } from './plugin-package-policy.mjs';
-import { validateClaudePluginManifest, validateCliPluginManifest } from './plugin-manifest.mjs';
+import {
+  validateCatalogTransport,
+  validateClaudePluginManifest,
+  validateCliPluginManifest,
+} from './plugin-manifest.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
@@ -145,7 +149,10 @@ export function loadPluginRelease(metadataPath) {
   )
     throw new Error('Plugin release integrity mismatch.');
   const files = readStoredArchive(bytes);
-  assertPluginPackageFiles(files.map((file) => file.name));
+  assertPluginPackageFiles(
+    files.map((file) => file.name),
+    { publishedVersion: release.version },
+  );
   const json = (name) => {
     const file = files.find((file) => file.name === name);
     if (!file || file.contents.length > 1024 * 1024)
@@ -166,11 +173,12 @@ export function loadPluginRelease(metadataPath) {
     throw new Error('Plugin archive release identity mismatch.');
   if (files.some((file) => file.name.startsWith('runtime/')))
     throw new Error('Plugin cannot package an executable managed runtime.');
-  validateCliPluginManifest(manifest);
-  validateClaudePluginManifest(json('.claude-plugin/plugin.json'), manifest);
-  for (const skill of ['init', 'design'])
-    if (!files.some((file) => file.name === `skills/anhedral-${skill}/SKILL.md`))
-      throw new Error('Plugin skill is missing.');
+  const [major, minor, patch] = release.version.split('.').map(Number);
+  const legacy = major === 0 && (minor < 27 || (minor === 27 && patch === 0));
+  if (files.some((file) => file.name === 'mcp.json'))
+    validateCatalogTransport(json('mcp.json'), json('.mcp.json'));
+  validateCliPluginManifest(manifest, { legacy });
+  validateClaudePluginManifest(json('.claude-plugin/plugin.json'), manifest, { legacy });
   return { version: release.version, integrity: plugin.integrity, files };
 }
 function gitObject(type, bytes) {

@@ -17,14 +17,32 @@ writeFileSync(
   new URL('stack-registry.json', references),
   JSON.stringify({ ...ANHEDRAL_STACK, cliVersion: GENERATOR_VERSION }, null, 2) + '\n',
 );
+// Preserve existing npm documentation paths from their canonical guides.
+const docs = new URL('../../docs/', import.meta.url);
+mkdirSync(docs, { recursive: true });
+for (const [source, destination] of [
+  ['stack-architecture.md', 'stack-standard.md'],
+  ['stack-additions.md', 'capabilities.md'],
+  ['web-ui.md', 'ui.md'],
+]) {
+  const contents = readFileSync(new URL(source, references), 'utf8')
+    .replaceAll('](stack-additions.md)', '](capabilities.md)')
+    .replaceAll('](web-ui.md)', '](ui.md)')
+    .replace(
+      'https://github.com/anhedral/anhedral-cli/blob/main/docs/assets/anhedral-stack.svg',
+      'assets/anhedral-stack.svg',
+    );
+  writeFileSync(new URL(destination, docs), contents);
+}
+const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+const workflow = readme.indexOf('## Anhedral CLI workflow\n');
+const evidence = readme.indexOf('## Development evidence\n', workflow);
+if (workflow < 0 || evidence < 0) throw new Error('Missing packaged README sections');
 writeFileSync(
-  new URL('software-factory.md', references),
-  readFileSync(new URL('../../docs/software-factory.md', import.meta.url)),
+  new URL('software-factory.md', docs),
+  readme.slice(workflow, evidence).trimEnd() + '\n',
 );
-writeFileSync(
-  new URL('stack-standard.md', references),
-  readFileSync(new URL('../../docs/stack-standard.md', import.meta.url)),
-);
+writeFileSync(new URL('verification.md', docs), readme.slice(evidence));
 writeFileSync(
   new URL('../../plugin/LICENSE', import.meta.url),
   readFileSync(new URL('../../LICENSE', import.meta.url)),
@@ -43,23 +61,20 @@ claudeManifest.version = GENERATOR_VERSION;
 writeFileSync(claudeManifestUrl, JSON.stringify(claudeManifest, null, 2) + '\n');
 
 // Retired guides remain in repository history/source, outside current discovery.
-for (const name of ['native-ui.md', 'anhedral-stack.md']) {
+for (const name of [
+  'native-ui.md',
+  'anhedral-stack.md',
+  'software-factory.md',
+  'capabilities.md',
+  'stack-standard.md',
+  'ui.md',
+]) {
   try {
     unlinkSync(new URL(name, references));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
 }
-
-writeFileSync(
-  new URL('ui.md', references),
-  readFileSync(new URL('../../docs/ui.md', import.meta.url)),
-);
-
-writeFileSync(
-  new URL('capabilities.md', references),
-  readFileSync(new URL('../../docs/capabilities.md', import.meta.url)),
-);
 
 const marketplaceUrl = new URL('../../.agents/plugins/marketplace.json', import.meta.url);
 const marketplace = JSON.parse(readFileSync(marketplaceUrl, 'utf8'));

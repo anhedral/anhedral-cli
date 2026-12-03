@@ -1,6 +1,10 @@
 import { assertPluginPackageFiles } from './plugin-package-policy.mjs';
 import { readStoredArchive } from './publish-plugin-source.mjs';
-import { validateClaudePluginManifest, validateCliPluginManifest } from './plugin-manifest.mjs';
+import {
+  validateCatalogTransport,
+  validateClaudePluginManifest,
+  validateCliPluginManifest,
+} from './plugin-manifest.mjs';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -75,19 +79,19 @@ export function buildPluginArchive(root) {
   assertPluginPackageFiles(names);
   for (const name of [
     'LICENSE',
-    ...['init', 'design'].map((name) => `skills/anhedral-${name}/SKILL.md`),
-    ...[
-      'stack-standard.md',
-      'software-factory.md',
-      'capabilities.md',
-      'ui.md',
-      'stack-registry.json',
-    ].map((name) => `references/${name}`),
+    ...['stack-architecture.md', 'stack-additions.md', 'web-ui.md', 'stack-registry.json'].map(
+      (name) => `references/${name}`,
+    ),
   ]) {
     if (!names.has(name)) throw new Error(`Plugin distribution is missing required file: ${name}`);
   }
   if ([...names].some((name) => name.startsWith('runtime/')))
     throw new Error('Plugin cannot package an executable managed runtime.');
+  validateCatalogTransport(
+    ...['mcp.json', '.mcp.json'].map((name) =>
+      JSON.parse(readFileSync(path.join(pluginRoot, name))),
+    ),
+  );
   validateCliPluginManifest(manifest);
   validateClaudePluginManifest(
     JSON.parse(readFileSync(path.join(pluginRoot, '.claude-plugin/plugin.json'), 'utf8')),

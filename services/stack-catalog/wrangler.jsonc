@@ -1,0 +1,11 @@
+{
+  "name": "anhedral-stack-catalog",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [{"pattern": "mcp.anhedral.com", "custom_domain": true}],
+  "env": {
+    "staging": {"name": "anhedral-stack-catalog-staging", "workers_dev": true, "routes": []}
+  }
+}

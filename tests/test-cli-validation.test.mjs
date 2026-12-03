@@ -15,7 +15,10 @@ const cli = path.resolve('dist/bin.js');
 const run = (...args) =>
   spawnSync(process.execPath, [cli, ...args], { cwd: root, encoding: 'utf8' });
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-assert.match(readme, /\]\(docs\/stack-standard\.md\)/);
+assert.match(
+  readme,
+  /\]\(https:\/\/github\.com\/anhedral\/anhedral-cli\/blob\/v[\d.]+\/plugin\/references\/stack-architecture\.md\)/,
+);
 
 try {
   for (const args of [

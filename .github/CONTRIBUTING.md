@@ -13,9 +13,9 @@ Required CI and CodeQL checks must pass; dependency updates are reviewed rather 
 
 Contributions are licensed under this repository's Apache-2.0 license. Contributors must have the right to submit their work. Participate respectfully. Harassment, threats and disclosure of private information are unacceptable; report conduct concerns to support@anhedral.com. Maintenance is provided as capacity permits; an issue or pull request does not guarantee acceptance or a response deadline.
 
-Documentation is part of each behavior change. Update the existing owning guide and remove obsolete claims; avoid overlapping guides. Keep exact versions, limits and defaults in source/configuration. Store dated development notes, audits and verification under `docs/agent-notes/`, with revision, checks, failures and remaining gaps. Keep raw generated reports in ignored `.artifacts/`. Run `pnpm build` to refresh bundled plugin references; never edit those copies independently. Shipped reference filenames remain compatibility entry points, not places for duplicate manuals.
+Documentation is part of each behavior change. Update the existing owning guide and remove obsolete claims; avoid overlapping guides. Keep exact versions, limits and defaults in source/configuration. Store dated development notes, audits and verification under `docs/agent-notes/`, with revision, checks, failures and remaining gaps. Keep raw generated reports in ignored `.artifacts/`. Edit canonical stack guides in `plugin/references/`; run `pnpm build` to refresh packaged CLI documentation. Shipped reference filenames remain compatibility entry points, not places for duplicate manuals.
 
-For cleanup, flaky-test fixes and agent instruction changes, follow [evidence-driven maintenance](../docs/software-factory.md#evidence-driven-maintenance). Keep each change focused and include evidence for the claimed removal or root cause, affected public/generated consumers, and validation limits. Static analysis and passing tests alone do not prove that an operational path is unused.
+For cleanup, flaky-test fixes and agent instruction changes, follow [evidence-driven maintenance](../README.md#evidence-driven-maintenance). Keep each change focused and include evidence for the claimed removal or root cause, affected public/generated consumers, and validation limits. Static analysis and passing tests alone do not prove that an operational path is unused.
 
 ## Branches and change size
 
@@ -91,4 +91,4 @@ The required CI gate runs the pinned credential scanner and private-file admissi
 
 After editing a generator or template, run `pnpm build` and `pnpm examples:refresh`. Review the cumulative `examples/progression/` snapshots (one CLI addition per step), backend shorthand examples, standalone Electron app, full managed workspace and self-hosted Docker Compose project, then run `pnpm examples:check` to verify their contents and the formatting of freshly generated TypeScript, JavaScript, and CSS.
 
-When preparing a release, update the diagram and example links in the public README to the matching version tag. The packlist check verifies both diagram variants and the examples link against `package.json`.
+When preparing a release, update the versioned examples link in the public README to the matching version tag. The packlist check compares that link with the version in `package.json`.
