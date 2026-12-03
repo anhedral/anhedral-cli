@@ -2,6 +2,8 @@
 
 Initialize a blank Turborepo with `anhedral init <directory>`. Run additions in the workspace root or use `--cwd`. Each addition is optional. The catalog in `anhedral stack list --json` drives discovery, shell completion, planning, and source checks. Use `anhedral init all my-app` to generate every client and service in one workspace. Preview it with `anhedral init all my-app --dry-run --json`.
 
+For a web-only app with accounts and persistent data, run `anhedral add web api db auth` in the new workspace. `anhedral add web backend` is the shorthand. The CLI wires TanStack Start to Hono through a same-origin API and adds the sign-in route and database migration workflow. Use `anhedral add web` for a web app with just the web foundation. See [local setup and validation](#local-setup-and-validation) for database and sign-in configuration.
+
 The workspace uses [Turborepo](https://turborepo.dev/docs).
 
 `init`, `init all` and `add` query registry metadata for the selected templates and write exact versions to their manifests, including pnpm at initialization and Electron when adding desktop. Each npm package starts at the CLI catalog floor and stays within its supported SemVer range. Selection checks the running Node version and the dependencies and peers declared together in a package. Expo follows its SDK template’s React and React Native versions. The web RealtimeKit bindings must agree on the core SDK. For UI releases with a missing core declaration, the CLI uses a verified compatibility mapping. Workspace references, security overrides and the signed OJ runtime keep their own version policies.

@@ -2,9 +2,30 @@
   "schemaVersion": 2,
   "id": "anhedral-stack",
   "name": "Anhedral Stack",
+  "description": "Scaffold full-stack TypeScript web apps with editable React, API, auth and database source.",
+  "webQuickstarts": [
+    {
+      "name": "Web app with sign-in and a database",
+      "additions": [
+        "web",
+        "api",
+        "db",
+        "auth"
+      ],
+      "whyUsed": "Get TanStack Start, a same-origin Hono API, Better Auth sessions and a Drizzle schema on Neon PostgreSQL in one web-only scaffold."
+    },
+    {
+      "name": "Web app with pages and server functions",
+      "additions": [
+        "web"
+      ],
+      "whyUsed": "Start with server-rendered React pages, typed routes, server functions and editable UI."
+    }
+  ],
   "foundation": {
     "id": "turborepo",
     "name": "pnpm + Turborepo",
+    "whyUsed": "Install and link workspace packages together and cache build and check tasks across packages.",
     "targets": [
       "package.json",
       "turbo.json",
@@ -14,6 +35,7 @@
   "additions": {
     "web": {
       "name": "TanStack Start web app",
+      "whyUsed": "Build a server-rendered React web app with typed routes, server functions and editable shadcn/ui components.",
       "requires": [],
       "targets": [
         "apps/web/package.json",
@@ -23,6 +45,7 @@
     },
     "mobile": {
       "name": "Expo mobile app",
+      "whyUsed": "Build iOS and Android clients that can use the same API and accounts as the web app.",
       "requires": [],
       "targets": [
         "apps/mobile/package.json",
@@ -33,6 +56,7 @@
     },
     "desktop": {
       "name": "Electron desktop app",
+      "whyUsed": "Package a React app for desktop and access desktop APIs through Electron.",
       "requires": [],
       "targets": [
         "apps/desktop/package.json",
@@ -46,6 +70,7 @@
     },
     "web-extension": {
       "name": "WXT browser extension",
+      "whyUsed": "Put a product feature in the browser toolbar using a generated extension popup.",
       "requires": [],
       "targets": [
         "apps/web-extension/package.json",
@@ -54,6 +79,7 @@
     },
     "cli": {
       "name": "TypeScript Commander CLI",
+      "whyUsed": "Expose project features in the terminal for repeatable commands and scripts.",
       "requires": [],
       "targets": [
         "apps/cli/package.json",
@@ -63,6 +89,7 @@
     },
     "api": {
       "name": "Hono backend API",
+      "whyUsed": "Keep business logic and privileged data access in one API that the web app can call on its own origin.",
       "requires": [],
       "targets": [
         "apps/api/package.json",
@@ -75,6 +102,7 @@
     },
     "db": {
       "name": "Drizzle ORM and Neon Postgres",
+      "whyUsed": "Store accounts and product data in managed PostgreSQL with a typed schema and reviewable SQL migrations.",
       "requires": [
         "api"
       ],
@@ -86,6 +114,7 @@
     },
     "auth": {
       "name": "Better Auth",
+      "whyUsed": "Give users accounts, sign-in and sessions that protect pages and API actions.",
       "requires": [
         "db"
       ],
@@ -99,6 +128,7 @@
     },
     "backend": {
       "name": "API, DB and auth",
+      "whyUsed": "Add Hono, Better Auth and Drizzle on Neon PostgreSQL together for a web app with sign-in and persistent data.",
       "requires": [],
       "targets": [
         "apps/api/package.json",
@@ -119,6 +149,7 @@
     },
     "storage": {
       "name": "Private R2 storage",
+      "whyUsed": "Store user uploads privately and check ownership in the API before allowing file access.",
       "requires": [
         "auth"
       ],
@@ -128,6 +159,7 @@
     },
     "payment": {
       "name": "Stripe payments",
+      "whyUsed": "Accept web payments and use verified billing events to control access to paid features.",
       "requires": [
         "auth"
       ],
@@ -142,6 +174,7 @@
     },
     "in-app-purchases": {
       "name": "RevenueCat native subscriptions",
+      "whyUsed": "Support mobile subscription purchases and restores and check paid access from the API.",
       "requires": [
         "mobile",
         "auth"
@@ -153,6 +186,7 @@
     },
     "client-sync": {
       "name": "Per-account realtime events",
+      "whyUsed": "Refresh open tabs and signed-in clients after account changes using Durable Objects and WebSockets.",
       "requires": [
         "auth"
       ],
@@ -163,6 +197,7 @@
     },
     "rtc": {
       "name": "Cloudflare RealtimeKit rooms",
+      "whyUsed": "Add private audio and video calls with API-issued tokens for authorized room members.",
       "requires": [
         "auth"
       ],

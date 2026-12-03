@@ -69,11 +69,19 @@ test('public discovery exposes one Anhedral Stack with the progressive additions
     'client-sync',
     'rtc',
   ]);
+  assert.deepEqual(
+    value.stack.webQuickstarts.map(({ additions }) => additions),
+    [['web', 'api', 'db', 'auth'], ['web']],
+  );
+  for (const [id, addition] of Object.entries(value.stack.additions)) {
+    assert.ok(addition.whyUsed?.trim(), `Missing rationale for ${id}`);
+  }
   assert.equal(value.capabilities, undefined);
   assert.doesNotMatch(result.stdout, /native-ui|next-opennext|side-panel|gpui/);
   const human = run(['stack', 'list']);
   assert.equal(human.status, 0, human.stderr);
   assert.match(human.stdout, /Anhedral Stack/);
+  assert.ok(human.stdout.includes(value.stack.additions.web.whyUsed));
   assert.doesNotMatch(human.stdout, /undefined/);
 });
 

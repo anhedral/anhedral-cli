@@ -1,7 +1,7 @@
 {
   "name": "anhedral",
   "version": "0.27.10",
-  "description": "The open-source Anhedral API client for building, configuring and deploying apps, with editable source generation.",
+  "description": "Scaffold full-stack TypeScript web apps with TanStack Start, Hono, Better Auth, Drizzle and PostgreSQL, or deploy them with the Anhedral CLI.",
   "type": "module",
   "exports": {
     ".": {
@@ -101,6 +101,9 @@
     "scaffold",
     "typescript",
     "anhedral-stack",
+    "web-app",
+    "full-stack",
+    "postgresql",
     "tanstack-start",
     "hono",
     "better-auth",
