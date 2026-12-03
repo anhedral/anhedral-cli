@@ -3,12 +3,16 @@ import type { CapabilityEditor } from './editor.js';
 export const CAPABILITIES = {
   web: {
     name: 'TanStack Start web app',
+    whyUsed:
+      'Build a server-rendered React web app with typed routes, server functions and editable shadcn/ui components.',
     requires: [],
     targets: ['apps/web/package.json', 'apps/web/src/server.ts', 'apps/web/src/routes/index.tsx'],
     configuration: [],
   },
   db: {
     name: 'Drizzle ORM and Neon Postgres',
+    whyUsed:
+      'Store accounts and product data in managed PostgreSQL with a typed schema and reviewable SQL migrations.',
     requires: ['hono'],
     targets: ['packages/db/package.json', 'packages/db/src/index.ts', 'packages/db/src/schema.ts'],
     configuration: [
@@ -17,6 +21,8 @@ export const CAPABILITIES = {
   },
   hono: {
     name: 'Hono backend API',
+    whyUsed:
+      'Keep business logic and privileged data access in one API that the web app can call on its own origin.',
     requires: [],
     targets: [
       'apps/api/package.json',
@@ -30,6 +36,7 @@ export const CAPABILITIES = {
   },
   'database-auth': {
     name: 'Better Auth',
+    whyUsed: 'Give users accounts, sign-in and sessions that protect pages and API actions.',
     requires: ['db'],
     targets: [
       'apps/api/src/auth.ts',
@@ -48,12 +55,16 @@ export const CAPABILITIES = {
   },
   r2: {
     name: 'Private R2 storage',
+    whyUsed:
+      'Store user uploads privately and check ownership in the API before allowing file access.',
     requires: ['database-auth'],
     targets: ['apps/api/src/features/storage.ts'],
     configuration: ['private R2 bucket and FILES binding'],
   },
   stripe: {
     name: 'Stripe payments',
+    whyUsed:
+      'Accept web payments and use verified billing events to control access to paid features.',
     requires: ['database-auth'],
     targets: [
       'apps/api/src/features/stripe.ts',
@@ -72,18 +83,24 @@ export const CAPABILITIES = {
   },
   'in-app-purchases': {
     name: 'RevenueCat native subscriptions',
+    whyUsed:
+      'Support mobile subscription purchases and restores and check paid access from the API.',
     requires: ['mobile', 'database-auth'],
     targets: ['apps/mobile/src/purchases.ts', 'apps/api/src/features/revenuecat.ts'],
     configuration: ['RevenueCat SDK key, private API key and entitlement ID'],
   },
   rtc: {
     name: 'Cloudflare RealtimeKit rooms',
+    whyUsed:
+      'Add private audio and video calls with API-issued tokens for authorized room members.',
     requires: ['database-auth'],
     targets: ['apps/api/src/features/rtc.ts'],
     configuration: ['RealtimeKit account, app, participant preset and API token'],
   },
   'client-sync': {
     name: 'Per-account realtime events',
+    whyUsed:
+      'Refresh open tabs and signed-in clients after account changes using Durable Objects and WebSockets.',
     requires: ['database-auth'],
     targets: ['apps/api/src/features/client-sync.ts', 'apps/api/src/sync-worker.ts'],
     configuration: [
@@ -92,18 +109,21 @@ export const CAPABILITIES = {
   },
   cli: {
     name: 'TypeScript Commander CLI',
+    whyUsed: 'Expose project features in the terminal for repeatable commands and scripts.',
     requires: [],
     targets: ['apps/cli/package.json', 'apps/cli/src/index.ts', 'apps/cli/tsconfig.json'],
     configuration: [],
   },
   'web-extension': {
     name: 'WXT browser extension',
+    whyUsed: 'Put a product feature in the browser toolbar using a generated extension popup.',
     requires: [],
     targets: ['apps/web-extension/package.json', 'apps/web-extension/entrypoints/popup/index.html'],
     configuration: [],
   },
   desktop: {
     name: 'Electron desktop app',
+    whyUsed: 'Package a React app for desktop and access desktop APIs through Electron.',
     requires: [],
     targets: [
       'apps/desktop/package.json',
@@ -118,6 +138,7 @@ export const CAPABILITIES = {
   },
   mobile: {
     name: 'Expo mobile app',
+    whyUsed: 'Build iOS and Android clients that can use the same API and accounts as the web app.',
     requires: [],
     targets: [
       'apps/mobile/package.json',
@@ -235,9 +256,27 @@ export const ANHEDRAL_STACK = {
   schemaVersion: 2,
   id: 'anhedral-stack',
   name: 'Anhedral Stack',
+  description:
+    'Scaffold full-stack TypeScript web apps with editable React, API, auth and database source.',
+  webQuickstarts: [
+    {
+      name: 'Web app with sign-in and a database',
+      additions: ['web', 'api', 'db', 'auth'],
+      whyUsed:
+        'Get TanStack Start, a same-origin Hono API, Better Auth sessions and a Drizzle schema on Neon PostgreSQL in one web-only scaffold.',
+    },
+    {
+      name: 'Web app with pages and server functions',
+      additions: ['web'],
+      whyUsed:
+        'Start with server-rendered React pages, typed routes, server functions and editable UI.',
+    },
+  ] satisfies { name: string; additions: PublicStackAddition[]; whyUsed: string }[],
   foundation: {
     id: 'turborepo',
     name: 'pnpm + Turborepo',
+    whyUsed:
+      'Install and link workspace packages together and cache build and check tasks across packages.',
     targets: ['package.json', 'turbo.json', 'pnpm-workspace.yaml'],
   },
   additions: Object.fromEntries(
@@ -248,6 +287,10 @@ export const ANHEDRAL_STACK = {
         id,
         {
           name: id === 'backend' ? 'API, DB and auth' : item.name,
+          whyUsed:
+            id === 'backend'
+              ? 'Add Hono, Better Auth and Drizzle on Neon PostgreSQL together for a web app with sign-in and persistent data.'
+              : item.whyUsed,
           requires: ids
             .flatMap((key) => CAPABILITIES[key].requires)
             .filter((key) => !ids.includes(key))
@@ -258,6 +301,6 @@ export const ANHEDRAL_STACK = {
     }),
   ) as Record<
     PublicStackAddition,
-    { name: string; requires: PublicStackAddition[]; targets: string[] }
+    { name: string; whyUsed: string; requires: PublicStackAddition[]; targets: string[] }
   >,
 };

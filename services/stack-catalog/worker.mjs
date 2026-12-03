@@ -46,11 +46,11 @@ function output(record) {
 function createServer() {
   const server = new McpServer({ name: 'anhedral-stack-catalog', version: '1.0.0' });
   server.registerTool('get_stack_release', {
-    description: 'Get the published Anhedral CLI and matching plugin release, artifact links and integrity.',
+    description: 'Find the matching published Anhedral CLI and plugin before scaffolding or evaluating a stack version. Returns release identities, download links and integrity hashes.',
     inputSchema: { version }, annotations,
   }, async ({ version }) => output(await publishedRelease(version)));
   server.registerTool('get_stack_capability', {
-    description: 'Inspect a named addition or list available additions in the published default-target stack catalog. Generated file targets do not establish live hosting admission.',
+    description: 'Choose what to scaffold for a TypeScript web app, including an app with sign-in and PostgreSQL. Omit capability to see web quickstarts and available additions, or provide one to see its purpose, prerequisites and generated paths.',
     inputSchema: { version, capability: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/).optional() }, annotations,
   }, async ({ version, capability }) => {
     const release = await publishedRelease(version);
@@ -59,10 +59,19 @@ function createServer() {
     if (catalog.id !== 'anhedral-stack' || catalog.cliVersion !== release.cliVersion || !catalog.additions)
       throw new Error('This release has no compatible additions catalog.');
     const info = { cliVersion: release.cliVersion, catalogUrl, target: 'default', hostingAdmission: 'Not specified by the additions catalog' };
-    if (!capability) return output({ ...info, capabilities: Object.keys(catalog.additions).sort() });
+    const { description, webQuickstarts } = catalog;
+    if (!capability) return output({
+      ...info,
+      ...(description === undefined ? {} : { description }),
+      ...(webQuickstarts === undefined ? {} : { webQuickstarts }),
+      capabilities: Object.keys(catalog.additions).sort(),
+    });
     if (!Object.hasOwn(catalog.additions, capability)) throw new Error('Unknown capability. Omit capability to list available additions.');
-    const { name, requires, targets } = catalog.additions[capability];
-    return output({ ...info, capability, name, requires, generatedPaths: targets });
+    const { name, whyUsed, requires, targets } = catalog.additions[capability];
+    return output({
+      ...info, capability, name, ...(whyUsed === undefined ? {} : { whyUsed }),
+      requires, generatedPaths: targets,
+    });
   });
   return server;
 }

@@ -380,7 +380,10 @@ export async function runCapabilityCommand(
     else {
       const rows =
         parsed.positional[0] === 'list'
-          ? PUBLIC_STACK_ADDITIONS.map((id) => `${id}\t${ANHEDRAL_STACK.additions[id].name}`)
+          ? PUBLIC_STACK_ADDITIONS.map((id) => {
+              const { name, whyUsed } = ANHEDRAL_STACK.additions[id];
+              return `${id}\t${name}\t${whyUsed}`;
+            })
           : (
               result.additions as {
                 id: string;

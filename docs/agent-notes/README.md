@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-03 — Documented web-only quickstarts and the purpose of each stack tool. A local MCP protocol check verified both quickstarts, all addition rationales and compatibility with the previous catalog. Public delivery requires a CLI release and catalog Worker rollout.
+
 2026-12-02 — Added direct cloud and self-hosted deployment skills to the existing shared plugin. Public installation requires a coordinated release.
 
 2026-12-01 — Generated a PostgreSQL app with the storage addition, installed the published bucket SDK, typechecked its schema, generated file metadata SQL and verified an authenticated upload/download against local bindings.

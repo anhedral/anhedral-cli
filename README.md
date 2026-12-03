@@ -3,70 +3,82 @@
 > [!WARNING]
 > **Under heavy construction.** CLI commands and generated app code may change.
 
-Start with a blank pnpm/Turborepo workspace and add the clients and services your app needs. Generated applications are editable source.
+Anhedral Stack scaffolds full-stack TypeScript web apps with TanStack Start, shadcn/ui, Hono, Better Auth, Drizzle ORM, and Neon PostgreSQL. Start with the web app and add the capabilities it needs. Generated applications are editable source.
 
 ## Anhedral Stack
 
-### Workspace
+**Choose Anhedral Stack for web apps that need sign-in and persistent data**, such as SaaS products, customer portals, dashboards, and internal tools. The CLI wires the web app to a same-origin API and gives you a sign-in route, session checks, and a database schema and migration workflow. You can start building product features with those connections already in place.
 
-- **pnpm and Turborepo** manage packages and workspace tasks.
+### Build a web app
 
-### Applications
-
-- **TanStack Start** provides the web application.
-- **Expo** builds iOS and Android apps.
-- **Electron** runs the desktop application.
-- **WXT** builds browser extensions.
-- **Commander on Node.js** runs the command-line application.
-
-### Shared UI
-
-- **shadcn/ui** provides editable starter components and theme tokens for the web app. You can use any UI library.
-
-### API and data model
-
-- **Hono** serves the HTTP API and handles access to application data.
-- **Better Auth** handles accounts, sessions, and sign-in.
-- **Drizzle ORM** defines tables, relations, and SQL migrations.
-- **`@anhedral/bucket`** defines typed keys for private files when you add storage to a PostgreSQL app.
-
-### Cloudflare stack
-
-- **Cloudflare Workers** hosts the web application and API.
-- **Neon PostgreSQL** stores application data.
-- **Cloudflare R2** stores private files.
-- **Durable Objects** support optional per-account sync over WebSockets.
-- **Cloudflare RealtimeKit** provides optional private web and mobile calls through `anhedral add rtc`.
-
-### Payments
-
-- **Stripe** supports optional web checkout, subscriptions, and entitlements.
-- **RevenueCat** supports optional mobile purchases and restores.
-
-### Self-hosted stack
-
-**Docker Compose** runs five services on one Linux host.
-
-- **Caddy** routes page requests to the web service and `/api` requests to Hono.
-- **TanStack Start** serves the web application on Node.js.
-- **Hono** serves the API with Better Auth and Drizzle.
-- **PostgreSQL** stores database files in `data/postgres/`.
-- **SeaweedFS** stores private files in `data/seaweedfs/` and serves them through its HTTP Filer.
-
-[View the stack on the Developers page](https://anhedral.com/developers#stack).
-
-## Build a project
+Run these commands with the Anhedral CLI installed.
 
 ```sh
 anhedral init my-app
 cd my-app
 anhedral add web api db auth
+```
+
+`anhedral add web backend` does the same thing. Configure the database and auth settings, review and apply the local migrations, enable your chosen sign-in method, then run `pnpm dev`. See the [local setup guide](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md#local-setup-and-validation).
+
+For a web app that needs only pages and server functions, use `anhedral add web` and run `pnpm dev`. Storage, payments, real-time updates, and additional clients are optional.
+
+### What the tools are used for
+
+#### Workspace
+
+- **pnpm** installs dependencies for the workspace and links its shared packages, so apps and libraries can be developed together.
+- **Turborepo** runs tasks in dependency order and caches outputs, so a build can reuse work for packages that did not change.
+- **OJ** runs and builds the generated TanStack Start web app using the runtime pinned in the project's manifest.
+
+#### Web app and backend
+
+- **TanStack Start** gives the React app typed routes, server-rendered pages, and server functions for work that needs to stay on the server.
+- **shadcn/ui** puts component source and theme tokens in your project so you can change the UI directly or use another library.
+- **Hono** keeps business logic and data access in one HTTP API. The web app proxies API requests through its own origin, so browser requests can use the app's session cookie.
+- **Better Auth** supplies accounts, sign-in endpoints, and session checks so you can protect pages and API actions using the same identity.
+- **Drizzle ORM** defines the PostgreSQL schema in TypeScript, types application queries against that schema, and generates SQL migrations you can review before applying.
+- **Neon PostgreSQL** stores accounts and product data in a managed relational database. The generated Worker uses a pooled connection for requests and a separate direct connection for migrations.
+- **Cloudflare Workers** run the web and API services. A service binding lets the web Worker call Hono without a separate public API URL for browser traffic.
+
+#### Optional services
+
+- **Cloudflare R2** stores user uploads in a private object bucket. Hono checks ownership before returning a file.
+- **`@anhedral/bucket`** derives typed file keys from the PostgreSQL project's storage schema, so file routes use the same naming rules.
+- **Cloudflare Durable Objects** route account-scoped WebSocket events so open tabs and signed-in clients can refresh after a change.
+- **Cloudflare RealtimeKit** supplies the audio and video for private calls. The app checks room membership before issuing a participant token.
+- **Stripe** handles web checkout and subscription billing. The backend uses verified webhooks to update access to paid features.
+- **RevenueCat** handles native subscription purchases and restores across iOS and Android and gives the API a way to check paid access.
+
+#### Optional clients
+
+- **Expo** builds a React Native app for iOS and Android that can use the same API and accounts as the web app.
+- **Electron** packages a desktop app with a React UI and a main process for desktop APIs.
+- **WXT** builds a browser extension so users can access a feature from the browser toolbar.
+- **Commander on Node.js** builds a command-line client for scripts and terminal workflows.
+
+#### Self-hosted stack
+
+- **Docker Compose** runs the self-hosted services together on one Linux host and keeps application data on the host.
+- **Caddy** gives the app one HTTP origin and sends page and `/api` requests to the right service.
+- **TanStack Start on Node.js** renders React pages and runs server functions in the web container.
+- **Hono on Node.js** runs the API, auth, and database access in its own container.
+- **PostgreSQL** stores accounts and application records on disk in `data/postgres/`.
+- **SeaweedFS** keeps uploaded files on disk in `data/seaweedfs/` and supplies the HTTP Filer the API uses to access them.
+
+[View the stack on the Developers page](https://anhedral.com/developers#stack).
+
+## Extend an app
+
+Add clients when you need another way to use the product. The CLI wires in the selected clients' API and auth integrations when both sides are present.
+
+```sh
 anhedral add mobile desktop web-extension
 anhedral add storage client-sync
 anhedral stack doctor
 ```
 
-Add clients before or after the backend. Once both sides are present, the CLI wires them together. Signed-in clients subscribe to the same account’s events. After a successful mutation, Hono can notify the account’s Durable Object. Connected clients update immediately and refetch current state when they reconnect.
+With `client-sync`, Hono can notify the signed-in account's Durable Object after a successful mutation. Connected clients can refresh affected data and refetch current state on reconnect.
 
 Use `add cli` for a TypeScript Commander executable, `add payment` for Stripe, `add in-app-purchases` for RevenueCat, or `add rtc` for RealtimeKit calls. To generate everything at once, run `anhedral init all my-app`. Preview either path with `--dry-run --json`.
 
@@ -379,7 +391,7 @@ production explicitly with `--environment production`; filter by deployment,
 level, source or range, and pass `--cursor` for the next page. Coverage, dropped
 events and seven-day retention are part of the response.
 
-The plugin includes Scaffolding, Migration, Development, Billing, Provider plugins, and Deployment. Deployment, Billing and Recommended plugins keep their destination or provider procedures in skill-local reference files. The recommended plugins skill inventories the active host, matches providers to the project and offers commands for missing optional plugins. The plugin’s Anhedral Platform section covers hosting, including staging and production promotion. Project collaboration workflows are documented separately in this CLI guide. Cloud deployment follows the generated web/API Worker bindings, Neon database and private R2 storage. Self-hosted deployment follows the generated Compose installation, ingress and persistent storage. Both use the project owner’s release workflow. The plugin connects to the public HTTPS Stack catalog at `https://mcp.anhedral.com/mcp` through portable and Claude MCP manifests. Its two read-only tools check published npm and GitHub release data. The standalone Worker source and protocol verification client are in `services/stack-catalog/`. Anhedral hosting operations still use the authenticated CLI. The Codex installation test checks six skills, the catalog connection and the absence of apps and hooks when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary).
+The plugin includes Scaffolding, Migration, Development, Billing, Provider plugins, and Deployment. Deployment, Billing and Recommended plugins keep their destination or provider procedures in skill-local reference files. The recommended plugins skill inventories the active host, matches providers to the project and offers commands for missing optional plugins. The plugin’s Anhedral Platform section covers hosting, including staging and production promotion. Project collaboration workflows are documented separately in this CLI guide. Cloud deployment follows the generated web/API Worker bindings, Neon database and private R2 storage. Self-hosted deployment follows the generated Compose installation, ingress and persistent storage. Both use the project owner’s release workflow. The plugin connects to the public HTTPS Stack catalog at `https://mcp.anhedral.com/mcp` through portable and Claude MCP manifests. Use `get_stack_release` to identify and verify the matching CLI and plugin artifacts. Use `get_stack_capability` to find the web quickstarts, choose additions and see what each one is used for. The standalone Worker source and protocol verification client are in `services/stack-catalog/`. Anhedral hosting operations still use the authenticated CLI. The Codex installation test checks six skills, the catalog connection and the absence of apps and hooks when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary).
 `ANHEDRAL_CLAUDE_BIN` selects an explicitly installed Claude validator; use a current
 version supporting `plugin validate --strict`. Installed older validators fail the
 gate rather than silently dropping strict validation.

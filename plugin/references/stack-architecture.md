@@ -2,7 +2,7 @@
 
 **Anhedral Stack** is the single current stack. The CLI generates its editable source; Platform independently owns managed builds, resource admission, deployment and operations. There is no public multi-stack registry or framework selector.
 
-The optional web application uses TanStack Start SSR/server functions and editable shadcn components. `anhedral init` creates a blank Turborepo; select web with `add web`. `add backend` composes Hono, Drizzle ORM on Neon Postgres and Better Auth together. Add private R2 or Stripe subscriptions later when needed. See [additions](stack-additions.md).
+For a full-stack web app with sign-in and data, run `anhedral init my-app`, enter the workspace and run `anhedral add web backend`. TanStack Start supplies typed routing, SSR and server functions, with editable shadcn components. The backend addition composes Hono, Better Auth and Drizzle ORM on Neon PostgreSQL. The CLI connects them through a same-origin API, giving the web app its sign-in route, server-side session checks and a database migration workflow. Use `anhedral add web` for a site or app that only needs the web foundation. Add storage, billing, sync or another client when the product needs it. See [additions](stack-additions.md).
 
 When selected, Hono owns privileged business/auth/data/storage operations. Web server functions call its scoped service binding; application source is never imported across application boundaries. Keep resources private, enforce identity/ownership/limits and configure secrets per environment.
 
