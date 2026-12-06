@@ -72,11 +72,11 @@ Use `add cli` for a TypeScript Commander executable, `add payment` for Stripe, `
 
 Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
 
-Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.27.10/examples).
+Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.27.11/examples).
 
 Init and add resolve compatible stable dependencies at generation time and write exact pins. Use `--catalog-pins` to reproduce the catalog baseline.
 
-For an existing project, run `anhedral stack update --dry-run --human` to compare installed stack pins with the proposed versions. The printed apply command updates the manifests and lockfiles together. [Updating an existing app](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md#updating-an-existing-app)
+For an existing project, run `anhedral stack update --dry-run --human` to compare installed stack pins with the proposed versions. The printed apply command updates the manifests and lockfiles together. [Updating an existing app](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md#updating-an-existing-app)
 
 Upgrading from 0.22.1? Replace `add r2` with `add storage` and `add stripe` with `add payment`. Existing projects keep their R2 and Stripe configuration.
 
@@ -100,7 +100,7 @@ Use `pnpm dlx anhedral@latest <command>`. For arguments and flags, run `pnpm dlx
 | Read runtime logs | `logs` |
 | Get help and shell completions | `help`, `--version`, `completion bash`, `completion zsh` |
 
-Use the CLI directly or through the Codex and Claude Code plugin. To host on Anhedral, sign in, link a project, upload source, and deploy. [Platform workflow](#anhedral-cli-workflow) · [Stack reference](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-architecture.md)
+Use the CLI directly or through the Codex and Claude Code plugin. To host on Anhedral, sign in, link a project, upload source, and deploy. [Platform workflow](#anhedral-cli-workflow) · [Stack reference](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-architecture.md)
 
 Apache-2.0. Retain the included third-party notices when distributing generated source.
 
@@ -129,10 +129,10 @@ The CLI also generates the Anhedral Stack with a blank Turborepo and independent
    run `anhedral init my-app`. Select the first app with `anhedral add web`, for example.
 2. Check `anhedral stack status`. The web addition includes a README and agent instructions.
    Service additions include the relevant environment examples and Wrangler configuration.
-3. Preview and add [capabilities](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md) as needed. Configure selected
+3. Preview and add [capabilities](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md) as needed. Configure selected
    providers/auth methods, apply reviewed migrations and validate actual runtime
    behavior before deployment. Source installation is not provider activation.
-4. Choose or extend [web UI](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/web-ui.md), implement features and run consumer checks.
+4. Choose or extend [web UI](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/web-ui.md), implement features and run consumer checks.
 
 ## Source ownership
 
@@ -232,7 +232,7 @@ a new preview. Fingerprinted adapters retain local edits when their release
 baseline is unchanged. Divergent edits to the same adapter require reconciliation.
 The application owns its routes and assets. This operation uses the existing journaled transaction
 without installing dependencies or running project scripts. Resolve source
-conflicts before another preview. After applying, run `pnpm install --frozen-lockfile` and the application checks. See [dependency updates](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md#updating-an-existing-app). It never changes authentication or deployment authority.
+conflicts before another preview. After applying, run `pnpm install --frozen-lockfile` and the application checks. See [dependency updates](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md#updating-an-existing-app). It never changes authentication or deployment authority.
 Official release metadata and npm integrity establish deployment provenance;
 project-supplied metadata cannot select another registry, credential destination
 or executable. Offline source inspection cannot attest a newly published artifact.

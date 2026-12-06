@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.10",
+    "cliVersion": "0.27.11",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -27,10 +27,10 @@
   "composition": {
     "contractVersion": 3,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.10",
+    "generatorVersion": "0.27.11",
     "identity": "none",
     "capabilities": {
-      "desktop": "0.27.10"
+      "desktop": "0.27.11"
     }
   }
 }
