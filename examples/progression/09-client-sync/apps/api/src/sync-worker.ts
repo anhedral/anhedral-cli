@@ -4,6 +4,7 @@ import type { AppEnv } from './environment';
 
 const protocol = 'anhedral.sync.v1';
 const route = /^\/api\/sync\/socket\/([a-f0-9]{64})$/;
+
 export default {
   fetch(request: Request, env: AppEnv['Bindings'], ctx: ExecutionContext) {
     const match = route.exec(new URL(request.url).pathname);

@@ -1,3 +1,4 @@
+import { spaceGeneratedSource } from '../scaffold/source-spacing.js';
 import { readBoundedFile, MAX_PROJECT_JSON_BYTES } from '../bounded-file.js';
 import semver from 'semver';
 import { templateDependencyRange } from '../dependencies.js';
@@ -89,9 +90,10 @@ export class CapabilityEditor {
   create(relative: string, source: string) {
     if (this.read(relative) !== null)
       throw Error(`Addition conflicts with existing source: ${relative}. No files were changed.`);
-    this.writes.set(relative, source);
+    this.writes.set(relative, spaceGeneratedSource(relative, source));
   }
   owned(relative: string, source: string) {
+    source = spaceGeneratedSource(relative, source);
     const current = this.read(relative);
     const desiredDigest = fingerprint(source);
     // The recorded digest is the common baseline for release and local edits.

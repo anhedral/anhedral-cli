@@ -89,7 +89,7 @@ test('prerequisites fail before writes; explicitly requested dependency expansio
 test('all three additions compose offline and repeat additions preserve customer source', async () => {
   const { root, app } = await fixture();
   try {
-    await add(app, ['backend', 'storage', 'payment']);
+    await add(app, ['api', 'db', 'auth', 'storage', 'payment']);
     const installed = JSON.parse(readFileSync(path.join(app, 'anhedral.json'))).capabilities
       .installed;
     assert.deepEqual(
@@ -101,7 +101,7 @@ test('all three additions compose offline and repeat additions preserve customer
     const file = path.join(app, 'apps/api/src/index.ts');
     writeFileSync(file, readFileSync(file, 'utf8') + '\n// Customer routes\n');
     const before = snapshot(app);
-    await add(app, ['backend', 'storage', 'payment']);
+    await add(app, ['api', 'db', 'auth', 'storage', 'payment']);
     assert.deepEqual(snapshot(app), before);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -111,7 +111,7 @@ test('all three additions compose offline and repeat additions preserve customer
 test('JSONC comments, custom scripts and application source survive sequential additions', async () => {
   const { root, app } = await fixture();
   try {
-    await add(app, ['backend']);
+    await add(app, ['api', 'db', 'auth']);
     const index = path.join(app, 'apps/api/src/index.ts');
     writeFileSync(index, readFileSync(index, 'utf8') + '\n// owned application behavior\n');
     const config = path.join(app, 'apps/api/wrangler.jsonc');
@@ -153,7 +153,7 @@ test('a late source collision rejects the entire atomic backend addition', async
     mkdirSync(path.join(app, 'apps/api/src'), { recursive: true });
     writeFileSync(path.join(app, 'apps/api/src/auth-features.ts'), '// Customer source');
     const before = snapshot(app);
-    await assert.rejects(add(app, ['backend']), /conflicts with existing source/);
+    await assert.rejects(add(app, ['api', 'db', 'auth']), /conflicts with existing source/);
     assert.deepEqual(snapshot(app), before);
     assert.equal(existsSync(path.join(app, 'apps/api/src/index.ts')), false);
   } finally {
@@ -169,7 +169,7 @@ test('single-stack recipe dry-run is network-free, includes all files and does n
     await inside(app, () =>
       runCapabilityCommand(
         'add',
-        ['backend', 'storage', 'payment', '--with-dependencies', '--dry-run'],
+        ['api', 'db', 'auth', 'storage', 'payment', '--with-dependencies', '--dry-run'],
         {
           json: true,
           io: {
@@ -209,7 +209,7 @@ test('symlinked targets are rejected without touching the linked tree', async ()
       path.join(app, 'apps/api'),
       process.platform === 'win32' ? 'junction' : 'dir',
     );
-    await assert.rejects(add(app, ['backend']), /symlink/);
+    await assert.rejects(add(app, ['api', 'db', 'auth']), /symlink/);
     assert.deepEqual(readdirSync(external), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -221,9 +221,14 @@ test('dependency install failure retains the committed source with a recoverable
   try {
     await assert.rejects(
       inside(app, () =>
-        runCapabilityCommand('add', ['backend', '--catalog-pins'], { quiet: true }, () => {
-          throw Error('fixture install failure');
-        }),
+        runCapabilityCommand(
+          'add',
+          ['api', 'db', 'auth', '--catalog-pins'],
+          { quiet: true },
+          () => {
+            throw Error('fixture install failure');
+          },
+        ),
       ),
       /committed|fixture install failure/,
     );
@@ -235,10 +240,15 @@ test('dependency install failure retains the committed source with a recoverable
     const source = snapshot(path.join(app, 'apps/api'));
     const calls = [];
     await inside(app, () =>
-      runCapabilityCommand('add', ['backend', '--catalog-pins'], { quiet: true }, (_cmd, args) => {
-        calls.push(args);
-        writeFileSync(path.join(app, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
-      }),
+      runCapabilityCommand(
+        'add',
+        ['api', 'db', 'auth', '--catalog-pins'],
+        { quiet: true },
+        (_cmd, args) => {
+          calls.push(args);
+          writeFileSync(path.join(app, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+        },
+      ),
     );
     assert.deepEqual(calls, [
       ['install', '--lockfile-only', '--no-frozen-lockfile'],

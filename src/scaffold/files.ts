@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type { CapabilityEditor } from '../composition/editor.js';
 import { writeFile } from '../util.js';
+import { spaceGeneratedSource } from './source-spacing.js';
 
 export function launchTemplate(name: string): string {
   return readFileSync(new URL(`../../assets/launch/${name}`, import.meta.url), 'utf8');
@@ -17,7 +18,7 @@ export function json(root: string | CapabilityEditor, file: string, value: unkno
 }
 
 export function put(root: string | CapabilityEditor, file: string, value: string): void {
-  if (typeof root === 'string') writeFile(path.join(root, file), value);
+  if (typeof root === 'string') writeFile(path.join(root, file), spaceGeneratedSource(file, value));
   else root.create(file, value);
 }
 

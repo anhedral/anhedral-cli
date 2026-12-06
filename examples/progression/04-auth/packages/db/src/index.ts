@@ -5,6 +5,7 @@ import * as schema from './schema';
 function database(client: ReturnType<typeof postgres>) {
   return drizzle(client, { schema });
 }
+
 export type Database = ReturnType<typeof database>;
 
 // Worker requests own their sockets. Neon handles pooling at the pooled endpoint.

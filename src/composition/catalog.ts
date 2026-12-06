@@ -217,7 +217,6 @@ export const publicGroups = {
   api: ['hono'],
   db: ['db'],
   auth: ['database-auth'],
-  backend: ['hono', 'db', 'database-auth'],
   storage: ['r2'],
   payment: ['stripe'],
   'in-app-purchases': ['in-app-purchases'],
@@ -227,8 +226,8 @@ export const publicGroups = {
 export type PublicStackAddition = keyof typeof publicGroups;
 export const PUBLIC_STACK_ADDITIONS = Object.keys(publicGroups) as PublicStackAddition[];
 export function publicId(id: Capability): PublicStackAddition {
-  return PUBLIC_STACK_ADDITIONS.find(
-    (key) => key !== 'backend' && (publicGroups[key] as readonly Capability[]).includes(id),
+  return PUBLIC_STACK_ADDITIONS.find((key) =>
+    (publicGroups[key] as readonly Capability[]).includes(id),
   )!;
 }
 export const ANHEDRAL_STACK = {
@@ -247,7 +246,7 @@ export const ANHEDRAL_STACK = {
       return [
         id,
         {
-          name: id === 'backend' ? 'API, DB and auth' : item.name,
+          name: item.name,
           requires: ids
             .flatMap((key) => CAPABILITIES[key].requires)
             .filter((key) => !ids.includes(key))

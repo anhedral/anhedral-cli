@@ -3,7 +3,6 @@ dist/
 .turbo/
 .wrangler/
 .tanstack/
-.oj-cache/
 *.tsbuildinfo
 worker-configuration.d.ts
 .dev.vars

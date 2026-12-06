@@ -1,4 +1,5 @@
 import { pgTable, text, primaryKey } from 'drizzle-orm/pg-core';
+
 export const rtcMember = pgTable(
   'rtc_member',
   {

@@ -72,11 +72,11 @@ Use `add cli` for a TypeScript Commander executable, `add payment` for Stripe, `
 
 Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
 
-Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.27.10/examples).
+Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.27.11/examples).
 
 Init and add resolve compatible stable dependencies at generation time and write exact pins. Use `--catalog-pins` to reproduce the catalog baseline.
 
-For an existing project, run `anhedral stack update --dry-run --human` to compare installed stack pins with the proposed versions. The printed apply command updates the manifests and lockfiles together. [Updating an existing app](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md#updating-an-existing-app)
+For an existing project, run `anhedral stack update --dry-run --human` to compare installed stack pins with the proposed versions. The printed apply command updates the manifests and lockfiles together. [Updating an existing app](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md#updating-an-existing-app)
 
 Upgrading from 0.22.1? Replace `add r2` with `add storage` and `add stripe` with `add payment`. Existing projects keep their R2 and Stripe configuration.
 
@@ -100,7 +100,7 @@ Use `pnpm dlx anhedral@latest <command>`. For arguments and flags, run `pnpm dlx
 | Read runtime logs | `logs` |
 | Get help and shell completions | `help`, `--version`, `completion bash`, `completion zsh` |
 
-Use the CLI directly or through the Codex and Claude Code plugin. To host on Anhedral, sign in, link a project, upload source, and deploy. [Platform workflow](#anhedral-cli-workflow) · [Stack reference](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-architecture.md)
+Use the CLI directly or through the Codex and Claude Code plugin. To host on Anhedral, sign in, link a project, upload source, and deploy. [Platform workflow](#anhedral-cli-workflow) · [Stack reference](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-architecture.md)
 
 Apache-2.0. Retain the included third-party notices when distributing generated source.
 
@@ -118,6 +118,8 @@ PostgreSQL stores its database in `data/postgres/`. Inspect tables with `docker 
 Set PUBLIC_APP_URL to the public HTTPS origin when configuring a TLS reverse proxy. APP_BIND and APP_PORT control where Caddy listens on the host. Keep credentials and data out of source control. Preserve both data directories: deleting them removes the database and uploaded files. For a consistent cold backup, stop all services, copy the project including .env and both data directories with permissions preserved, then restart. Restore with the same PostgreSQL major version.
 
 ## Anhedral CLI workflow
+Use `anhedral add ui` to set up React UI SDK and Expo Uniwind in the apps that exist. Use `anhedral add ui button` to install editable Button source. See the [UI setup guide](https://github.com/anhedral/anhedral-cli/blob/main/plugin/references/web-ui.md#anhedral-ui-setup).
+
 
 Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
 
@@ -129,10 +131,10 @@ The CLI also generates the Anhedral Stack with a blank Turborepo and independent
    run `anhedral init my-app`. Select the first app with `anhedral add web`, for example.
 2. Check `anhedral stack status`. The web addition includes a README and agent instructions.
    Service additions include the relevant environment examples and Wrangler configuration.
-3. Preview and add [capabilities](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md) as needed. Configure selected
+3. Preview and add [capabilities](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md) as needed. Configure selected
    providers/auth methods, apply reviewed migrations and validate actual runtime
    behavior before deployment. Source installation is not provider activation.
-4. Choose or extend [web UI](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/web-ui.md), implement features and run consumer checks.
+4. Choose or extend [web UI](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/web-ui.md), implement features and run consumer checks.
 
 ## Source ownership
 
@@ -160,7 +162,7 @@ with revision, checks, failures and remaining gaps. Keep raw reports in ignored
 `.artifacts/`. Historical notes are not current instructions.
 
 Canonical docs live in `docs/`; `pnpm build` refreshes bundled plugin references.
-Current generated app guidance lives in `assets/launch/README.md.txt` and `assets/launch/AGENTS.md.txt`. OJ runs development and builds for the single TanStack Start foundation. Preserve shipped
+Current generated app guidance lives in `assets/launch/README.md.txt` and `assets/launch/AGENTS.md.txt`. Vite runs development and builds for the single TanStack Start foundation. Preserve shipped
 reference paths, source-generation safety, dependency patch gates, UI provenance,
 licenses and exact-artifact packaging. A build does not publish npm or update an
 installed plugin. See [Contributing](https://github.com/anhedral/anhedral-cli/blob/main/.github/CONTRIBUTING.md)
@@ -204,7 +206,7 @@ application matrices remain in [Full validation](https://github.com/anhedral/anh
 application and exercises local workerd, SSR/server functions, progressive backend,
 private storage and the generated Stripe build/migration path. The compiled web
 and API Workers run together with the disposable local PostgreSQL fixture. Bundle measurements
-follow OJ’s emitted Worker configuration and count its runtime modules. It uses
+follow the Cloudflare Vite plugin’s generated Worker configuration and count its runtime modules. It uses
 isolated local data, never a configured database or live payment provider. Preserve source/tool/lock identities and distinguish prepared,
 passed and failed evidence. Tests are not provider deployment acceptance. Run
 `node tests/test-generated-config-lint.mjs <installed-workspace>` to exercise the
@@ -213,9 +215,9 @@ generated web ESLint policy; runtime proof checks both web-only and composed sou
 the example route, runs the generated web typecheck and restores the route. The
 router imports its own Start augmentation so ordinary page edits remain type-safe.
 
-Backend server entries call TanStack’s `createStartHandler(defaultStreamHandler)` directly so request-local API bindings survive OJ compilation. Source additions repair the exact previous owned adapter and preserve customer edits.
+Backend server entries call TanStack’s `createStartHandler(defaultStreamHandler)` directly to pass request-local API bindings through Start. Source additions repair the exact previous owned adapter and preserve customer edits.
 
-OJ dev commands attach an explicit host value with `--host=<hostname>`, as required by the pinned runtime. Generated workspaces explicitly allow dependency build scripts only for esbuild and workerd through the pnpm `allowBuilds` map. This keeps installation noninteractive under the pinned pnpm release and pnpm11 without allowing arbitrary dependency scripts.
+Generated workspaces explicitly allow dependency build scripts only for esbuild and workerd through the pnpm `allowBuilds` map. This keeps installation noninteractive under the pinned pnpm release and pnpm11 without allowing arbitrary dependency scripts.
 
 ## Updating existing source
 
@@ -232,7 +234,7 @@ a new preview. Fingerprinted adapters retain local edits when their release
 baseline is unchanged. Divergent edits to the same adapter require reconciliation.
 The application owns its routes and assets. This operation uses the existing journaled transaction
 without installing dependencies or running project scripts. Resolve source
-conflicts before another preview. After applying, run `pnpm install --frozen-lockfile` and the application checks. See [dependency updates](https://github.com/anhedral/anhedral-cli/blob/v0.27.10/plugin/references/stack-additions.md#updating-an-existing-app). It never changes authentication or deployment authority.
+conflicts before another preview. After applying, run `pnpm install --frozen-lockfile` and the application checks. See [dependency updates](https://github.com/anhedral/anhedral-cli/blob/v0.27.11/plugin/references/stack-additions.md#updating-an-existing-app). It never changes authentication or deployment authority.
 Official release metadata and npm integrity establish deployment provenance;
 project-supplied metadata cannot select another registry, credential destination
 or executable. Offline source inspection cannot attest a newly published artifact.

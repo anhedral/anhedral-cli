@@ -5,6 +5,7 @@ import type { AppEnv } from '../environment';
 import { requireSession } from '../security';
 
 export const storageRoutes = new Hono<AppEnv>();
+
 storageRoutes.use('/files/*', requireSession);
 storageRoutes.use('/files/:name', async (c, next) => {
   const name = c.req.param('name');
@@ -13,6 +14,7 @@ storageRoutes.use('/files/:name', async (c, next) => {
   c.set('fileKey', privateFileKey(c.get('userId'), name));
   await next();
 });
+
 storageRoutes.get('/files/:name', async (c) => {
   const object = await c.env.FILES.get(c.get('fileKey'));
   if (!object) return c.json({ error: 'Not found' }, 404);
@@ -25,6 +27,7 @@ storageRoutes.get('/files/:name', async (c) => {
     },
   });
 });
+
 storageRoutes.put('/files/:name', async (c) => {
   const bytes = await c.req.arrayBuffer();
   if (bytes.byteLength > 1024 * 1024) return c.json({ error: 'File too large' }, 413);
@@ -33,6 +36,7 @@ storageRoutes.put('/files/:name', async (c) => {
   });
   return c.json({ stored: true }, 201);
 });
+
 storageRoutes.delete('/files/:name', async (c) => {
   await c.env.FILES.delete(c.get('fileKey'));
   return c.body(null, 204);

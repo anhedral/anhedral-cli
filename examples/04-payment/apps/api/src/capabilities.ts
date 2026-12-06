@@ -5,7 +5,9 @@ import { authRoutes } from './features/auth';
 import { storageRoutes } from './features/storage';
 import { stripeRoutes } from './features/stripe';
 import { entitlementRoutes } from './features/entitlements';
+
 export const capabilities = new Hono<AppEnv>();
+
 capabilities.route('/', authRoutes);
 capabilities.route('/', storageRoutes);
 capabilities.route('/', stripeRoutes);

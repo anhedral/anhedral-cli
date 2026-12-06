@@ -10,6 +10,7 @@ export async function signIn(request, email, password, saveToken) {
   if (!token) throw Error('Session token unavailable');
   await saveToken(token);
 }
+
 export async function signOut(request, clearToken) {
   const response = await request('/api/auth/sign-out', {
     method: 'POST',
@@ -19,6 +20,7 @@ export async function signOut(request, clearToken) {
   if (!response.ok) throw Error('Sign-out failed');
   await clearToken();
 }
+
 export async function currentUser(request) {
   const response = await request('/api/session');
   if (response.status === 401) return null;

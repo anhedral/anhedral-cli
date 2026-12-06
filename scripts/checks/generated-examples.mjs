@@ -75,7 +75,8 @@ try {
   const app = project('progressive');
   initialize(app);
   for (const stage of stages) {
-    if (stage !== '01-init') run(['add', stage.slice(3)], app);
+    if (stage === '02-backend') run(['add', 'api', 'db', 'auth'], app);
+    else if (stage !== '01-init') run(['add', stage.slice(3)], app);
     await snapshotStage(stage, app);
   }
   const desktop = project('desktop');
@@ -103,9 +104,7 @@ try {
   const { stack } = JSON.parse(
     execFileSync(process.execPath, [cli, 'stack', 'list', '--json'], { cwd: progression }),
   );
-  const catalog = Object.keys(stack.additions)
-    .filter((id) => id !== 'backend')
-    .sort();
+  const catalog = Object.keys(stack.additions).sort();
   if (JSON.stringify([...additions].sort()) !== JSON.stringify(catalog))
     throw Error('Update the progression snapshots to cover each individual CLI addition.');
   for (const [index, addition] of additions.entries()) {

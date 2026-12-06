@@ -12,7 +12,8 @@
         "^build"
       ],
       "outputs": [
-        "dist/**"
+        "dist/**",
+        ".wrangler/deploy/config.json"
       ]
     },
     "lint": {

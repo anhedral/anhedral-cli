@@ -62,7 +62,6 @@ test('public discovery exposes one Anhedral Stack with the progressive additions
     'api',
     'db',
     'auth',
-    'backend',
     'storage',
     'payment',
     'in-app-purchases',
@@ -92,6 +91,7 @@ test('retired addition names direct callers to their replacement before opening 
     ['r2', 'storage'],
     ['stripe', 'payment'],
     ['payments', 'payment'],
+    ['backend', 'api db auth'],
   ]) {
     const result = run(['add', oldName, '--json'], scratch);
     assert.equal(result.status, 1);
@@ -135,7 +135,10 @@ test('public add refuses legacy Next source before recovering pending transactio
   writeFileSync(path.join(fresh, 'apps/web/package.json'), JSON.stringify(rootManifest));
   writeFileSync(path.join(root, '.anhedral-journal.json'), 'preserve pending legacy material');
   const before = fingerprint(root);
-  const result = run(['add', 'backend', '--skip-install', '--catalog-pins', '--json'], root);
+  const result = run(
+    ['add', 'api', 'db', 'auth', '--skip-install', '--catalog-pins', '--json'],
+    root,
+  );
   assert.equal(result.status, 1, result.stderr);
   assert.match(JSON.parse(result.stderr).error, /Anhedral Stack/);
   assert.equal(fingerprint(root), before);
@@ -161,7 +164,7 @@ test('public state reports backend as one atomic addition and R2/Stripe as indep
   result = run(['add', 'storage', '--skip-install', '--catalog-pins', '--json'], root);
   assert.equal(result.status, 1);
   assert.equal(fingerprint(root), before);
-  result = run(['add', 'backend', '--skip-install', '--catalog-pins', '--json'], root);
+  result = run(['add', 'api', 'db', 'auth', '--skip-install', '--catalog-pins', '--json'], root);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout).added, ['api', 'db', 'auth']);
   assert.deepEqual(read(root, 'anhedral.json').capabilities.installed, [
@@ -223,7 +226,10 @@ test('public dry-run plans all three additions without recovering or writing sou
   const root = generate('dry-run');
   writeFileSync(path.join(root, '.anhedral-journal.json'), 'preserve pending user material');
   const before = fingerprint(root);
-  const result = run(['add', 'backend', 'storage', 'payment', '--dry-run', '--json'], root);
+  const result = run(
+    ['add', 'api', 'db', 'auth', 'storage', 'payment', '--dry-run', '--json'],
+    root,
+  );
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
   assert.deepEqual(plan.added, ['api', 'db', 'auth', 'storage', 'payment']);

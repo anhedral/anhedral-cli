@@ -14,6 +14,7 @@ export const authConfiguration = z.object({
   PUBLIC_APP_URL: z.url().regex(/^https?:\/\//),
   BETTER_AUTH_SECRET: z.string().min(32),
 });
+
 export function createAuth(env: AppEnv['Bindings'], db: Database) {
   const configuration = authConfiguration.parse(env);
   const origin = new URL(configuration.PUBLIC_APP_URL).origin;

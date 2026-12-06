@@ -67,7 +67,7 @@ test('backend and payment additions preserve unrelated root tasks', async () => 
 test('doctor detects missing required source without rejecting consumer edits', async () => {
   const { root, app } = await fixture();
   try {
-    await add(app, ['backend']);
+    await add(app, ['api', 'db', 'auth']);
     const file = path.join(app, 'apps/api/src/auth-features.ts');
     writeFileSync(file, readFileSync(file, 'utf8') + '\n// Consumer edit\n');
     const doctor = () =>

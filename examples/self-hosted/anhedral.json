@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.10",
+    "cliVersion": "0.27.11",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -32,15 +32,15 @@
   "composition": {
     "contractVersion": 4,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.10",
+    "generatorVersion": "0.27.11",
     "identity": "better-auth-postgres-v1",
     "capabilities": {
-      "web": "0.27.10",
-      "api": "0.27.10",
-      "db": "0.27.10",
-      "auth": "0.27.10",
-      "storage": "0.27.10",
-      "hosting": "0.27.10"
+      "web": "0.27.11",
+      "api": "0.27.11",
+      "db": "0.27.11",
+      "auth": "0.27.11",
+      "storage": "0.27.11",
+      "hosting": "0.27.11"
     },
     "target": "self-hosted"
   }

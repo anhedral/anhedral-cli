@@ -18,15 +18,14 @@ import { CapabilityEditor } from './editor.js';
 import { pinGeneratedDependencies } from '../scaffold/resolve-dependencies.js';
 import { installRecipes } from './recipes.js';
 import { selfHostedStatus } from '../scaffold/self-hosted.js';
-import { normalizeOjFoundation } from '../scaffold/tanstack.js';
+import { normalizeViteFoundation } from '../scaffold/tanstack.js';
 import { GENERATOR_VERSION } from '../version.js';
 import {
   PostCommitError,
   runStagedTransaction,
   recoverInterruptedTransaction,
 } from '../transactions/transaction.js';
-import { put } from '../scaffold/files.js';
-import { execFile } from '../util.js';
+import { execFile, writeFile } from '../util.js';
 import { configureDependencyPatches } from '../dependency-patches.js';
 import { usesD1 } from './catalog.js';
 import { composeSourceProvenance, newerSourceMessage } from './composition.js';
@@ -140,7 +139,7 @@ function connections(installed: Capability[]) {
 }
 function publicStackState(root: string, state: ReturnType<typeof readState>) {
   const editor = new CapabilityEditor(root, {});
-  const additions = PUBLIC_STACK_ADDITIONS.filter((id) => id !== 'backend').map((id) => {
+  const additions = PUBLIC_STACK_ADDITIONS.map((id) => {
     const item = ANHEDRAL_STACK.additions[id];
     const group = publicGroups[id];
     const present = group.filter((capability) => state.installed.includes(capability));
@@ -201,6 +200,7 @@ export async function runCapabilityCommand(
       ['r2', 'storage'],
       ['stripe', 'payment'],
       ['payments', 'payment'],
+      ['backend', 'api db auth'],
     ]);
     for (const id of parsed.positional) {
       const replacement = replacements.get(id);
@@ -209,7 +209,7 @@ export async function runCapabilityCommand(
           'add',
           `Use anhedral add ${replacement} instead of anhedral add ${id}.`,
         );
-      if (!PUBLIC_STACK_ADDITIONS.includes(id as PublicStackAddition))
+      if (!Object.hasOwn(publicGroups, id))
         throw commandArgumentError(
           'add',
           `Choose an Anhedral Stack addition: ${PUBLIC_STACK_ADDITIONS.join(', ')}.`,
@@ -277,7 +277,8 @@ export async function runCapabilityCommand(
       beforeConfiguration.setup?.cliVersion !== GENERATOR_VERSION ||
       beforeConfiguration.composition?.generatorVersion !== GENERATOR_VERSION;
     const foundationChanged =
-      state.installed.includes('web') && normalizeOjFoundation(e, state.installed, metadataChanged);
+      state.installed.includes('web') &&
+      normalizeViteFoundation(e, state.installed, metadataChanged);
     const composition = composeSourceProvenance(
       e.json('anhedral.json').composition,
       installed,
@@ -308,24 +309,20 @@ export async function runCapabilityCommand(
             (old) => old.client === pair.client && old.service === pair.service,
           ),
       ),
-      added: PUBLIC_STACK_ADDITIONS.filter(
-        (id) =>
-          id !== 'backend' && publicGroups[id].some((capability) => additions.includes(capability)),
+      added: PUBLIC_STACK_ADDITIONS.filter((id) =>
+        publicGroups[id].some((capability) => additions.includes(capability)),
       ),
       alreadyInstalled: parsed.positional.filter((id) =>
         publicGroups[id as PublicStackAddition].every((capability) =>
           state.installed.includes(capability),
         ),
       ),
-      installed: PUBLIC_STACK_ADDITIONS.filter(
-        (id) =>
-          id !== 'backend' &&
-          publicGroups[id].every((capability) => installed.includes(capability)),
+      installed: PUBLIC_STACK_ADDITIONS.filter((id) =>
+        publicGroups[id].every((capability) => installed.includes(capability)),
       ),
       files,
-      configuration: PUBLIC_STACK_ADDITIONS.filter(
-        (id) =>
-          id !== 'backend' && publicGroups[id].some((capability) => additions.includes(capability)),
+      configuration: PUBLIC_STACK_ADDITIONS.filter((id) =>
+        publicGroups[id].some((capability) => additions.includes(capability)),
       ).map((id) => ({
         id,
         requirements: [
@@ -351,7 +348,7 @@ export async function runCapabilityCommand(
         prepare: () => e.verify(),
         build: async (stage) => {
           for (const [file, source] of e.writes) {
-            put(stage, file, source);
+            writeFile(path.join(stage, file), source);
             if (e.before.get(file) !== null)
               chmodSync(path.join(stage, file), statSync(path.join(root, file)).mode & 0o777);
           }

@@ -69,18 +69,14 @@ function fixture(t) {
   configuration.composition.capabilities = {};
   configuration.setup.cliVersion = '0.18.0';
   configuration.composition.generatorVersion = '0.18.0';
-  for (const file of ['scripts/oj.mjs', 'scripts/oj-runtime.json', 'scripts/OJ.LICENSE']) {
-    rmSync(path.join(root, file));
-    delete configuration.capabilities.managedFiles[file];
-  }
   writeJson(root, 'anhedral.json', configuration);
   const pkg = json(root, 'apps/web/package.json');
   Object.assign(pkg.scripts, {
-    dev: 'vite dev --host 0.0.0.0 --port 3000',
-    build: 'vite build',
-    preview: 'vite preview --host 0.0.0.0 --port 3000',
+    dev: 'node ../../scripts/oj.mjs dev . --host=0.0.0.0 --port 3000',
+    build: 'node ../../scripts/oj.mjs build .',
+    preview: 'wrangler dev --config dist/ssr/wrangler.json --port 3000',
+    deploy: 'wrangler deploy --config dist/ssr/wrangler.json',
   });
-  delete pkg.scripts.deploy;
   writeJson(root, 'apps/web/package.json', pkg);
   writeFileSync(
     path.join(root, 'pnpm-workspace.yaml'),
@@ -195,7 +191,7 @@ test('offline preview is deterministic and applies the exact fenced source plan 
   assert.equal(plan.dryRun, true);
   assert.equal(plan.applied, false);
   assert.equal(plan.deployment.artifactRequired, true);
-  assert.ok(plan.changes.some((change) => change.path === 'scripts/oj.mjs'));
+  assert.ok(plan.changes.some((change) => change.path === 'apps/web/package.json'));
   assert.ok(plan.changes.some((change) => change.path === 'pnpm-workspace.yaml'));
   assert.ok(
     plan.changes.every(
@@ -579,7 +575,7 @@ test('add refuses a newer project before any source changes', (t) => {
   const before = snapshot(root);
   const result = spawnSync(
     process.execPath,
-    [executable, 'add', 'backend', '--skip-install', '--catalog-pins'],
+    [executable, 'add', 'api', 'db', 'auth', '--skip-install', '--catalog-pins'],
     {
       cwd: root,
       encoding: 'utf8',

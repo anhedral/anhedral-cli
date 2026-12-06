@@ -1,3 +1,4 @@
+import { runUiInstall } from './ui-install.js';
 import { commandDefinition } from './command-schema.js';
 import { runPlatformCommand } from './platform/command.js';
 import { runStackUpdate } from './composition/update.js';
@@ -24,6 +25,8 @@ export async function runCommand(
     return runPlatformCommand(command, args, output);
   if (command === 'stack' && commandArguments('stack', args).positional[0] === 'update')
     return runStackUpdate(args, output);
+  if (command === 'add' && commandArguments('add', args).positional[0] === 'ui')
+    return runUiInstall(args, output);
   if (command === 'add' || command === 'stack') return runCapabilityCommand(command, args, output);
   if (command !== 'init')
     throw commandArgumentError(command, 'Use init, add or stack. Run anhedral --help.');

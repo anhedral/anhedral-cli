@@ -178,6 +178,7 @@ export function validateCommand(command: string | undefined, args: readonly stri
   while (selected.children) {
     if (command === 'init' && !selectsFullWorkspace(args)) break;
     const child = positional[0];
+    if (command === 'add' && child !== 'ui') break;
     if (!child || !Object.hasOwn(selected.children, child)) {
       const choices = Object.keys(selected.children),
         recommendation = child ? suggest(child, choices) : undefined;
@@ -189,6 +190,14 @@ export function validateCommand(command: string | undefined, args: readonly stri
     topic = [...topic, child];
     selected = commandTopic(topic)!;
     positional = positional.slice(1);
+  }
+  if (command === 'add' && selected !== definition) {
+    const allowed = [...selected.options, ...commandOptions(undefined)];
+    const unsupported = [...parsed.options.keys()].find(
+      (flag) => !allowed.some((option) => option.flag === flag),
+    );
+    if (unsupported)
+      throw commandArgumentError('add ui', `${unsupported} applies to workspace capabilities.`);
   }
   const shape = selected.positional;
   if (positional.length < (shape?.min ?? 0) || positional.length > (shape?.max ?? 0))
