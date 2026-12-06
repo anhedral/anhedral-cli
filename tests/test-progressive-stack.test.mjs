@@ -142,7 +142,7 @@ test('init all selects the canonical catalog once and previews without creating 
   assert.equal(existsSync(root), false);
   await scaffoldAnhedralStack(options, offline, { quiet: true });
   const catalog = (await command(root, 'stack', ['list'])).stack.additions;
-  const concrete = Object.keys(catalog).filter((id) => id !== 'backend');
+  const concrete = Object.keys(catalog).filter((id) => id !== 'rtc');
   assert.deepEqual(
     (await command(root, 'stack', ['doctor'])).additions
       .filter((a) => a.sourceState === 'installed')
@@ -150,6 +150,9 @@ test('init all selects the canonical catalog once and previews without creating 
     concrete,
   );
   assert.deepEqual((await add(root, ...concrete)).files, []);
+  assert.equal(existsSync(path.join(root, 'apps/api/src/features/rtc.ts')), false);
+  await add(root, 'rtc');
+  assert.equal(existsSync(path.join(root, 'apps/api/src/features/rtc.ts')), true);
   await assert.rejects(scaffoldAnhedralStack(options, offline, { quiet: true }), /empty/);
 });
 

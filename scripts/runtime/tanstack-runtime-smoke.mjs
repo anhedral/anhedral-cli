@@ -172,6 +172,11 @@ try {
   const localPort = await port();
   const origin = `http://localhost:${localPort}`;
   const web = path.join(app, 'apps/web');
+  const deploymentConfig = path.join(web, '.wrangler/deploy/config.json');
+  const builtWorkerConfig = async () => {
+    const { configPath } = JSON.parse(await readFile(deploymentConfig, 'utf8'));
+    return path.resolve(path.dirname(deploymentConfig), configPath);
+  };
   const request = (route, init = {}) =>
     fetch(new URL(route, origin), {
       ...init,
@@ -183,8 +188,8 @@ try {
   phase = 'minimal-web-runtime';
   console.log('TanStack proof: verify the minimal web foundation before adding services.');
   preview = start(
-    process.execPath,
-    [path.join(app, 'scripts/oj.mjs'), 'dev', '.', '--host=localhost', '--port', String(localPort)],
+    'pnpm',
+    ['exec', 'vite', 'dev', '--host', 'localhost', '--port', String(localPort)],
     web,
     120000,
   );
@@ -216,11 +221,11 @@ try {
 
   phase = 'progressive-source-additions';
   console.log('TanStack proof: add the backend and private storage progressively.');
-  for (const capability of ['backend', 'storage']) {
+  for (const capabilities of [['api', 'db', 'auth'], ['storage']]) {
     await run(process.execPath, [
       path.join(repository, 'dist/bin.js'),
       'add',
-      capability,
+      ...capabilities,
       '--cwd',
       app,
       '--json',
@@ -258,7 +263,7 @@ try {
       path.join(web, 'node_modules/wrangler/bin/wrangler.js'),
       'dev',
       '--config',
-      'dist/ssr/wrangler.json',
+      await builtWorkerConfig(),
       '--config',
       '../api/wrangler.jsonc',
       '--local',
@@ -406,7 +411,7 @@ try {
   await run('pnpm', ['build']);
   const measurements = {
     schemaVersion: 1,
-    web: measureConfiguredWorker(path.join(web, 'dist/ssr/wrangler.json'), 4 * 1024 * 1024),
+    web: measureConfiguredWorker(await builtWorkerConfig(), 4 * 1024 * 1024),
     api: measureWorker(path.join(app, 'apps/api/dist'), 4 * 1024 * 1024, 'index.js'),
   };
   await writeFile(

@@ -121,10 +121,12 @@ export function validStackCatalog(stack, { legacy = false } = {}) {
     .join(',');
   if (legacy && stack.schemaVersion === 1)
     return stack.foundation?.id === 'tanstack-start' && names === 'backend,payment,storage';
+  const current =
+    'api,auth,cli,client-sync,db,desktop,in-app-purchases,mobile,payment,rtc,storage,web,web-extension';
+  const previous = current.replace('api,auth,', 'api,auth,backend,');
   return (
     stack.schemaVersion === 2 &&
     stack.foundation?.id === 'turborepo' &&
-    names ===
-      'api,auth,backend,cli,client-sync,db,desktop,in-app-purchases,mobile,payment,rtc,storage,web,web-extension'
+    (names === current || (legacy && names === previous))
   );
 }

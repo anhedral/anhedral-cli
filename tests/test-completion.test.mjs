@@ -68,7 +68,7 @@ test(
   },
 );
 test('Bash completes capabilities and avoids consumed names', { skip: !hasBash }, () => {
-  assert.deepEqual(run('bash', ['anhedral', 'add', 'back']), ['backend']);
+  assert.deepEqual(run('bash', ['anhedral', 'add', 'back']), []);
   assert.deepEqual(run('bash', ['anhedral', 'add', '']), [
     'web',
     'mobile',
@@ -78,14 +78,14 @@ test('Bash completes capabilities and avoids consumed names', { skip: !hasBash }
     'api',
     'db',
     'auth',
-    'backend',
     'storage',
     'payment',
     'in-app-purchases',
     'client-sync',
     'rtc',
+    'ui',
   ]);
-  assert.deepEqual(run('bash', ['anhedral', 'add', 'backend', 'back']), []);
+  assert.deepEqual(run('bash', ['anhedral', 'add', 'api', 'ap']), []);
   assert.ok(!run('bash', ['anhedral', '']).includes('ui'));
   assert.deepEqual(run('bash', ['anhedral', 'completion', 'z']), ['zsh']);
 });
@@ -134,7 +134,7 @@ test(
 );
 test('zsh completes nested verbs, values and contextual flags', { skip: !hasZsh }, () => {
   assert.deepEqual(run('zsh', ['anhedral', '--quiet', 'source', 'u']), ['upload']);
-  assert.deepEqual(run('zsh', ['anhedral', 'add', 'back']), ['backend']);
+  assert.deepEqual(run('zsh', ['anhedral', 'add', 'back']), []);
   assert.ok(!run('zsh', ['anhedral', '']).includes('ui'));
   const prepare = run('zsh', ['anhedral', 'deploy', 'prepare', '--']);
   assert.ok(prepare.includes('--api-url'));

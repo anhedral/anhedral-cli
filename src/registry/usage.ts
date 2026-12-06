@@ -35,7 +35,7 @@ Usage: anhedral <command> [options]
 
 Project source:
   init          Create a blank Turborepo workspace.
-  add           Add clients, API, database, auth or cloud services.
+  add           Add workspace capabilities or set up Anhedral UI for React and Expo.
   stack         Inspect, update or diagnose the Anhedral Stack.
 
 Optional Platform access:
@@ -57,7 +57,7 @@ Optional Platform access:
 
 Examples:
   anhedral init my-app
-  anhedral add backend --dry-run
+  anhedral add api --dry-run
   anhedral stack list
 
 Global options:

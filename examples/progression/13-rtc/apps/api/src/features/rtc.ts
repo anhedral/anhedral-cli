@@ -4,7 +4,9 @@ import type { AppEnv } from '../environment';
 import { requireSession } from '../security';
 
 export const rtcRoutes = new Hono<AppEnv>();
+
 rtcRoutes.use('/rtc/*', requireSession);
+
 async function realtime(env: AppEnv['Bindings'], path: string, body: unknown) {
   if (!env.RTC_API_TOKEN || !env.RTC_ACCOUNT_ID || !env.RTC_APP_ID || !env.RTC_PRESET)
     throw Error('Configure RealtimeKit');
@@ -29,6 +31,7 @@ async function realtime(env: AppEnv['Bindings'], path: string, body: unknown) {
   if (!result.success || !result.data?.id) throw Error('Invalid RealtimeKit response');
   return result.data;
 }
+
 rtcRoutes.post('/rtc/rooms', async (c) => {
   const { memberIds } = await c.req.json<{ memberIds?: unknown }>();
   if (

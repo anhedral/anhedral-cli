@@ -24,6 +24,7 @@ const webhookSettings = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().min(1),
 });
 const idempotencyKey = z.string().regex(/^[a-zA-Z0-9_-]{8,100}$/);
+
 stripeRoutes.post('/billing/checkout', requireSession, async (c) => {
   const config = settings.safeParse(c.env);
   if (!config.success) return c.json({ error: 'Configure Stripe test mode first' }, 503);
@@ -45,6 +46,7 @@ stripeRoutes.post('/billing/checkout', requireSession, async (c) => {
   );
   return c.json({ url: result.url });
 });
+
 async function verifiedEvent(
   key: string,
   secret: string,
@@ -66,6 +68,7 @@ async function verifiedEvent(
     return null;
   }
 }
+
 stripeRoutes.post('/webhooks/stripe', async (c) => {
   const config = webhookSettings.safeParse(c.env);
   if (!config.success) return c.json({ error: 'Webhook needs configuration' }, 503);
@@ -82,17 +85,20 @@ stripeRoutes.post('/webhooks/stripe', async (c) => {
   await recordReceipt(c.env, event.id);
   return c.json({ received: true });
 });
+
 function activePrice(subscription: Stripe.Subscription, price: string) {
   if (!['active', 'trialing'].includes(subscription.status)) return false;
   return subscription.items.data.some(
     (item) => item.price.id === price && item.current_period_end * 1000 > Date.now(),
   );
 }
+
 function requireMatchingKey(env: AppEnv['Bindings'], key: string) {
   const prefix = { sandbox: 'sk_test_', live: 'sk_live_' }[billingEnvironment(env)];
   if (!key.startsWith(prefix))
     throw Error('Stripe key does not match the configured billing environment');
 }
+
 export async function stripeEntitled(env: AppEnv['Bindings'], userId: string) {
   const config = settings.parse(env);
   requireMatchingKey(env, config.STRIPE_SECRET_KEY);
@@ -129,6 +135,7 @@ export async function stripeEntitled(env: AppEnv['Bindings'], userId: string) {
   }
   throw Error('Subscription search exceeds its bounded page budget');
 }
+
 stripeRoutes.get('/billing/status', requireSession, async (c) => {
   try {
     return c.json({

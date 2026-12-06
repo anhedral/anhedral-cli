@@ -46,7 +46,7 @@ function printHelp(): void {
       }
       if (
         !definition?.children ||
-        (command === 'init' && !Object.hasOwn(definition.children, value))
+        ((command === 'init' || command === 'add') && !Object.hasOwn(definition.children, value))
       ) {
         leafArguments++;
         if (leafArguments > (definition?.positional?.max ?? 0))

@@ -135,8 +135,9 @@ test('full init resolves the stack once, pins Electron and honors Expo constrain
   assert.equal(json(root, 'apps/web/package.json').dependencies.react, '19.4.0');
   assert.equal(json(root, 'apps/mobile/package.json').dependencies.react, '19.3.0');
   const web = json(root, 'apps/web/package.json').dependencies;
-  assert.equal(web['@cloudflare/realtimekit-react'], '2.1.1');
-  assert.equal(web['@cloudflare/realtimekit-react-ui'], '2.2.0');
+  assert.equal(web['@cloudflare/realtimekit-react'], undefined);
+  assert.equal(web['@cloudflare/realtimekit-react-ui'], undefined);
+  assert.ok(!calls.includes('@cloudflare/realtimekit-react'));
   assert.equal(
     json(root, 'apps/web/package.json').dependencies['@workspace/styling'],
     'workspace:*',

@@ -138,9 +138,9 @@ test('generated source records composition transactionally without changing iden
         offline,
       );
     const before = readFileSync(file, 'utf8');
-    await invoke(['backend', '--with-dependencies', '--dry-run']);
+    await invoke(['api', 'db', 'auth', '--with-dependencies', '--dry-run']);
     assert.equal(readFileSync(file, 'utf8'), before);
-    await invoke(['backend', '--with-dependencies']);
+    await invoke(['api', 'db', 'auth', '--with-dependencies']);
     const composed = JSON.parse(readFileSync(file));
     assert.deepEqual(composed.customerSetting, { preserve: true });
     assert.deepEqual(composed.composition.capabilities, {

@@ -1,4 +1,5 @@
 import type { AppEnv } from '../environment';
+
 // Read the canonical provider entitlement each time paid access is checked.
 export async function revenuecatEntitled(env: AppEnv['Bindings'], userId: string) {
   if (!env.REVENUECAT_SECRET_KEY || !env.REVENUECAT_ENTITLEMENT)

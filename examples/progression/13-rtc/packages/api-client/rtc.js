@@ -7,6 +7,7 @@ export async function createRoom(request, memberIds = []) {
   if (!result.ok) throw Error('Room creation failed');
   return (await result.json()).roomId;
 }
+
 export async function joinToken(request, roomId) {
   const response = await request('/api/rtc/rooms/' + encodeURIComponent(roomId) + '/join', {
     method: 'POST',

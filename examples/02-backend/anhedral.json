@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.10",
+    "cliVersion": "0.27.11",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -25,28 +25,25 @@
       "database-auth"
     ],
     "managedFiles": {
-      "scripts/oj.mjs": "c502246346857a32bf9d94377d1dcd9bec731379836187bbb2c6e9775f50b9e6",
-      "scripts/oj-runtime.json": "0c13ec9404f87ca8c6b825bb9d65760f5a47f130e9b2c984ecfde9aba9350045",
-      "scripts/OJ.LICENSE": "3cc3fc954c836676b3e485b8af1f9870b8d50b3e3ec4b94b81f5f2ef012cf535",
-      "apps/web/vite.config.ts": "c0d0e1bd991bc9d660ae0cc99a42e5e7ff35b9e1d3e7543e1fd328b9352eb995",
       "apps/web/src/server.ts": "01f22866283c9f89682a1bda8b93350cbef2928a3056e3caa50767520cb93f92",
       "apps/web/src/lib/application.server.ts": "cd1d1d8a3c230d5b4568530b7bb57eeb133aa7944b969d81e5b6050082367f80",
-      "apps/api/src/capabilities.ts": "3629648cd35d5c28c505976f04ffdb13f3470bf1663f0f1b39dbb6af1f246e58",
+      "apps/web/vite.config.ts": "aaddfc42afc5c539638410b2fe07e07149009ee51561b52aa15cd5751ea31024",
+      "apps/api/src/capabilities.ts": "a5f5330aaee3f005248c22feb2132a348d8590485747bff0d6e7f7d1c799481d",
       "apps/api/src/auth-platform.ts": "775f399c49f5d1227775d6feb1cc4bafea95ef2c7b38e207b5bdce628c26dc16",
-      "apps/api/src/environment.ts": "a0aaa689919a85554ac1f278e1b5fabbe5e643c637462325dd93bb2c40492da2"
+      "apps/api/src/environment.ts": "e7eb03c7040edec17bdeddcb8d9efa6b711049fefec4165cb4213054ec4d9e86"
     },
     "resourcesProvisionedByCli": false
   },
   "composition": {
     "contractVersion": 3,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.10",
+    "generatorVersion": "0.27.11",
     "identity": "better-auth-neon-v1",
     "capabilities": {
-      "web": "0.27.10",
-      "hono": "0.27.10",
-      "db": "0.27.10",
-      "database-auth": "0.27.10"
+      "web": "0.27.11",
+      "hono": "0.27.11",
+      "db": "0.27.11",
+      "database-auth": "0.27.11"
     }
   }
 }

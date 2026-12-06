@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.10",
+    "cliVersion": "0.27.11",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -27,54 +27,49 @@
       "stripe",
       "mobile",
       "in-app-purchases",
-      "rtc",
       "client-sync",
       "cli",
       "web-extension",
       "desktop"
     ],
     "managedFiles": {
-      "scripts/oj.mjs": "c502246346857a32bf9d94377d1dcd9bec731379836187bbb2c6e9775f50b9e6",
-      "scripts/oj-runtime.json": "0c13ec9404f87ca8c6b825bb9d65760f5a47f130e9b2c984ecfde9aba9350045",
-      "scripts/OJ.LICENSE": "3cc3fc954c836676b3e485b8af1f9870b8d50b3e3ec4b94b81f5f2ef012cf535",
-      "apps/web/vite.config.ts": "c0d0e1bd991bc9d660ae0cc99a42e5e7ff35b9e1d3e7543e1fd328b9352eb995",
       "apps/web/src/server.ts": "01f22866283c9f89682a1bda8b93350cbef2928a3056e3caa50767520cb93f92",
       "apps/web/src/lib/application.server.ts": "ab4d1b62e03672048c97e70d019cbded2e2fb0c41f9391b02cc26701c39a76c8",
-      "apps/api/src/sync-worker.ts": "068779bc46a36f9d710a1166e1f4c74c6b6d4cc5095e1918a833d5916014f527",
-      "apps/api/src/features/client-sync.ts": "ce9a26eacbe9c4edc5a2bd5ba11d46cd6e7b7b5d7296e00b4229792dd7dfc668",
+      "apps/web/vite.config.ts": "aaddfc42afc5c539638410b2fe07e07149009ee51561b52aa15cd5751ea31024",
+      "apps/api/src/sync-worker.ts": "d63402c7722ce94770b0f3de4b3ef50e6343de070c823287829ec56ddc13c55e",
+      "apps/api/src/features/client-sync.ts": "8a9ef59e2aa451bf109bce5ef88c7547ab9cc9ee322a0c3cea204374c477427d",
       "packages/api-client/sync.js": "885cc8676dfd265d5b78b60063909311f9592812d665e90fce5a4cc8af421dcb",
-      "packages/api-client/sync.d.ts": "3a4e8ee978dc265b71ae030bfd7a9fce6843b2c974764655d95f7b51e4bf5182",
+      "packages/api-client/sync.d.ts": "514fa167cbfd0b98cf223642735fdfb144a335174646bc4fc0f82f920f2e8965",
       "apps/mobile/src/sync.js": "49783e785b6802a62a2b5b012eb62446595bfe388f31209d6f265a9df4124049",
       "apps/web/src/sync.js": "5af2b9b14c7e255ae2d874e1bf3b5a56bd836f3c6463190ffe164e4d4fdbead9",
       "apps/desktop/ui/sync.js": "5af2b9b14c7e255ae2d874e1bf3b5a56bd836f3c6463190ffe164e4d4fdbead9",
       "apps/web-extension/src/sync.js": "5af2b9b14c7e255ae2d874e1bf3b5a56bd836f3c6463190ffe164e4d4fdbead9",
       "apps/api/src/features/file-events.ts": "adcfa68ec12ae4fde9b435818831cb2a5a0ce676034cbe166fc3754bab5c3d4f",
-      "apps/api/src/capabilities.ts": "17266ebe1ffac8178361b10bff59ca312fd065d692a7786c5fb674cc2616ac20",
+      "apps/api/src/capabilities.ts": "cc85c582027f84fa2a2065bea7ab29bce1b2e800d0a7cc7705e1c1e5c2f01f70",
       "apps/api/src/auth-platform.ts": "775f399c49f5d1227775d6feb1cc4bafea95ef2c7b38e207b5bdce628c26dc16",
       "apps/api/src/billing-providers.ts": "f3476339f4d2cf145698a4379d0543fd4380450bfa7a014ba22d4427d891023e",
-      "apps/api/src/environment.ts": "31e3214997686c5c38a116f9149e854de86b068846300c6b572cbaf97b94f786"
+      "apps/api/src/environment.ts": "3d45939058dcc18cf121dd7a001683f56545ecb13c0c526a909d1deedd7ed2f3"
     },
     "resourcesProvisionedByCli": false
   },
   "composition": {
     "contractVersion": 3,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.10",
+    "generatorVersion": "0.27.11",
     "identity": "better-auth-neon-v1",
     "capabilities": {
-      "web": "0.27.10",
-      "hono": "0.27.10",
-      "db": "0.27.10",
-      "database-auth": "0.27.10",
-      "r2": "0.27.10",
-      "stripe": "0.27.10",
-      "mobile": "0.27.10",
-      "in-app-purchases": "0.27.10",
-      "rtc": "0.27.10",
-      "client-sync": "0.27.10",
-      "cli": "0.27.10",
-      "web-extension": "0.27.10",
-      "desktop": "0.27.10"
+      "web": "0.27.11",
+      "hono": "0.27.11",
+      "db": "0.27.11",
+      "database-auth": "0.27.11",
+      "r2": "0.27.11",
+      "stripe": "0.27.11",
+      "mobile": "0.27.11",
+      "in-app-purchases": "0.27.11",
+      "client-sync": "0.27.11",
+      "cli": "0.27.11",
+      "web-extension": "0.27.11",
+      "desktop": "0.27.11"
     }
   }
 }

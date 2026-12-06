@@ -1,4 +1,5 @@
 import type { ApiRequest } from './index.js';
+
 export declare function signIn(
   request: ApiRequest,
   email: string,

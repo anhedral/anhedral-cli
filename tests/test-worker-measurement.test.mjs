@@ -39,8 +39,8 @@ test('Vite Worker entrypoints share the same budget and cannot escape the measur
   }
 });
 
-test('compiler configuration selects the emitted OJ entrypoint and rejects escaping main', () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'oj-worker-budget-'));
+test('compiler configuration selects the emitted Worker entrypoint and rejects escaping main', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'configured-worker-budget-'));
   try {
     mkdirSync(path.join(root, 'chunks'));
     writeFileSync(path.join(root, 'index.js'), 'export default {};');

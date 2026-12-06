@@ -97,26 +97,6 @@
         "apps/api/src/features/auth.ts"
       ]
     },
-    "backend": {
-      "name": "API, DB and auth",
-      "requires": [],
-      "targets": [
-        "apps/api/package.json",
-        "apps/api/wrangler.jsonc",
-        "apps/api/src/index.ts",
-        "apps/api/src/environment.ts",
-        "apps/api/src/capabilities.ts",
-        "apps/api/src/custom-environment.ts",
-        "packages/db/package.json",
-        "packages/db/src/index.ts",
-        "packages/db/src/schema.ts",
-        "apps/api/src/auth.ts",
-        "apps/api/src/auth-features.ts",
-        "apps/api/src/security.ts",
-        "apps/api/src/auth-platform.ts",
-        "apps/api/src/features/auth.ts"
-      ]
-    },
     "storage": {
       "name": "Private R2 storage",
       "requires": [
@@ -171,5 +151,5 @@
       ]
     }
   },
-  "cliVersion": "0.27.10"
+  "cliVersion": "0.27.11"
 }

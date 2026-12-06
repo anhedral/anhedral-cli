@@ -61,7 +61,7 @@ function runInstalledScaffold(installRoot) {
   );
   assert.equal(existsSync(path.join(projectRoot, 'apps/mobile')), false);
   assert.equal(existsSync(path.join(projectRoot, 'apps/web/.anhedral-ui.json')), false);
-  assert.ok(existsSync(path.join(projectRoot, 'apps/web/LICENSE.shadcn')));
+  assert.equal(existsSync(path.join(projectRoot, 'apps/web/LICENSE.shadcn')), false);
   const shadcn = JSON.parse(
     readFileSync(path.join(projectRoot, 'apps/web/components.json'), 'utf8'),
   );
@@ -83,7 +83,6 @@ function runInstalledScaffold(installRoot) {
     'api',
     'db',
     'auth',
-    'backend',
     'storage',
     'payment',
     'in-app-purchases',

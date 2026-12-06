@@ -245,7 +245,17 @@ function registerCliCommands(e: CapabilityEditor, name: 'api' | 'session') {
     name +
     "-commands.js';\n" +
     source.slice(newline + 1);
-  e.writes.set(file, updated.replace(anchor, symbol + '(program);\n' + anchor));
+  const registration = symbol + '(program);';
+  const previousRegistration = 'registerApi(program);\n\n' + anchor;
+  e.writes.set(
+    file,
+    name === 'session' && updated.includes(previousRegistration)
+      ? updated.replace(
+          previousRegistration,
+          'registerApi(program);\n' + registration + '\n\n' + anchor,
+        )
+      : updated.replace(anchor, registration + '\n\n' + anchor),
+  );
 }
 
 export function connectClients(

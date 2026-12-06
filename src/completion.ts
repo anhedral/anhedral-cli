@@ -26,9 +26,9 @@ function nodes(): [string, CommandDefinition][] {
   return result;
 }
 function choices(definition: CommandDefinition): readonly string[] {
-  if (definition.children) return Object.keys(definition.children);
   const positional = definition.positional;
   if (positional?.kind === 'capability') return PUBLIC_STACK_ADDITIONS;
+  if (definition.children) return Object.keys(definition.children);
   return positional?.choices ?? [];
 }
 function optionCase(context: string, option: CommandOption): string {
@@ -47,11 +47,16 @@ function tables(): string {
   const transition = entries.map(([context]) => {
     const parts = context.split(' '),
       child = parts.pop()!;
-    return `    ${quote(`${parts.join(' ')}:${child}`)}) _context=${quote(context)}; _positions=0; return 0;;\n    ${quote(`${parts.length ? 'help ' + parts.join(' ') : 'help'}:${child}`)}) _context=${quote('help ' + context)}; _positions=0; return 0;;`;
+    const firstPosition = context === 'add ui' ? '[[ "$_positions" = 0 ]] || return 1; ' : '';
+    return `    ${quote(`${parts.join(' ')}:${child}`)}) ${firstPosition}_context=${quote(context)}; _positions=0; return 0;;\n    ${quote(`${parts.length ? 'help ' + parts.join(' ') : 'help'}:${child}`)}) _context=${quote('help ' + context)}; _positions=0; return 0;;`;
   });
   const positional = entries.map(([context, definition]) => {
-    const max = definition.children ? 1 : (definition.positional?.max ?? 0);
-    return `    ${quote(context)}) _candidates=(${words(choices(definition))}); _kind=${quote(definition.positional?.kind ?? '')}; _max=${max};;`;
+    const max = definition.positional?.max ?? (definition.children ? 1 : 0);
+    const firstChoices =
+      definition.positional?.kind === 'capability' && definition.children
+        ? ` if [[ "$_positions" = 0 ]]; then _candidates+=(${words(Object.keys(definition.children))}); fi;`
+        : '';
+    return `    ${quote(context)}) _candidates=(${words(choices(definition))});${firstChoices} _kind=${quote(definition.positional?.kind ?? '')}; _max=${max};;`;
   });
   const flags = all.map(([context, definition]) => {
     const options = [...(definition?.options ?? []), ...GLOBAL_OPTIONS];

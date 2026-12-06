@@ -43,7 +43,7 @@ test('public init defaults to shadcn without UI ownership metadata', () => {
   assert.deepEqual(configuration.capabilities.installed, ['web']);
   const web = json(path.join(root, 'apps/web/package.json'));
   assert.ok(web.dependencies['@tanstack/react-start']);
-  assert.equal(web.scripts.dev, 'node ../../scripts/oj.mjs dev . --host=0.0.0.0 --port 3000');
+  assert.equal(web.scripts.dev, 'vite dev --host 0.0.0.0 --port 3000');
   assert.equal(web.dependencies.next, undefined);
   assert.equal(web.dependencies['@opennextjs/cloudflare'], undefined);
   for (const file of ['apps/web/src/server.ts', 'apps/web/src/routes/index.tsx'])
@@ -70,12 +70,12 @@ test('public init defaults to shadcn without UI ownership metadata', () => {
     json(path.join(app, 'components.json')).$schema,
     'https://ui.shadcn.com/schema.json',
   );
-  assert.match(
-    readFileSync(path.join(app, 'LICENSE.shadcn'), 'utf8'),
-    /Copyright \(c\) 2023 shadcn/,
-  );
+  assert.equal(existsSync(path.join(app, 'LICENSE.shadcn')), false);
   for (const component of ['button', 'input', 'label'])
-    assert.ok(existsSync(path.join(app, `src/components/ui/${component}.tsx`)));
+    assert.match(
+      readFileSync(path.join(app, `src/components/ui/${component}.tsx`), 'utf8'),
+      /Copyright \(c\) 2023 shadcn/,
+    );
   assert.equal(run(['ui', 'doctor', '--json'], root).status, 1);
 });
 
@@ -100,7 +100,10 @@ function assertBucketSchema(root) {
 
 test('backend is one atomic addition, with storage and Stripe independently progressive', () => {
   const root = generate('progression');
-  let result = run(['add', 'backend', '--skip-install', '--catalog-pins', '--json'], root);
+  let result = run(
+    ['add', 'api', 'db', 'auth', '--skip-install', '--catalog-pins', '--json'],
+    root,
+  );
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(json(path.join(root, 'anhedral.json')).capabilities.installed, [
     'web',
@@ -165,7 +168,10 @@ test('Stripe additions preserve customized composition adapters', () => {
   const file = path.join(root, 'apps/web/vite.config.ts');
   const edited = readFileSync(file, 'utf8') + '// customer customization\n';
   writeFileSync(file, edited);
-  const result = run(['add', 'backend', '--skip-install', '--catalog-pins', '--json'], root);
+  const result = run(
+    ['add', 'api', 'db', 'auth', '--skip-install', '--catalog-pins', '--json'],
+    root,
+  );
   assert.notEqual(result.status, 0);
   assert.equal(readFileSync(file, 'utf8'), edited);
   assert.equal(existsSync(path.join(root, 'apps/api/src/features/stripe.ts')), false);

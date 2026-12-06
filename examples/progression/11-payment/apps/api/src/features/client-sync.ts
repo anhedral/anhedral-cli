@@ -5,6 +5,7 @@ import { requireSession } from '../security';
 function channel(env: AppEnv['Bindings'], userId: string) {
   return env.CLIENT_SYNC.get(env.CLIENT_SYNC.idFromName(userId));
 }
+
 // Call after committing the mutation. Only send identifiers for invalidating caches.
 export async function publishChange(
   env: AppEnv['Bindings'],
@@ -17,7 +18,9 @@ export async function publishChange(
   });
   if (!result.ok) throw Error('Could not publish change');
 }
+
 export const syncRoutes = new Hono<AppEnv>();
+
 syncRoutes.post('/sync/ticket', requireSession, async (c) => {
   const url = URL.parse(c.env.SYNC_API_ORIGIN ?? '');
   if (

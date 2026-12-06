@@ -1,5 +1,13 @@
 {
-  "runtimeDependencies": ["ignore", "jsonc-parser", "semver", "tinyglobby", "yaml", "zod"],
+  "runtimeDependencies": [
+    "ignore",
+    "jsonc-parser",
+    "semver",
+    "tinyglobby",
+    "typescript",
+    "yaml",
+    "zod"
+  ],
   "modules": [
     "bin",
     "bounded-file",
@@ -57,6 +65,7 @@
     "runtime-policy",
     "scaffold/bootstrap",
     "scaffold/files",
+    "scaffold/source-spacing",
     "scaffold/resolve-dependencies",
     "scaffold/self-hosted",
     "scaffold/styling",
@@ -68,6 +77,8 @@
     "transactions/paths",
     "transactions/recovery",
     "transactions/transaction",
+    "ui-install",
+    "ui-setup",
     "util",
     "version"
   ],

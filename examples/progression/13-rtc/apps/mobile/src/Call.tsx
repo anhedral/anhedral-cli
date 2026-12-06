@@ -1,5 +1,6 @@
 import { useRealtimeKitClient } from '@cloudflare/realtimekit-react-native';
 import { Button, View } from 'react-native';
+
 export function Call({ getToken }: { getToken: () => Promise<string> }) {
   const [meeting, init] = useRealtimeKitClient();
   async function join() {

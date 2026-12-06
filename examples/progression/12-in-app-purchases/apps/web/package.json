@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "dev": "node ../../scripts/oj.mjs dev . --host=0.0.0.0 --port 3000",
-    "build": "node ../../scripts/oj.mjs build .",
-    "preview": "wrangler dev --config dist/ssr/wrangler.json --port 3000",
-    "deploy": "wrangler deploy --config dist/ssr/wrangler.json",
+    "dev": "vite dev --host 0.0.0.0 --port 3000",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "deploy": "wrangler deploy",
     "typecheck": "wrangler types && tsr generate && tsc --noEmit",
     "lint": "eslint . --max-warnings 0"
   },
