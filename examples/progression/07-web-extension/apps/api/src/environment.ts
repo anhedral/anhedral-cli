@@ -1,4 +1,5 @@
 import type { CustomBindings, CustomVariables } from './custom-environment';
+
 export type AppEnv = {
   Bindings: CustomBindings & {
     PUBLIC_APP_URL?: string;

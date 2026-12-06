@@ -140,7 +140,7 @@ function connections(installed: Capability[]) {
 }
 function publicStackState(root: string, state: ReturnType<typeof readState>) {
   const editor = new CapabilityEditor(root, {});
-  const additions = PUBLIC_STACK_ADDITIONS.filter((id) => id !== 'backend').map((id) => {
+  const additions = PUBLIC_STACK_ADDITIONS.map((id) => {
     const item = ANHEDRAL_STACK.additions[id];
     const group = publicGroups[id];
     const present = group.filter((capability) => state.installed.includes(capability));
@@ -201,6 +201,7 @@ export async function runCapabilityCommand(
       ['r2', 'storage'],
       ['stripe', 'payment'],
       ['payments', 'payment'],
+      ['backend', 'api db auth'],
     ]);
     for (const id of parsed.positional) {
       const replacement = replacements.get(id);
@@ -209,7 +210,7 @@ export async function runCapabilityCommand(
           'add',
           `Use anhedral add ${replacement} instead of anhedral add ${id}.`,
         );
-      if (!PUBLIC_STACK_ADDITIONS.includes(id as PublicStackAddition))
+      if (!Object.hasOwn(publicGroups, id))
         throw commandArgumentError(
           'add',
           `Choose an Anhedral Stack addition: ${PUBLIC_STACK_ADDITIONS.join(', ')}.`,
@@ -309,24 +310,20 @@ export async function runCapabilityCommand(
             (old) => old.client === pair.client && old.service === pair.service,
           ),
       ),
-      added: PUBLIC_STACK_ADDITIONS.filter(
-        (id) =>
-          id !== 'backend' && publicGroups[id].some((capability) => additions.includes(capability)),
+      added: PUBLIC_STACK_ADDITIONS.filter((id) =>
+        publicGroups[id].some((capability) => additions.includes(capability)),
       ),
       alreadyInstalled: parsed.positional.filter((id) =>
         publicGroups[id as PublicStackAddition].every((capability) =>
           state.installed.includes(capability),
         ),
       ),
-      installed: PUBLIC_STACK_ADDITIONS.filter(
-        (id) =>
-          id !== 'backend' &&
-          publicGroups[id].every((capability) => installed.includes(capability)),
+      installed: PUBLIC_STACK_ADDITIONS.filter((id) =>
+        publicGroups[id].every((capability) => installed.includes(capability)),
       ),
       files,
-      configuration: PUBLIC_STACK_ADDITIONS.filter(
-        (id) =>
-          id !== 'backend' && publicGroups[id].some((capability) => additions.includes(capability)),
+      configuration: PUBLIC_STACK_ADDITIONS.filter((id) =>
+        publicGroups[id].some((capability) => additions.includes(capability)),
       ).map((id) => ({
         id,
         requirements: [

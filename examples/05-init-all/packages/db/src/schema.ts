@@ -19,5 +19,3 @@ export const privateFiles = bucket('files').files(storedFiles, {
 });
 
 export * from './billing-schema';
-
-export * from './rtc-schema';

@@ -575,7 +575,7 @@ test('add refuses a newer project before any source changes', (t) => {
   const before = snapshot(root);
   const result = spawnSync(
     process.execPath,
-    [executable, 'add', 'backend', '--skip-install', '--catalog-pins'],
+    [executable, 'add', 'api', 'db', 'auth', '--skip-install', '--catalog-pins'],
     {
       cwd: root,
       encoding: 'utf8',

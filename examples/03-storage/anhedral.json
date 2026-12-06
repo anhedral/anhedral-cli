@@ -28,10 +28,10 @@
     "managedFiles": {
       "apps/web/src/server.ts": "01f22866283c9f89682a1bda8b93350cbef2928a3056e3caa50767520cb93f92",
       "apps/web/src/lib/application.server.ts": "9a025006397d5bbf5385396545d716cf8ed350e8cd044165c79d79054fa4df44",
-      "apps/web/vite.config.ts": "c0d0e1bd991bc9d660ae0cc99a42e5e7ff35b9e1d3e7543e1fd328b9352eb995",
-      "apps/api/src/capabilities.ts": "7f47647d5d139a0f17718d9d84e191d2fb9f97228356d74a43a6f528f1b15a0b",
+      "apps/web/vite.config.ts": "aaddfc42afc5c539638410b2fe07e07149009ee51561b52aa15cd5751ea31024",
+      "apps/api/src/capabilities.ts": "4cddd43a15025062d11f3f170463103007548c377842ab398f5b637397515f64",
       "apps/api/src/auth-platform.ts": "775f399c49f5d1227775d6feb1cc4bafea95ef2c7b38e207b5bdce628c26dc16",
-      "apps/api/src/environment.ts": "b7f9ea41aac2d62cb4c5bb14bb447e549477eaa81137187898cfdfc155690940"
+      "apps/api/src/environment.ts": "e9f1bd2683c243c73edac6d46598c5ca391be62871fbeab11c2da0b93a2adf47"
     },
     "resourcesProvisionedByCli": false
   },

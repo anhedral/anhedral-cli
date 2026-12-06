@@ -26,9 +26,9 @@
     "managedFiles": {
       "apps/web/src/server.ts": "01f22866283c9f89682a1bda8b93350cbef2928a3056e3caa50767520cb93f92",
       "apps/web/src/lib/application.server.ts": "3c0fc759a317b1c20eaced3d94eb0c3ba461973b07130de60cc1f03a96bbcf46",
-      "apps/web/vite.config.ts": "c0d0e1bd991bc9d660ae0cc99a42e5e7ff35b9e1d3e7543e1fd328b9352eb995",
-      "apps/api/src/capabilities.ts": "2aaf3c995b1a4d7fbf6d9203190221f5d62fd499359aef763d685bd826b5c5a9",
-      "apps/api/src/environment.ts": "6800e1af3fb6b9154fd87810c99ed97c9f9353045fe7a10e1d45a699da7f7c55"
+      "apps/web/vite.config.ts": "aaddfc42afc5c539638410b2fe07e07149009ee51561b52aa15cd5751ea31024",
+      "apps/api/src/capabilities.ts": "2285d0abf24c39eb987f3a3a9b06d2941a31da15a510149ee8584fe732d4d2bf",
+      "apps/api/src/environment.ts": "4c4b8c2c92290d346049f6009adf729839072d9d30e536e6463d3c1a31c941bd"
     },
     "resourcesProvisionedByCli": false
   },

@@ -15,7 +15,7 @@ test('root help is compact and detailed topics render existing examples', () => 
   assert.ok(STANDARD_USAGE.trimEnd().split('\n').length <= 45);
   assert.match(STANDARD_USAGE, /anhedral init my-app/);
   assert.match(STANDARD_USAGE, /Anhedral Stack/);
-  assert.match(STANDARD_USAGE, /anhedral add backend --dry-run/);
+  assert.match(STANDARD_USAGE, /anhedral add api --dry-run/);
   assert.doesNotMatch(STANDARD_USAGE, /add hono|add expo|--native|--all/);
   assert.match(commandHelp('init'), /Examples:\n  anhedral init my-app/);
   assert.doesNotMatch(commandHelp('whoami'), /undefined/);

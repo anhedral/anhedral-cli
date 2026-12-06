@@ -4,11 +4,13 @@ import { authConfiguration } from './auth';
 import type { AppEnv } from './environment';
 
 const filer = new URL('/uploads/', process.env.FILER_URL);
+
 async function fileRequest(key: string, method: string, body?: ArrayBuffer) {
   const response = await fetch(new URL(key, filer), { method, body, redirect: 'error' });
   if (!response.ok && response.status !== 404) throw Error('File service unavailable');
   return response;
 }
+
 const FILES: AppEnv['Bindings']['FILES'] = {
   async get(key) {
     const response = await fileRequest(key, 'GET');
@@ -23,4 +25,5 @@ const FILES: AppEnv['Bindings']['FILES'] = {
   },
 };
 const bindings = { ...authConfiguration.parse(process.env), FILES };
+
 serve({ port: 8787, fetch: (request) => app.fetch(request, bindings) });

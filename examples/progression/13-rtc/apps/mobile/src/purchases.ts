@@ -11,6 +11,7 @@ export async function connectPurchases(userId: string) {
   if (await Purchases.isConfigured()) await Purchases.logIn(userId);
   else Purchases.configure({ apiKey, appUserID: userId });
 }
+
 export const offerings = () => Purchases.getOfferings();
 export const purchase = (item: PurchasesPackage) => Purchases.purchasePackage(item);
 export const restore = () => Purchases.restorePurchases();

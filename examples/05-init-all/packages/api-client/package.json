@@ -20,10 +20,6 @@
       "types": "./session.d.ts",
       "default": "./session.js"
     },
-    "./rtc": {
-      "types": "./rtc.d.ts",
-      "default": "./rtc.js"
-    },
     "./sync": {
       "types": "./sync.d.ts",
       "default": "./sync.js"

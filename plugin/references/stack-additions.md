@@ -18,7 +18,6 @@ The workspace uses [Turborepo](https://turborepo.dev/docs).
 | api | Workspace | Hono API Worker with a health route | [Hono](https://hono.dev/docs/) |
 | db | api | Drizzle PostgreSQL schema and migration commands | [Drizzle ORM](https://orm.drizzle.team/docs/overview), [Neon Postgres](https://neon.com/docs/connect/connect-from-any-app) |
 | auth | db | Better Auth tables, session routes and server guard | [Better Auth](https://www.better-auth.com/docs/introduction) |
-| backend | Workspace | Selects api, db and auth together | See api, db and auth |
 | storage | auth | Private, user-scoped R2 file operations | [Cloudflare R2](https://developers.cloudflare.com/r2/) |
 | payment | auth | Stripe checkout, signed webhooks and entitlement checks | [Stripe](https://docs.stripe.com/) |
 | in-app-purchases | mobile and auth | RevenueCat purchases/restore and API-side entitlement lookup | [RevenueCat](https://www.revenuecat.com/docs/) |

@@ -29,10 +29,10 @@
     "managedFiles": {
       "apps/web/src/server.ts": "01f22866283c9f89682a1bda8b93350cbef2928a3056e3caa50767520cb93f92",
       "apps/web/src/lib/application.server.ts": "ab4d1b62e03672048c97e70d019cbded2e2fb0c41f9391b02cc26701c39a76c8",
-      "apps/web/vite.config.ts": "c0d0e1bd991bc9d660ae0cc99a42e5e7ff35b9e1d3e7543e1fd328b9352eb995",
-      "apps/api/src/capabilities.ts": "4144a216b06cf38a94c38694eba1e2e1a369372d99ee6dccff3b9242daccf0c2",
+      "apps/web/vite.config.ts": "aaddfc42afc5c539638410b2fe07e07149009ee51561b52aa15cd5751ea31024",
+      "apps/api/src/capabilities.ts": "c39fa57e462b0f708edfb9e7271a62503188e40b8f94c69ffb443fbf32cb52ab",
       "apps/api/src/auth-platform.ts": "775f399c49f5d1227775d6feb1cc4bafea95ef2c7b38e207b5bdce628c26dc16",
-      "apps/api/src/environment.ts": "684a901062fb7402a441aec16e7bced5266b6cf6b63e64b6e55322c22f6fbee7",
+      "apps/api/src/environment.ts": "384a8046f60279ca8febfc68a459d708db12d43460d3900565209fc48544920b",
       "apps/api/src/billing-providers.ts": "d7ff23c5ec783227ba072a760b338a29d8ffe33360dbe980c4281b966598731c"
     },
     "resourcesProvisionedByCli": false

@@ -21,7 +21,7 @@ test('Postgres migrations default to loopback, require explicit remote selection
     process.chdir(root);
     await runCapabilityCommand(
       'add',
-      ['backend', '--skip-install', '--catalog-pins'],
+      ['api', 'db', 'auth', '--skip-install', '--catalog-pins'],
       { quiet: true },
       () => {
         throw Error('Network forbidden');

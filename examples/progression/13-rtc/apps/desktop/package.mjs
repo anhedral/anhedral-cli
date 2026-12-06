@@ -4,6 +4,7 @@ import { packager } from '@electron/packager';
 
 const require = createRequire(import.meta.url);
 const { productName, version } = require('./package.json');
+
 await writeFile(
   'out/package.json',
   JSON.stringify({ name: productName, version, type: 'module', main: 'main/index.js' }),

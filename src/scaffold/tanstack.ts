@@ -10,6 +10,7 @@ import {
 import { secureWorkspacePolicy } from '../pnpm-policy.js';
 import { resourceName } from '../render.js';
 import { json, launchTemplate, put, workerConfig } from './files.js';
+import { spaceGeneratedSource } from './source-spacing.js';
 
 /** The launch foundation is a web service; Hono owns application services and data. */
 export function scaffoldTanstack(root: CapabilityEditor, name: string, selfHosted = false): void {
@@ -125,18 +126,26 @@ export function cn(...values: ClassValue[]) {
 }
 `,
   );
-  for (const component of ['button', 'input', 'label'])
+  const shadcnNotice = readFileSync(
+    new URL('../../assets/ui/LICENSE.shadcn', import.meta.url),
+    'utf8',
+  );
+  for (const component of ['button', 'input', 'label']) {
+    const source = readFileSync(
+      new URL(`../../assets/ui/web/${component}.tsx`, import.meta.url),
+      'utf8',
+    );
     put(
       root,
       `${app}/src/components/ui/${component}.tsx`,
-      readFileSync(new URL(`../../assets/ui/web/${component}.tsx`, import.meta.url), 'utf8'),
+      `${source.trimEnd()}\n\n/*!\n${shadcnNotice.trimEnd()}\n*/\n`,
     );
-  for (const file of ['LICENSE.shadcn', 'UPSTREAM.json'])
-    put(
-      root,
-      `${app}/${file}`,
-      readFileSync(new URL(`../../assets/ui/${file}`, import.meta.url), 'utf8'),
-    );
+  }
+  put(
+    root,
+    `${app}/UPSTREAM.json`,
+    readFileSync(new URL('../../assets/ui/UPSTREAM.json', import.meta.url), 'utf8'),
+  );
   put(
     root,
     `${app}/postcss.config.mjs`,
@@ -248,7 +257,10 @@ export function normalizeViteFoundation(
   }
   const configuration = 'apps/web/vite.config.ts';
   const currentConfiguration = e.read(configuration);
-  const desiredConfiguration = tanstackViteConfiguration(installed);
+  const desiredConfiguration = spaceGeneratedSource(
+    configuration,
+    tanstackViteConfiguration(installed),
+  );
   if (
     currentConfiguration !== desiredConfiguration &&
     (changed ||

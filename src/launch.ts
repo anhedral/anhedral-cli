@@ -170,7 +170,7 @@ export function launchPlan(options: LaunchOptions) {
     capabilities: options.target
       ? ['db', 'auth', 'storage']
       : options.all
-        ? PUBLIC_STACK_ADDITIONS.filter((id) => id !== 'backend')
+        ? PUBLIC_STACK_ADDITIONS.filter((id) => id !== 'rtc')
         : [],
     ...(options.target && { target: options.target }),
     targets: options.target
@@ -222,7 +222,13 @@ export async function scaffoldLaunchProject(
       prepare: () => assertEmpty(true),
       build: async (stage) => {
         printProgress('Creating the Anhedral Stack…', display);
-        const installed = options.all ? capabilityOrder(CAPABILITY_IDS, [], true) : [];
+        const installed = options.all
+          ? capabilityOrder(
+              CAPABILITY_IDS.filter((id) => id !== 'rtc'),
+              [],
+              true,
+            )
+          : [];
         const e = renderWorkspaceTemplates(stage, options.name, installed);
         if (options.target) scaffoldSelfHosted(e, options.name);
         if (options.all) {

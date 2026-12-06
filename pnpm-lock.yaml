@@ -20,6 +20,9 @@ importers:
       tinyglobby:
         specifier: 0.2.17
         version: 0.2.17
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -39,9 +42,6 @@ importers:
       prettier:
         specifier: 3.10.1
         version: 3.10.1
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
 
 packages:
 

@@ -14,11 +14,14 @@ function session() {
     clear: () => storage.deleteItemAsync(key),
   };
 }
+
 export const request = (path, options) => session().request(path, options);
+
 export function login(email, password) {
   const { request, save } = session();
   return signIn(request, email, password, save);
 }
+
 export function logout() {
   const { request, clear } = session();
   return signOut(request, clear);

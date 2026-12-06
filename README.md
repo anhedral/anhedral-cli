@@ -118,6 +118,8 @@ PostgreSQL stores its database in `data/postgres/`. Inspect tables with `docker 
 Set PUBLIC_APP_URL to the public HTTPS origin when configuring a TLS reverse proxy. APP_BIND and APP_PORT control where Caddy listens on the host. Keep credentials and data out of source control. Preserve both data directories: deleting them removes the database and uploaded files. For a consistent cold backup, stop all services, copy the project including .env and both data directories with permissions preserved, then restart. Restore with the same PostgreSQL major version.
 
 ## Anhedral CLI workflow
+Use `anhedral add ui` to set up React UI SDK and Expo Uniwind in the apps that exist. Use `anhedral add ui button` to install editable Button source. See the [UI setup guide](https://github.com/anhedral/anhedral-cli/blob/main/plugin/references/web-ui.md#anhedral-ui-setup).
+
 
 Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
 

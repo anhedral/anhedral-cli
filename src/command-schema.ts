@@ -690,8 +690,8 @@ export const COMMANDS: Readonly<Record<string, CommandDefinition>> = {
   },
 
   add: {
-    description: 'Add clients, API, database, authentication or cloud services to the workspace.',
-    usage: 'add <capabilities...> [options]',
+    description: 'Add workspace capabilities or set up Anhedral UI for React and Expo.',
+    usage: 'add <capabilities...> [options] | add ui [component] [--dry-run]',
     options: [
       { flag: '--with-dependencies', description: 'Explicitly include missing prerequisites.' },
       catalogPins,
@@ -701,11 +701,28 @@ export const COMMANDS: Readonly<Record<string, CommandDefinition>> = {
         description: 'Preview every file and prerequisite without writes or network.',
       },
     ],
+    children: {
+      ui: {
+        description: 'Set up React and Expo UI, or add an editable component.',
+        usage: 'add ui [component] [--dry-run]',
+        options: [
+          { flag: '--dry-run', description: 'Show detected UI targets without network or writes.' },
+          {
+            flag: '--skip-install',
+            description: 'Write UI configuration and source without running pnpm install.',
+          },
+        ],
+        positional: { name: 'component', min: 0, max: 1, kind: 'component' },
+        examples: ['add ui', 'add ui button', 'add ui button --dry-run --json'],
+        note: 'Run from a React or Expo app, or from a workspace with apps/web and apps/mobile.',
+      },
+    },
     positional: { name: 'capabilities', min: 1, max: 50, kind: 'capability' },
     examples: [
       'add web api db auth',
       'add mobile desktop web-extension cli',
-      'add backend',
+      'add api',
+      'add ui accordion',
       'add storage',
       'add storage payment --with-dependencies --dry-run --json',
     ],
@@ -783,7 +800,7 @@ export const COMMANDS: Readonly<Record<string, CommandDefinition>> = {
     options: INIT_OPTIONS,
     children: {
       all: {
-        description: 'Create a full Turborepo with every client and service.',
+        description: 'Create a full Turborepo with clients and core services. Add RTC separately.',
         usage: 'init all [directory] [options]',
         options: INIT_OPTIONS,
         positional: { name: 'directory', min: 0, max: 1, kind: 'directory' },

@@ -9,7 +9,9 @@ const program = new Command()
   .name(Object.keys(metadata.bin)[0]!)
   .version(metadata.version)
   .description('Command-line interface for ' + Object.keys(metadata.bin)[0]);
+
 registerApi(program);
 registerSession(program);
+
 if (process.argv.length === 2) program.outputHelp();
 else await program.parseAsync();

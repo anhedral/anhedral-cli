@@ -120,14 +120,14 @@
     "@types/node": "20.19.43",
     "@types/semver": "7.8.0",
     "hono": "4.13.18",
-    "prettier": "3.10.1",
-    "typescript": "6.0.3"
+    "prettier": "3.10.1"
   },
   "dependencies": {
     "ignore": "7.0.14",
     "jsonc-parser": "3.3.1",
     "semver": "7.8.6",
     "tinyglobby": "0.2.17",
+    "typescript": "6.0.3",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   }
