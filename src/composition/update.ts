@@ -22,7 +22,7 @@ import { GENERATOR_VERSION } from '../version.js';
 import { runStagedTransaction } from '../transactions/transaction.js';
 import { planDependencyUpdate, type UpdateDependencies } from './update-lockfiles.js';
 import type { DependencyPin } from '../scaffold/resolve-dependencies.js';
-import { put } from '../scaffold/files.js';
+import { writeFile } from '../util.js';
 
 const MAX_UPDATE_BYTES = 256 * 1024;
 const MAX_UPDATE_FILES = 32;
@@ -464,7 +464,7 @@ export async function runStackUpdate(
         prepare: verify,
         build: async (stage) => {
           for (const [file, source] of entries) {
-            put(stage, file, source);
+            writeFile(path.join(stage, file), source);
             if (editor.before.get(file) !== null)
               chmodSync(path.join(stage, file), statSync(path.join(root, file)).mode & 0o777);
           }

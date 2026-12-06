@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { GENERATOR_VERSION } from '../dist/version.js';
 
+const apiStack = ['api', 'db', 'auth'];
 const executable = path.resolve('dist/bin.js');
 const digest = (source) => createHash('sha256').update(source).digest('hex');
 const json = (root, file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
@@ -42,7 +43,7 @@ function fixture(t, backend = false) {
   manifest.capabilities.installed = [];
   writeFileSync(path.join(root, 'anhedral.json'), JSON.stringify(manifest, null, 2) + '\n');
   if (backend) {
-    const added = run(root, ['add', 'backend']);
+    const added = run(root, ['add', ...apiStack]);
     assert.equal(added.status, 0, added.stderr);
   }
   return root;
@@ -118,7 +119,7 @@ for (const addition of ['backend', 'storage', 'payment'])
       );
       authBefore = readFileSync(auth, 'utf8');
     }
-    const result = run(root, ['add', addition]);
+    const result = run(root, ['add', ...(addition === 'backend' ? apiStack : [addition])]);
     assert.equal(result.status, 0, result.stderr);
     assertVite(root);
     assert.deepEqual(json(root, 'anhedral.json').identity, identity);
@@ -141,13 +142,13 @@ test('an already-installed addition also switches launchers without rewriting au
   const server = path.join(root, 'apps/web/src/server.ts');
   writeFileSync(server, readFileSync(server, 'utf8') + '\n// Customer server adapter\n');
   const before = readFileSync(server, 'utf8');
-  const result = run(root, ['add', 'backend']);
+  const result = run(root, ['add', ...apiStack]);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout).added, []);
   assertVite(root);
   assert.equal(readFileSync(server, 'utf8'), before);
   const upgraded = snapshot(root);
-  const again = run(root, ['add', 'backend']);
+  const again = run(root, ['add', ...apiStack]);
   assert.equal(again.status, 0, again.stderr);
   assert.deepEqual(snapshot(root), upgraded);
 });
@@ -155,7 +156,7 @@ test('migration dry-run lists Vite launcher changes and preserves all source', (
   const root = fixture(t);
   previousFoundation(root);
   const before = snapshot(root);
-  const result = run(root, ['add', 'backend', '--dry-run']);
+  const result = run(root, ['add', ...apiStack, '--dry-run']);
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
   assert.ok(plan.files.includes('apps/web/package.json'));
@@ -179,7 +180,7 @@ for (const conflict of ['launcher', 'generated-configuration'])
       writeFileSync(file, readFileSync(file, 'utf8') + '\n// Customer configuration\n');
     }
     const before = snapshot(root);
-    const result = run(root, ['add', 'backend']);
+    const result = run(root, ['add', ...apiStack]);
     assert.equal(result.status, 1, result.stdout);
     assert.match(
       result.stderr,
@@ -194,7 +195,7 @@ test('an older document with a stylesheet URL works with Vite', (t) => {
   const root = fixture(t, true);
   previousRoot(root);
   const before = json(root, 'anhedral.json').composition;
-  const result = run(root, ['add', 'backend']);
+  const result = run(root, ['add', ...apiStack]);
   assert.equal(result.status, 0, result.stderr);
   assertVite(root);
   assert.deepEqual(json(root, 'anhedral.json').composition, before);
@@ -212,7 +213,7 @@ test('safe customized root content remains source-owned through additions', (t) 
   const file = path.join(root, 'apps/web/src/routes/__root.tsx');
   writeFileSync(file, readFileSync(file, 'utf8') + '\n// Customer document and navigation\n');
   const before = readFileSync(file, 'utf8');
-  const result = run(root, ['add', 'backend']);
+  const result = run(root, ['add', ...apiStack]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(readFileSync(file, 'utf8'), before);
 });
@@ -266,7 +267,7 @@ for (const addition of ['backend', 'storage'])
   test(`shipped backend entry preserves Start context when adding ${addition}`, (t) => {
     const root = fixture(t, true);
     const file = previousBackendEntry(root);
-    const result = run(root, ['add', addition]);
+    const result = run(root, ['add', ...(addition === 'backend' ? apiStack : [addition])]);
     assert.equal(result.status, 0, result.stderr);
     assertVite(root);
     const source = readFileSync(path.join(root, file), 'utf8');

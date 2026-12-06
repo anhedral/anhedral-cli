@@ -2,6 +2,7 @@ import { GENERATOR_VERSION } from '../version.js';
 import { bootstrapWorkspace } from '../scaffold/bootstrap.js';
 import { CAPABILITY_DEPENDENCIES, STACK_DEPENDENCIES } from '../dependencies.js';
 import { addClient, connectClients, addCloudFeature, composeSync } from './clients.js';
+import { spaceGeneratedSource } from '../scaffold/source-spacing.js';
 import { scaffoldStyling } from '../scaffold/styling.js';
 import { scaffoldTanstack } from '../scaffold/tanstack.js';
 import { resourceName } from '../render.js';
@@ -78,7 +79,7 @@ export function addStorageFiles(e: CapabilityEditor) {
             !line.trim() || line === 'export {};' || /^export \* from '\.\/[\w/-]+';$/.test(line),
         )
     ) {
-      e.writes.set(file, source + '\n' + declarations);
+      e.writes.set(file, spaceGeneratedSource(file, source + '\n' + declarations));
     } else {
       e.create('packages/db/src/storage/schema.ts', declarations);
       schemaExport(e, 'storage/schema');

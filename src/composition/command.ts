@@ -25,8 +25,7 @@ import {
   runStagedTransaction,
   recoverInterruptedTransaction,
 } from '../transactions/transaction.js';
-import { put } from '../scaffold/files.js';
-import { execFile } from '../util.js';
+import { execFile, writeFile } from '../util.js';
 import { configureDependencyPatches } from '../dependency-patches.js';
 import { usesD1 } from './catalog.js';
 import { composeSourceProvenance, newerSourceMessage } from './composition.js';
@@ -349,7 +348,7 @@ export async function runCapabilityCommand(
         prepare: () => e.verify(),
         build: async (stage) => {
           for (const [file, source] of e.writes) {
-            put(stage, file, source);
+            writeFile(path.join(stage, file), source);
             if (e.before.get(file) !== null)
               chmodSync(path.join(stage, file), statSync(path.join(root, file)).mode & 0o777);
           }

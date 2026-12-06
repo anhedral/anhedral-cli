@@ -83,8 +83,9 @@ test('Bash completes capabilities and avoids consumed names', { skip: !hasBash }
     'in-app-purchases',
     'client-sync',
     'rtc',
+    'ui',
   ]);
-  assert.deepEqual(run('bash', ['anhedral', 'add', 'backend', 'back']), []);
+  assert.deepEqual(run('bash', ['anhedral', 'add', 'api', 'ap']), []);
   assert.ok(!run('bash', ['anhedral', '']).includes('ui'));
   assert.deepEqual(run('bash', ['anhedral', 'completion', 'z']), ['zsh']);
 });
