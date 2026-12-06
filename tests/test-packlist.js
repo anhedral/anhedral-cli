@@ -125,9 +125,6 @@ const requiredFiles = new Set([
   'dist/contracts/deployment.js',
   'dist/contracts/deployment.d.ts',
   ...stackFiles,
-  'assets/launch/oj/run.mjs',
-  'assets/launch/oj/runtime.json',
-  'assets/launch/oj/OJ.LICENSE',
   ...[
     'Caddyfile',
     'Dockerfile',
@@ -258,6 +255,7 @@ try {
   const files = packed.files.map((file) => file.path);
 
   assert.equal(new Set(files).size, files.length, 'packlist should not contain duplicate paths');
+  assert.ok(!files.some((file) => file.startsWith('assets/launch/oj/')));
   for (const file of files) {
     assert.doesNotMatch(
       file,

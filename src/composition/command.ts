@@ -18,7 +18,7 @@ import { CapabilityEditor } from './editor.js';
 import { pinGeneratedDependencies } from '../scaffold/resolve-dependencies.js';
 import { installRecipes } from './recipes.js';
 import { selfHostedStatus } from '../scaffold/self-hosted.js';
-import { normalizeOjFoundation } from '../scaffold/tanstack.js';
+import { normalizeViteFoundation } from '../scaffold/tanstack.js';
 import { GENERATOR_VERSION } from '../version.js';
 import {
   PostCommitError,
@@ -277,7 +277,8 @@ export async function runCapabilityCommand(
       beforeConfiguration.setup?.cliVersion !== GENERATOR_VERSION ||
       beforeConfiguration.composition?.generatorVersion !== GENERATOR_VERSION;
     const foundationChanged =
-      state.installed.includes('web') && normalizeOjFoundation(e, state.installed, metadataChanged);
+      state.installed.includes('web') &&
+      normalizeViteFoundation(e, state.installed, metadataChanged);
     const composition = composeSourceProvenance(
       e.json('anhedral.json').composition,
       installed,

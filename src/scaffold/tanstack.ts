@@ -25,7 +25,7 @@ export function scaffoldTanstack(root: CapabilityEditor, name: string, selfHoste
       test: 'node --experimental-strip-types --test tests/*.test.mjs',
       ...(selfHosted
         ? { dev: 'vite dev', build: 'vite build', start: 'node .output/server/index.mjs' }
-        : ojScripts),
+        : viteScripts),
       typecheck: (selfHosted ? '' : 'wrangler types && ') + 'tsr generate && tsc --noEmit',
       lint: 'eslint . --max-warnings 0',
     },
@@ -176,21 +176,17 @@ function assertTanstack(e: CapabilityEditor) {
     throw Error('Only the Anhedral Stack TanStack Start foundation is supported.');
 }
 
-const ojScripts = {
+const viteScripts = {
+  dev: 'vite dev --host 0.0.0.0 --port 3000',
+  build: 'vite build',
+  preview: 'vite preview --host 0.0.0.0 --port 3000',
+  deploy: 'wrangler deploy',
+} as const;
+const previousScripts = {
   dev: 'node ../../scripts/oj.mjs dev . --host=0.0.0.0 --port 3000',
   build: 'node ../../scripts/oj.mjs build .',
   preview: 'wrangler dev --config dist/ssr/wrangler.json --port 3000',
   deploy: 'wrangler deploy --config dist/ssr/wrangler.json',
-} as const;
-const previousScripts = {
-  dev: 'vite dev --host 0.0.0.0 --port 3000',
-  build: 'vite build',
-  preview: 'vite preview --host 0.0.0.0 --port 3000',
-} as const;
-const ojFiles = {
-  'scripts/oj.mjs': 'oj/run.mjs',
-  'scripts/oj-runtime.json': 'oj/runtime.json',
-  'scripts/OJ.LICENSE': 'oj/OJ.LICENSE',
 } as const;
 function tanstackViteConfiguration(installed: readonly Capability[]) {
   return launchTemplate(
@@ -199,7 +195,7 @@ function tanstackViteConfiguration(installed: readonly Capability[]) {
 }
 
 /** One-time source upgrade, planned in the same bounded overlay as each addition. */
-export function normalizeOjFoundation(
+export function normalizeViteFoundation(
   e: CapabilityEditor,
   installed: readonly Capability[],
   refreshConfiguration = false,
@@ -210,14 +206,19 @@ export function normalizeOjFoundation(
   if (!scripts || typeof scripts !== 'object' || Array.isArray(scripts))
     throw Error('Preserve invalid web scripts; reconcile the Anhedral Stack launcher first.');
   // Never overwrite a customer launcher while claiming the runtime was upgraded.
-  for (const [name, desired] of Object.entries(ojScripts)) {
+  for (const name of Object.keys(viteScripts) as (keyof typeof viteScripts)[]) {
     const current = scripts[name];
-    const previous = Reflect.get(previousScripts, name);
-    const previousOjDev =
+    const previous = previousScripts[name];
+    const previousDev =
       name === 'dev' && current === 'node ../../scripts/oj.mjs dev . --host 0.0.0.0 --port 3000';
-    if (current !== undefined && current !== desired && current !== previous && !previousOjDev)
+    if (
+      current !== undefined &&
+      current !== viteScripts[name] &&
+      current !== previous &&
+      !previousDev
+    )
       throw Error(
-        `Preserve customized web launcher scripts.${name}. Reconcile it with the pinned OJ runtime before adding capabilities. No files were changed.`,
+        `Preserve customized web launcher scripts.${name}. Reconcile it with the Vite launcher before adding capabilities. No files were changed.`,
       );
   }
   const workspace = 'pnpm-workspace.yaml';
@@ -228,7 +229,7 @@ export function normalizeOjFoundation(
   if (changed) e.writes.set(workspace, policy);
   const serverEntry = 'apps/web/src/server.ts';
   const currentEntry = e.read(serverEntry);
-  // Repair only the exact shipped adapter whose default-entry shim drops Start context in OJ.
+  // The previous server entry forwarded a request without the local API binding context.
   if (
     installed.includes('hono') &&
     currentEntry !== null &&
@@ -239,42 +240,11 @@ export function normalizeOjFoundation(
     e.owned(serverEntry, launchTemplate('server.ts.txt'));
     changed = true;
   }
-  const rootRoute = 'apps/web/src/routes/__root.tsx';
-  const rootSource = e.read(rootRoute);
-  // A one-way repair of the exact shipped document, without owning customer routes.
-  if (
-    rootSource !== null &&
-    fingerprint(rootSource) === '21af7892e39130c9ec3d7ffb583b3f5d24bee771440ca253d8d7b8ce41be9801'
-  ) {
-    e.writes.set(rootRoute, launchTemplate('root.tsx.txt'));
-    changed = true;
-  } else if (rootSource !== null && /\bfrom\s*(['"])\.\.\/styles\.css\?url\1/.test(rootSource))
-    throw Error(
-      'Preserve customized root route CSS. Reconcile its stylesheet URL import with the OJ side-effect CSS pattern before adding capabilities. No files were changed.',
-    );
-  for (const [name, desired] of Object.entries(ojScripts)) {
+  for (const [name, desired] of Object.entries(viteScripts)) {
     if (scripts[name] !== desired) {
       e.set(file, ['scripts', name], desired);
       changed = true;
     }
-  }
-  for (const [destination, asset] of Object.entries(ojFiles)) {
-    const desired = launchTemplate(asset);
-    if (e.read(destination) !== desired) {
-      e.owned(destination, desired);
-      changed = true;
-    } else if (e.managed[destination] !== fingerprint(desired)) {
-      e.managed[destination] = fingerprint(desired);
-      changed = true;
-    }
-  }
-  const ignore = e.read('.gitignore') ?? '';
-  if (!ignore.split(/\r?\n/).includes('.oj-cache/')) {
-    e.writes.set(
-      '.gitignore',
-      ignore + (ignore && !ignore.endsWith('\n') ? '\n' : '') + '.oj-cache/\n',
-    );
-    changed = true;
   }
   const configuration = 'apps/web/vite.config.ts';
   const currentConfiguration = e.read(configuration);
@@ -289,6 +259,13 @@ export function normalizeOjFoundation(
     e.owned(configuration, desiredConfiguration);
     changed = true;
   }
+  const turbo = 'turbo.json';
+  const outputs = e.json(turbo).tasks?.build?.outputs;
+  const deployConfig = '.wrangler/deploy/config.json';
+  if (Array.isArray(outputs) && !outputs.includes(deployConfig)) {
+    e.set(turbo, ['tasks', 'build', 'outputs'], [...outputs, deployConfig]);
+    changed = true;
+  }
   return changed;
 }
 
@@ -299,7 +276,7 @@ export function composeTanstack(
   refreshConfiguration = false,
 ): void {
   assertTanstack(e);
-  normalizeOjFoundation(e, installed, refreshConfiguration);
+  normalizeViteFoundation(e, installed, refreshConfiguration);
   const backend = installed.includes('hono');
   const auth = installed.includes('database-auth');
   e.owned(

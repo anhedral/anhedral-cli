@@ -141,7 +141,7 @@ function rootFiles(root: string, name: string) {
   writeDependencyAudit(root);
   appendGitignore(
     root,
-    'node_modules/\ndist/\n.turbo/\n.wrangler/\n.tanstack/\n.oj-cache/\n*.tsbuildinfo\nworker-configuration.d.ts\n.dev.vars\n.dev.vars.*\n!.dev.vars.example\n.env\n.env.*\n!.env.example\n.anhedral/\n'
+    'node_modules/\ndist/\n.turbo/\n.wrangler/\n.tanstack/\n*.tsbuildinfo\nworker-configuration.d.ts\n.dev.vars\n.dev.vars.*\n!.dev.vars.example\n.env\n.env.*\n!.env.example\n.anhedral/\n'
       .trim()
       .split('\n'),
   );

@@ -43,7 +43,7 @@ test('public init defaults to shadcn without UI ownership metadata', () => {
   assert.deepEqual(configuration.capabilities.installed, ['web']);
   const web = json(path.join(root, 'apps/web/package.json'));
   assert.ok(web.dependencies['@tanstack/react-start']);
-  assert.equal(web.scripts.dev, 'node ../../scripts/oj.mjs dev . --host=0.0.0.0 --port 3000');
+  assert.equal(web.scripts.dev, 'vite dev --host 0.0.0.0 --port 3000');
   assert.equal(web.dependencies.next, undefined);
   assert.equal(web.dependencies['@opennextjs/cloudflare'], undefined);
   for (const file of ['apps/web/src/server.ts', 'apps/web/src/routes/index.tsx'])

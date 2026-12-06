@@ -23,7 +23,7 @@ function run(root, args) {
   );
 }
 function fixture(t, backend = false) {
-  const base = mkdtempSync(path.join(tmpdir(), 'anhedral-oj-compose-'));
+  const base = mkdtempSync(path.join(tmpdir(), 'anhedral-vite-compose-'));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = path.join(base, 'product');
   const init = run(base, ['init', root, '--no-git']);
@@ -57,11 +57,11 @@ function previousFoundation(root) {
   previousRoot(root);
   const pkg = json(root, 'apps/web/package.json');
   Object.assign(pkg.scripts, {
-    dev: 'vite dev --host 0.0.0.0 --port 3000',
-    build: 'vite build',
-    preview: 'vite preview --host 0.0.0.0 --port 3000',
+    dev: 'node ../../scripts/oj.mjs dev . --host=0.0.0.0 --port 3000',
+    build: 'node ../../scripts/oj.mjs build .',
+    preview: 'wrangler dev --config dist/ssr/wrangler.json --port 3000',
+    deploy: 'wrangler deploy --config dist/ssr/wrangler.json',
   });
-  delete pkg.scripts.deploy;
   writeFileSync(path.join(root, 'apps/web/package.json'), JSON.stringify(pkg, null, 2) + '\n');
   const configPath = path.join(root, 'apps/web/vite.config.ts');
   const old = readFileSync(configPath, 'utf8')
@@ -78,13 +78,7 @@ function previousFoundation(root) {
   for (const capability of Object.keys(metadata.composition.capabilities))
     metadata.composition.capabilities[capability] = '0.18.0';
   metadata.capabilities.managedFiles['apps/web/vite.config.ts'] = digest(old);
-  for (const file of ['scripts/oj.mjs', 'scripts/oj-runtime.json', 'scripts/OJ.LICENSE']) {
-    rmSync(path.join(root, file));
-    delete metadata.capabilities.managedFiles[file];
-  }
   writeFileSync(path.join(root, 'anhedral.json'), JSON.stringify(metadata, null, 2) + '\n');
-  const ignore = path.join(root, '.gitignore');
-  writeFileSync(ignore, readFileSync(ignore, 'utf8').replace('.oj-cache/\n', ''));
 }
 function snapshot(root) {
   return readdirSync(root, { recursive: true, withFileTypes: true })
@@ -95,26 +89,20 @@ function snapshot(root) {
     })
     .sort(([a], [b]) => a.localeCompare(b));
 }
-function assertOj(root) {
-  const document = readFileSync(path.join(root, 'apps/web/src/routes/__root.tsx'), 'utf8');
-  assert.match(document, /import '\.\.\/styles\.css';/);
-  assert.doesNotMatch(document, /styles\.css\?url|href: styles/);
+function assertVite(root) {
   const pkg = json(root, 'apps/web/package.json');
-  assert.equal(pkg.scripts.dev, 'node ../../scripts/oj.mjs dev . --host=0.0.0.0 --port 3000');
-  assert.match(pkg.scripts.build, /scripts\/oj\.mjs build/);
-  assert.equal(pkg.scripts.preview, 'wrangler dev --config dist/ssr/wrangler.json --port 3000');
-  assert.equal(pkg.scripts.deploy, 'wrangler deploy --config dist/ssr/wrangler.json');
-  for (const file of ['scripts/oj.mjs', 'scripts/oj-runtime.json', 'scripts/OJ.LICENSE']) {
-    const source = readFileSync(path.join(root, file), 'utf8');
-    assert.equal(json(root, 'anhedral.json').capabilities.managedFiles[file], digest(source));
-  }
+  assert.equal(pkg.scripts.dev, 'vite dev --host 0.0.0.0 --port 3000');
+  assert.equal(pkg.scripts.build, 'vite build');
+  assert.equal(pkg.scripts.preview, 'vite preview --host 0.0.0.0 --port 3000');
+  assert.equal(pkg.scripts.deploy, 'wrangler deploy');
+  for (const file of ['scripts/oj.mjs', 'scripts/oj-runtime.json', 'scripts/OJ.LICENSE'])
+    assert.equal(existsSync(path.join(root, file)), false, file);
   const metadata = json(root, 'anhedral.json');
   assert.equal(metadata.setup.cliVersion, GENERATOR_VERSION);
   assert.equal(metadata.composition.generatorVersion, GENERATOR_VERSION);
-  assert.match(readFileSync(path.join(root, '.gitignore'), 'utf8'), /\.oj-cache\//);
 }
 for (const addition of ['backend', 'storage', 'payment'])
-  test(`adding ${addition} upgrades a canonical 0.18 foundation to OJ in the same transaction`, (t) => {
+  test(`adding ${addition} upgrades a canonical 0.18 foundation to Vite in the same transaction`, (t) => {
     const root = fixture(t, addition !== 'backend');
     previousFoundation(root);
     const identity = json(root, 'anhedral.json').identity;
@@ -132,7 +120,7 @@ for (const addition of ['backend', 'storage', 'payment'])
     }
     const result = run(root, ['add', addition]);
     assert.equal(result.status, 0, result.stderr);
-    assertOj(root);
+    assertVite(root);
     assert.deepEqual(json(root, 'anhedral.json').identity, identity);
     assert.equal(readFileSync(page, 'utf8'), pageBefore);
     if (authBefore)
@@ -147,7 +135,7 @@ for (const addition of ['backend', 'storage', 'payment'])
         /auxiliaryWorkers: command === 'serve'/,
       );
   });
-test('an already-installed addition also upgrades OJ without rewriting authentication or routes', (t) => {
+test('an already-installed addition also switches launchers without rewriting authentication or routes', (t) => {
   const root = fixture(t, true);
   previousFoundation(root);
   const server = path.join(root, 'apps/web/src/server.ts');
@@ -156,25 +144,28 @@ test('an already-installed addition also upgrades OJ without rewriting authentic
   const result = run(root, ['add', 'backend']);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout).added, []);
-  assertOj(root);
+  assertVite(root);
   assert.equal(readFileSync(server, 'utf8'), before);
   const upgraded = snapshot(root);
   const again = run(root, ['add', 'backend']);
   assert.equal(again.status, 0, again.stderr);
   assert.deepEqual(snapshot(root), upgraded);
 });
-test('migration dry-run lists OJ runtime writes and preserves all source', (t) => {
+test('migration dry-run lists Vite launcher changes and preserves all source', (t) => {
   const root = fixture(t);
   previousFoundation(root);
   const before = snapshot(root);
   const result = run(root, ['add', 'backend', '--dry-run']);
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
-  assert.ok(plan.files.includes('scripts/oj.mjs'));
-  assert.ok(plan.files.includes('scripts/oj-runtime.json'));
+  assert.ok(plan.files.includes('apps/web/package.json'));
+  assert.equal(
+    plan.files.some((file) => file.startsWith('scripts/oj')),
+    false,
+  );
   assert.deepEqual(snapshot(root), before);
 });
-for (const conflict of ['launcher', 'runtime-helper', 'generated-configuration'])
+for (const conflict of ['launcher', 'generated-configuration'])
   test(`a customized ${conflict} rejects the whole source upgrade without partial writes`, (t) => {
     const root = fixture(t);
     previousFoundation(root);
@@ -183,8 +174,6 @@ for (const conflict of ['launcher', 'runtime-helper', 'generated-configuration']
       pkg.scripts.dev = 'node customer-dev.mjs';
       writeFileSync(path.join(root, 'apps/web/package.json'), JSON.stringify(pkg));
     }
-    if (conflict === 'runtime-helper')
-      writeFileSync(path.join(root, 'scripts/oj.mjs'), '// Customer runtime helper\n');
     if (conflict === 'generated-configuration') {
       const file = path.join(root, 'apps/web/vite.config.ts');
       writeFileSync(file, readFileSync(file, 'utf8') + '\n// Customer configuration\n');
@@ -201,14 +190,18 @@ for (const conflict of ['launcher', 'runtime-helper', 'generated-configuration']
     assert.equal(existsSync(path.join(root, 'apps/api')), false);
   });
 
-test('an OJ application with the untouched previous root is repaired on a repeated addition', (t) => {
+test('an older document with a stylesheet URL works with Vite', (t) => {
   const root = fixture(t, true);
   previousRoot(root);
   const before = json(root, 'anhedral.json').composition;
   const result = run(root, ['add', 'backend']);
   assert.equal(result.status, 0, result.stderr);
-  assertOj(root);
+  assertVite(root);
   assert.deepEqual(json(root, 'anhedral.json').composition, before);
+  assert.match(
+    readFileSync(path.join(root, 'apps/web/src/routes/__root.tsx'), 'utf8'),
+    /styles\.css\?url/,
+  );
   assert.equal(
     json(root, 'anhedral.json').capabilities.managedFiles['apps/web/src/routes/__root.tsx'],
     undefined,
@@ -223,23 +216,9 @@ test('safe customized root content remains source-owned through additions', (t) 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(readFileSync(file, 'utf8'), before);
 });
-test('a customized affected root rejects every source write rather than replacing customer content', (t) => {
-  const root = fixture(t);
-  previousRoot(root);
-  const file = path.join(root, 'apps/web/src/routes/__root.tsx');
-  writeFileSync(file, readFileSync(file, 'utf8') + '\n// Customer document and navigation\n');
-  const before = snapshot(root);
-  const result = run(root, ['add', 'backend']);
-  assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stderr, /Preserve customized root route CSS/);
-  assert.deepEqual(snapshot(root), before);
-  assert.equal(existsSync(path.join(root, '.anhedral-journal.json')), false);
-  assert.equal(existsSync(path.join(root, 'apps/api')), false);
-});
-
 test('an owned web configuration refreshes without requiring metadata or CSS changes', async (t) => {
   const { CapabilityEditor, fingerprint } = await import('../dist/composition/editor.js');
-  const { normalizeOjFoundation } = await import('../dist/scaffold/tanstack.js');
+  const { normalizeViteFoundation } = await import('../dist/scaffold/tanstack.js');
   const root = fixture(t);
   const file = 'apps/web/vite.config.ts';
   const current = readFileSync(path.join(root, file), 'utf8');
@@ -252,14 +231,14 @@ test('an owned web configuration refreshes without requiring metadata or CSS cha
     [file]: fingerprint(previous),
   };
   const editor = new CapabilityEditor(root, managed);
-  assert.equal(normalizeOjFoundation(editor, []), true);
+  assert.equal(normalizeViteFoundation(editor, []), true);
   assert.equal(editor.writes.get(file), current);
   assert.equal(editor.managed[file], fingerprint(current));
   editor.verify();
   const custom = previous + '\n// Customer bundler configuration\n';
   writeFileSync(path.join(root, file), custom);
   const protectedEditor = new CapabilityEditor(root, managed);
-  assert.equal(normalizeOjFoundation(protectedEditor, []), false);
+  assert.equal(normalizeViteFoundation(protectedEditor, []), false);
   assert.equal(protectedEditor.writes.has(file), false);
   assert.equal(readFileSync(path.join(root, file), 'utf8'), custom);
 });
@@ -289,7 +268,7 @@ for (const addition of ['backend', 'storage'])
     const file = previousBackendEntry(root);
     const result = run(root, ['add', addition]);
     assert.equal(result.status, 0, result.stderr);
-    assertOj(root);
+    assertVite(root);
     const source = readFileSync(path.join(root, file), 'utf8');
     assert.match(source, /createStartHandler\(defaultStreamHandler\)/);
     assert.match(source, /handler\(request, \{ context: \{ api: bindings.ANHEDRAL_API \} \}\)/);

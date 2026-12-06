@@ -4,13 +4,13 @@ Initialize a blank Turborepo with `anhedral init <directory>`. Run additions in 
 
 The workspace uses [Turborepo](https://turborepo.dev/docs).
 
-`init`, `init all` and `add` query registry metadata for the selected templates and write exact versions to their manifests, including pnpm at initialization and Electron when adding desktop. Each npm package starts at the CLI catalog floor and stays within its supported SemVer range. Selection checks the running Node version and the dependencies and peers declared together in a package. Expo follows its SDK template’s React and React Native versions. The web RealtimeKit bindings must agree on the core SDK. For UI releases with a missing core declaration, the CLI uses a verified compatibility mapping. Workspace references, security overrides and the signed OJ runtime keep their own version policies.
+`init`, `init all` and `add` query registry metadata for the selected templates and write exact versions to their manifests, including pnpm at initialization and Electron when adding desktop. Each npm package starts at the CLI catalog floor and stays within its supported SemVer range. Selection checks the running Node version and the dependencies and peers declared together in a package. Expo follows its SDK template’s React and React Native versions. The web RealtimeKit bindings must agree on the core SDK. For UI releases with a missing core declaration, the CLI uses a verified compatibility mapping. Workspace references and security overrides keep their own version policies.
 
 `add` preserves existing pins. `--skip-install` still resolves new ones. `--dry-run` previews source changes offline. Use `--catalog-pins --skip-install` for reproducible source generation without a registry. A failed lookup or incompatible combination stops the command before it writes project files. The default npm registry is public npm. Set `npm_config_registry` to use a mirror that serves the public stack without credentials.
 
 | Add | Requires | Generated source | Official documentation |
 | --- | --- | --- | --- |
-| web | Workspace | TanStack Start web Worker, OJ and editable shadcn UI | [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/overview) |
+| web | Workspace | TanStack Start web Worker, Vite and editable shadcn UI | [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/overview) |
 | mobile | Workspace | Expo application for iOS and Android | [Expo](https://docs.expo.dev/) |
 | desktop | Workspace | Electron app with a React, TypeScript and Vite renderer | [Electron](https://www.electronjs.org/docs/latest/), [electron-vite](https://electron-vite.org/guide/) |
 | web-extension | Workspace | WXT popup, Chrome MV3 by default | [WXT](https://wxt.dev/guide/introduction.html) |
@@ -120,7 +120,7 @@ Updates refresh the managed web and API adapters for the installed additions. Pr
 
 ## Source protection
 
-Adding a capability also upgrades a canonical earlier TanStack Start foundation to the pinned OJ launchers and runtime helpers in the same source transaction, including when that capability is already installed. The exact earlier canonical document also receives the OJ-compatible side-effect CSS import; safe customized documents stay untouched, while edited documents retaining the earlier stylesheet URL import require reconciliation. Customized launchers or generated configuration require reconciliation before any writes. Additions never reinitialize an application. They plan all selected changes before writing, reject collisions and preserve unrelated JSON/JSONC settings. Composition adapters are fingerprinted in `anhedral.json`; modified adapters require reconciliation instead of silent replacement. Add product routes in `apps/api/src/index.ts`, custom types in `custom-environment.ts`, and auth method configuration in `auth-features.ts`/`auth.ts`.
+Adding or updating capabilities switches previous generated web launchers to Vite in the same source transaction. Customized launchers or generated configuration require reconciliation before any writes. Additions never reinitialize an application. They plan all selected changes before writing, reject collisions and preserve unrelated JSON/JSONC settings. Composition adapters are fingerprinted in `anhedral.json`; modified adapters require reconciliation instead of silent replacement. Add product routes in `apps/api/src/index.ts`, custom types in `custom-environment.ts`, and auth method configuration in `auth-features.ts`/`auth.ts`.
 
 Journaled transactions preserve recovery evidence and refuse ambiguous recreated files. Dependency installation follows source commit; a post-commit install failure keeps source for repair/retry. Reviewed dependency patches precede the frozen install. `--skip-install` writes source only. `add --dry-run` performs no writes or network requests. Repeating an addition preserves source; normal installation may still retry dependencies.
 

@@ -160,7 +160,7 @@ with revision, checks, failures and remaining gaps. Keep raw reports in ignored
 `.artifacts/`. Historical notes are not current instructions.
 
 Canonical docs live in `docs/`; `pnpm build` refreshes bundled plugin references.
-Current generated app guidance lives in `assets/launch/README.md.txt` and `assets/launch/AGENTS.md.txt`. OJ runs development and builds for the single TanStack Start foundation. Preserve shipped
+Current generated app guidance lives in `assets/launch/README.md.txt` and `assets/launch/AGENTS.md.txt`. Vite runs development and builds for the single TanStack Start foundation. Preserve shipped
 reference paths, source-generation safety, dependency patch gates, UI provenance,
 licenses and exact-artifact packaging. A build does not publish npm or update an
 installed plugin. See [Contributing](https://github.com/anhedral/anhedral-cli/blob/main/.github/CONTRIBUTING.md)
@@ -204,7 +204,7 @@ application matrices remain in [Full validation](https://github.com/anhedral/anh
 application and exercises local workerd, SSR/server functions, progressive backend,
 private storage and the generated Stripe build/migration path. The compiled web
 and API Workers run together with the disposable local PostgreSQL fixture. Bundle measurements
-follow OJ’s emitted Worker configuration and count its runtime modules. It uses
+follow the Cloudflare Vite plugin’s generated Worker configuration and count its runtime modules. It uses
 isolated local data, never a configured database or live payment provider. Preserve source/tool/lock identities and distinguish prepared,
 passed and failed evidence. Tests are not provider deployment acceptance. Run
 `node tests/test-generated-config-lint.mjs <installed-workspace>` to exercise the
@@ -213,9 +213,9 @@ generated web ESLint policy; runtime proof checks both web-only and composed sou
 the example route, runs the generated web typecheck and restores the route. The
 router imports its own Start augmentation so ordinary page edits remain type-safe.
 
-Backend server entries call TanStack’s `createStartHandler(defaultStreamHandler)` directly so request-local API bindings survive OJ compilation. Source additions repair the exact previous owned adapter and preserve customer edits.
+Backend server entries call TanStack’s `createStartHandler(defaultStreamHandler)` directly to pass request-local API bindings through Start. Source additions repair the exact previous owned adapter and preserve customer edits.
 
-OJ dev commands attach an explicit host value with `--host=<hostname>`, as required by the pinned runtime. Generated workspaces explicitly allow dependency build scripts only for esbuild and workerd through the pnpm `allowBuilds` map. This keeps installation noninteractive under the pinned pnpm release and pnpm11 without allowing arbitrary dependency scripts.
+Generated workspaces explicitly allow dependency build scripts only for esbuild and workerd through the pnpm `allowBuilds` map. This keeps installation noninteractive under the pinned pnpm release and pnpm11 without allowing arbitrary dependency scripts.
 
 ## Updating existing source
 
