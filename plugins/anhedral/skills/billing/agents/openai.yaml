@@ -1,0 +1,3 @@
+interface:
+  display_name: "Billing"
+  short_description: "Set up subscriptions, purchases and paid access"
