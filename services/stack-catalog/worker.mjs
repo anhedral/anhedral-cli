@@ -68,8 +68,17 @@ function createServer() {
 }
 
 export default {
-  async fetch(request) {
-    if (new URL(request.url).pathname !== '/mcp') return new Response('Not found', { status: 404 });
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/.well-known/openai-apps-challenge' && env?.DIRECTORY_CHALLENGE) {
+      if (!['GET', 'HEAD'].includes(request.method)) {
+        return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
+      }
+      return new Response(request.method === 'HEAD' ? null : env.DIRECTORY_CHALLENGE, {
+        headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+      });
+    }
+    if (pathname !== '/mcp') return new Response('Not found', { status: 404 });
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
     const server = createServer();
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });

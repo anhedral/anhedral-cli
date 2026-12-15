@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-15 — The catalog serves directory verification when configured. Local previews replace the standing staging deployment.
+
 2026-12-02 — Added direct cloud and self-hosted deployment skills to the existing shared plugin. Public installation requires a coordinated release.
 
 2026-12-01 — Generated a PostgreSQL app with the storage addition, installed the published bucket SDK, typechecked its schema, generated file metadata SQL and verified an authenticated upload/download against local bindings.
