@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-16 — The CLI README uses the Developers stack layout and locally bundled logos from anhedral.com/developers. The table retains the optional RealtimeKit entry.
+
 2026-12-16 — Added /weekly.json to the CLI download Worker for deferred chart updates. Verified complete and partial weeks against the cumulative series.
 
 2026-12-16 — Verified the CLI download chart against npm and both deployed SVG themes. The README links to daily totals. The scheduled Worker in services/cli-downloads retains the last valid series in KV.
