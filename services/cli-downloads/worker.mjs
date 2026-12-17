@@ -80,10 +80,23 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 });
-    if (!['/', '/light.svg', '/dark.svg'].includes(path))
+    if (!['/', '/light.svg', '/dark.svg', '/weekly.json'].includes(path))
       return new Response(null, { status: 404 });
     const values = await env.DOWNLOADS.get('series', 'json');
     if (!values) return new Response('No snapshot yet', { status: 503 });
+    if (path === '/weekly.json') {
+      // Preserve the last partial week so the endpoint always matches the README.
+      const days = values.length - 1;
+      const totals = values.filter((_, i) => i % 7 === 0 || i === days);
+      return new Response(request.method === 'HEAD' ? null : JSON.stringify({ days, totals }), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=1800, must-revalidate',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
     const html = path === '/';
     const body = html
       ? `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anhedral CLI downloads on npm</title>
