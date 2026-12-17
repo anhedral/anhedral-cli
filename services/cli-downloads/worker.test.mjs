@@ -59,3 +59,22 @@ test('serves script-free SVG in both themes and a separate interactive page', as
   assert.match(await (await request('')).text(), /type="range"/);
   assert.equal((await request('unknown')).status, 404);
 });
+
+test('weekly snapshot includes the latest day exactly once with public read access', async () => {
+  for (const days of [1, 7, 8, 14, 260]) {
+    const values = Array.from({ length: days + 1 }, (_, i) => i * 3);
+    const env = { DOWNLOADS: { get: async () => values } };
+    const url = 'https://example.com/weekly.json';
+    const response = await worker.fetch(new Request(url), env);
+    assert.equal(response.headers.get('access-control-allow-origin'), '*');
+    assert.equal(response.headers.get('content-type'), 'application/json');
+    const snapshot = await response.json();
+    assert.equal(snapshot.days, days);
+    assert.equal(snapshot.totals.length, Math.ceil(days / 7) + 1);
+    assert.deepEqual(
+      snapshot.totals,
+      Array.from({ length: Math.ceil(days / 7) + 1 }, (_, i) => Math.min(7 * i, days) * 3),
+    );
+    assert.equal(await (await worker.fetch(new Request(url, { method: 'HEAD' }), env)).text(), '');
+  }
+});
