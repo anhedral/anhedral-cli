@@ -21,13 +21,13 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/pnpm.webp" alt="" width="22" height="22" align="middle"><br><img src="docs/assets/stack/turborepo.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>pnpm + Turborepo</strong></td>
-    <td>Package management and workspace tasks</td>
+    <td>Manage packages and run tasks</td>
   </tr>
   <tr><th colspan="3" align="left">Applications</th></tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle"><br><img src="docs/assets/stack/shadcn.svg" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>TanStack Start + shadcn/ui</strong></td>
-    <td>Web application and editable components</td>
+    <td>Web app and editable UI</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/expo.webp" alt="" width="22" height="22" align="middle"></td>
@@ -37,7 +37,7 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/electron.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Electron</strong></td>
-    <td>Desktop application</td>
+    <td>Desktop app</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/wxt.webp" alt="" width="22" height="22" align="middle"></td>
@@ -47,7 +47,7 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/nodejs.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Commander on Node.js</strong></td>
-    <td>Command-line application</td>
+    <td>CLI</td>
   </tr>
   <tr><th colspan="3" align="left">Shared UI</th></tr>
   <tr>
@@ -59,7 +59,7 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/hono.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Hono</strong></td>
-    <td>HTTP API and access to application data</td>
+    <td>HTTP API and data access</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/better-auth.svg" alt="" width="22" height="22" align="middle"></td>
@@ -80,7 +80,7 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Cloudflare Workers</strong></td>
-    <td>Hosts the web application and API</td>
+    <td>Hosts the web app and API</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/neon.webp" alt="" width="22" height="22" align="middle"></td>
@@ -95,18 +95,18 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Durable Objects</strong></td>
-    <td>Optional per-account sync over WebSockets</td>
+    <td>Optional live account sync</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Cloudflare RealtimeKit</strong></td>
-    <td>Optional web and mobile calls with <code>anhedral add rtc</code></td>
+    <td>Optional web and mobile calls</td>
   </tr>
   <tr><th colspan="3" align="left">Payments</th></tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/stripe.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Stripe</strong></td>
-    <td>Optional checkout, subscriptions and entitlements</td>
+    <td>Optional checkout, billing and access plans</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/revenuecat.webp" alt="" width="22" height="22" align="middle"></td>
@@ -122,7 +122,7 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/caddy.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>Caddy</strong></td>
-    <td>Routes page requests to the web app and <code>/api</code> requests to Hono</td>
+    <td>Routes pages to the web app and <code>/api</code> to Hono</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle"></td>
@@ -145,6 +145,8 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
     <td>Private files via HTTP Filer</td>
   </tr>
 </table>
+
+On Cloudflare, Durable Objects sync over WebSockets. Run `anhedral add rtc` to enable RealtimeKit calls. Stripe supports checkout, subscriptions and entitlements.
 
 On a self-hosted installation, PostgreSQL stores data in `data/postgres/` and SeaweedFS stores files in `data/seaweedfs/`.
 
