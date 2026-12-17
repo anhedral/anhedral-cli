@@ -14,53 +14,149 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
 
 ## Anhedral Stack
 
-### Workspace
+<!-- Logos from https://anhedral.com/developers#stack -->
+<table>
+  <tr><th>Icon</th><th align="left">Tool</th><th align="left">Purpose</th></tr>
+  <tr><th colspan="3" align="left">Workspace</th></tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/pnpm.webp" alt="" width="22" height="22" align="middle"><br><img src="docs/assets/stack/turborepo.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>pnpm + Turborepo</strong></td>
+    <td>Manage packages and run tasks</td>
+  </tr>
+  <tr><th colspan="3" align="left">Applications</th></tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle"><br><img src="docs/assets/stack/shadcn.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>TanStack Start + shadcn/ui</strong></td>
+    <td>Web app and editable UI</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/expo.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Expo</strong></td>
+    <td>iOS and Android apps</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/electron.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Electron</strong></td>
+    <td>Desktop app</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/wxt.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>WXT</strong></td>
+    <td>Browser extension</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/nodejs.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Commander on Node.js</strong></td>
+    <td>CLI</td>
+  </tr>
+  <tr><th colspan="3" align="left">Shared UI</th></tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/anhedral.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Anhedral UI</strong></td>
+    <td>Cross-platform UI library</td>
+  </tr>
+  <tr><th colspan="3" align="left">API and data model</th></tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/hono.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Hono</strong></td>
+    <td>HTTP API and data access</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/better-auth.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Better Auth</strong></td>
+    <td>Accounts, sessions and sign-in</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/drizzle.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Drizzle ORM</strong></td>
+    <td>Tables, relations and SQL migrations</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/anhedral.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Bucket</strong></td>
+    <td>Drizzle tables and typed file paths in one <code>schema.ts</code></td>
+  </tr>
+  <tr><th colspan="3" align="left">Cloudflare stack</th></tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Cloudflare Workers</strong></td>
+    <td>Hosts the web app and API</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/neon.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Neon PostgreSQL</strong></td>
+    <td>Relational database</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Cloudflare R2</strong></td>
+    <td>Private object storage</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Durable Objects</strong></td>
+    <td>Optional live account sync</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Cloudflare RealtimeKit</strong></td>
+    <td>Optional web and mobile calls</td>
+  </tr>
+  <tr><th colspan="3" align="left">Payments</th></tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/stripe.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Stripe</strong></td>
+    <td>Optional checkout, billing and access plans</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/revenuecat.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>RevenueCat</strong></td>
+    <td>Optional mobile purchases and restores</td>
+  </tr>
+  <tr><th colspan="3" align="left">Self-hosted stack</th></tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/docker.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Docker Compose</strong></td>
+    <td>Five services on one Linux host</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/caddy.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Caddy</strong></td>
+    <td>Routes pages to the web app and <code>/api</code> to Hono</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>TanStack Start</strong></td>
+    <td>Web service on Node.js</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/hono.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Hono</strong></td>
+    <td>API service with Better Auth and Drizzle</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/postgresql.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>PostgreSQL</strong></td>
+    <td>Relational database</td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/seaweedfs.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>SeaweedFS</strong></td>
+    <td>Private files via HTTP Filer</td>
+  </tr>
+</table>
 
-- **pnpm and Turborepo** manage packages and workspace tasks.
+On Cloudflare, Durable Objects sync over WebSockets. Run `anhedral add rtc` to enable RealtimeKit calls. Stripe supports checkout, subscriptions and entitlements.
 
-### Applications
-
-- **TanStack Start** provides the web application.
-- **Expo** builds iOS and Android apps.
-- **Electron** runs the desktop application.
-- **WXT** builds browser extensions.
-- **Commander on Node.js** runs the command-line application.
-
-### Shared UI
-
-- **shadcn/ui** provides editable starter components and theme tokens for the web app. You can use any UI library.
-
-### API and data model
-
-- **Hono** serves the HTTP API and handles access to application data.
-- **Better Auth** handles accounts, sessions, and sign-in.
-- **Drizzle ORM** defines tables, relations, and SQL migrations.
-- **`@anhedral/bucket`** defines typed keys for private files when you add storage to a PostgreSQL app.
-
-### Cloudflare stack
-
-- **Cloudflare Workers** hosts the web application and API.
-- **Neon PostgreSQL** stores application data.
-- **Cloudflare R2** stores private files.
-- **Durable Objects** support optional per-account sync over WebSockets.
-- **Cloudflare RealtimeKit** provides optional private web and mobile calls through `anhedral add rtc`.
-
-### Payments
-
-- **Stripe** supports optional web checkout, subscriptions, and entitlements.
-- **RevenueCat** supports optional mobile purchases and restores.
-
-### Self-hosted stack
-
-**Docker Compose** runs five services on one Linux host.
-
-- **Caddy** routes page requests to the web service and `/api` requests to Hono.
-- **TanStack Start** serves the web application on Node.js.
-- **Hono** serves the API with Better Auth and Drizzle.
-- **PostgreSQL** stores database files in `data/postgres/`.
-- **SeaweedFS** stores private files in `data/seaweedfs/` and serves them through its HTTP Filer.
+On a self-hosted installation, PostgreSQL stores data in `data/postgres/` and SeaweedFS stores files in `data/seaweedfs/`.
 
 [View the stack on the Developers page](https://anhedral.com/developers#stack).
+
+### CLI guide
+
+Create a workspace, add clients and services, and look up commands.
+
+[Read the CLI guide](https://anhedral.com/developers/cli)
 
 ## Build a project
 
