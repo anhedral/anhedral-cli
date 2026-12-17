@@ -16,6 +16,7 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
 
 <!-- Logos from https://anhedral.com/developers#stack -->
 <table>
+  <tr><th>Icon</th><th align="left">Tool</th><th align="left">Purpose</th></tr>
   <tr><th colspan="3" align="left">Workspace</th></tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/pnpm.webp" alt="" width="22" height="22" align="middle"><br><img src="docs/assets/stack/turborepo.webp" alt="" width="22" height="22" align="middle"></td>
@@ -136,14 +137,16 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/postgresql.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>PostgreSQL</strong></td>
-    <td>Database files in <code>data/<wbr>postgres/</code></td>
+    <td>Relational database</td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="50"><img src="docs/assets/stack/seaweedfs.webp" alt="" width="22" height="22" align="middle"></td>
     <td valign="middle"><strong>SeaweedFS</strong></td>
-    <td>Private files via HTTP Filer in <code>data/<wbr>seaweedfs/</code></td>
+    <td>Private files via HTTP Filer</td>
   </tr>
 </table>
+
+On a self-hosted installation, PostgreSQL stores data in `data/postgres/` and SeaweedFS stores files in `data/seaweedfs/`.
 
 [View the stack on the Developers page](https://anhedral.com/developers#stack).
 
