@@ -5,6 +5,13 @@
 
 Start with a blank pnpm/Turborepo workspace and add the clients and services your app needs. Generated applications are editable source.
 
+<a href="https://anhedral-cli-downloads.anhedral.workers.dev/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://anhedral-cli-downloads.anhedral.workers.dev/dark.svg">
+    <img src="https://anhedral-cli-downloads.anhedral.workers.dev/light.svg" alt="Cumulative npm downloads for the Anhedral CLI since April 2026. Explore daily totals." width="800">
+  </picture>
+</a>
+
 ## Anhedral Stack
 
 ### Workspace

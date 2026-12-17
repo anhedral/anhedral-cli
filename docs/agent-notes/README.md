@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-16 — Verified the CLI download chart against npm and both deployed SVG themes. The README links to daily totals. The scheduled Worker in services/cli-downloads retains the last valid series in KV.
+
 2026-12-15 — The catalog serves directory verification when configured. Local previews replace the standing staging deployment.
 
 2026-12-02 — Added direct cloud and self-hosted deployment skills to the existing shared plugin. Public installation requires a coordinated release.
