@@ -1,0 +1,9 @@
+{
+  "name": "anhedral-cli-downloads",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "DOWNLOADS", "id": "0c678f2ac2194843bb1c817e51b61d1e" }],
+  "triggers": { "crons": ["17 12 * * *"] },
+  "observability": { "enabled": true, "traces": { "enabled": true, "head_sampling_rate": 0.01 } },
+}

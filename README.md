@@ -5,6 +5,13 @@
 
 Start with a blank pnpm/Turborepo workspace and add the clients and services your app needs. Generated applications are editable source.
 
+<a href="https://anhedral-cli-downloads.anhedral.workers.dev/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://anhedral-cli-downloads.anhedral.workers.dev/dark.svg">
+    <img src="https://anhedral-cli-downloads.anhedral.workers.dev/light.svg" alt="Cumulative npm downloads for the Anhedral CLI since April 2026. Explore daily totals." width="800">
+  </picture>
+</a>
+
 ## Anhedral Stack
 
 ### Workspace
@@ -381,7 +388,7 @@ production explicitly with `--environment production`; filter by deployment,
 level, source or range, and pass `--cursor` for the next page. Coverage, dropped
 events and seven-day retention are part of the response.
 
-The plugin includes Scaffolding, Migration, Development, Billing, Provider plugins, and Deployment. Deployment, Billing and Recommended plugins keep their destination or provider procedures in skill-local reference files. The recommended plugins skill inventories the active host, matches providers to the project and offers commands for missing optional plugins. The plugin’s Anhedral Platform section covers hosting, including staging and production promotion. Project collaboration workflows are documented separately in this CLI guide. Cloud deployment follows the generated web/API Worker bindings, Neon database and private R2 storage. Self-hosted deployment follows the generated Compose installation, ingress and persistent storage. Both use the project owner’s release workflow. The plugin connects to the public HTTPS Stack catalog at `https://mcp.anhedral.com/mcp` through portable and Claude MCP manifests. Its two read-only tools check published npm and GitHub release data. The standalone Worker source and protocol verification client are in `services/stack-catalog/`. Anhedral hosting operations still use the authenticated CLI. The Codex installation test checks six skills, the catalog connection and the absence of apps and hooks when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary).
+The plugin includes Scaffolding, Migration, Development, Billing, Provider plugins, and Deployment. Deployment, Billing and Recommended plugins keep their destination or provider procedures in skill-local reference files. The recommended plugins skill inventories the active host, matches providers to the project and offers commands for missing optional plugins. The plugin’s Anhedral Platform section covers hosting, including staging and production promotion. Project collaboration workflows are documented separately in this CLI guide. Cloud deployment follows the generated web/API Worker bindings, Neon database and private R2 storage. Self-hosted deployment follows the generated Compose installation, ingress and persistent storage. Both use the project owner’s release workflow. The plugin connects to the public HTTPS Stack catalog at `https://mcp.anhedral.com/mcp` through portable and Claude MCP manifests. Its two read-only tools check published npm and GitHub release data. The Worker source and protocol verification client are in `services/stack-catalog/`. From there, run `npm ci` and `npm test`. With Wrangler on PATH, use `npm run preview` for a temporary local server and run `node verify.mjs http://localhost:8787/mcp`. Stop the server after testing. The optional DIRECTORY_CHALLENGE binding serves the public directory verification response. Keep its value outside source control. Anhedral hosting operations still use the authenticated CLI. The Codex installation test checks six skills, the catalog connection and the absence of apps and hooks when Codex is available (`ANHEDRAL_CODEX_BIN` overrides the binary).
 `ANHEDRAL_CLAUDE_BIN` selects an explicitly installed Claude validator; use a current
 version supporting `plugin validate --strict`. Installed older validators fail the
 gate rather than silently dropping strict validation.
