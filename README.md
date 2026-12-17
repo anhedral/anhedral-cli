@@ -18,130 +18,130 @@ Start with a blank pnpm/Turborepo workspace and add the clients and services you
 <table>
   <tr><th colspan="3" align="left">Workspace</th></tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/pnpm.webp" alt="" width="22" height="22" align="middle">&nbsp;<img src="docs/assets/stack/turborepo.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>pnpm + Turborepo</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/pnpm.webp" alt="" width="22" height="22" align="middle"><br><img src="docs/assets/stack/turborepo.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>pnpm + Turborepo</strong></td>
     <td>Package management and workspace tasks</td>
   </tr>
   <tr><th colspan="3" align="left">Applications</th></tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle">&nbsp;<img src="docs/assets/stack/shadcn.svg" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>TanStack Start + shadcn/ui</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle"><br><img src="docs/assets/stack/shadcn.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>TanStack Start + shadcn/ui</strong></td>
     <td>Web application and editable components</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/expo.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Expo</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/expo.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Expo</strong></td>
     <td>iOS and Android apps</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/electron.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Electron</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/electron.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Electron</strong></td>
     <td>Desktop application</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/wxt.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>WXT</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/wxt.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>WXT</strong></td>
     <td>Browser extension</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/nodejs.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Commander on Node.js</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/nodejs.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Commander on Node.js</strong></td>
     <td>Command-line application</td>
   </tr>
   <tr><th colspan="3" align="left">Shared UI</th></tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/anhedral.svg" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Anhedral UI</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/anhedral.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Anhedral UI</strong></td>
     <td>Cross-platform UI library</td>
   </tr>
   <tr><th colspan="3" align="left">API and data model</th></tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/hono.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Hono</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/hono.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Hono</strong></td>
     <td>HTTP API and access to application data</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/better-auth.svg" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Better Auth</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/better-auth.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Better Auth</strong></td>
     <td>Accounts, sessions and sign-in</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/drizzle.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Drizzle ORM</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/drizzle.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Drizzle ORM</strong></td>
     <td>Tables, relations and SQL migrations</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/anhedral.svg" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Bucket</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/anhedral.svg" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Bucket</strong></td>
     <td>Drizzle tables and typed file paths in one <code>schema.ts</code></td>
   </tr>
   <tr><th colspan="3" align="left">Cloudflare stack</th></tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Cloudflare Workers</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Cloudflare Workers</strong></td>
     <td>Hosts the web application and API</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/neon.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Neon PostgreSQL</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/neon.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Neon PostgreSQL</strong></td>
     <td>Relational database</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Cloudflare R2</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Cloudflare R2</strong></td>
     <td>Private object storage</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Durable Objects</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Durable Objects</strong></td>
     <td>Optional per-account sync over WebSockets</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Cloudflare RealtimeKit</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/cloudflare.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Cloudflare RealtimeKit</strong></td>
     <td>Optional web and mobile calls with <code>anhedral add rtc</code></td>
   </tr>
   <tr><th colspan="3" align="left">Payments</th></tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/stripe.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Stripe</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/stripe.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Stripe</strong></td>
     <td>Optional checkout, subscriptions and entitlements</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/revenuecat.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>RevenueCat</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/revenuecat.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>RevenueCat</strong></td>
     <td>Optional mobile purchases and restores</td>
   </tr>
   <tr><th colspan="3" align="left">Self-hosted stack</th></tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/docker.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Docker Compose</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/docker.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Docker Compose</strong></td>
     <td>Five services on one Linux host</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/caddy.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Caddy</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/caddy.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Caddy</strong></td>
     <td>Routes page requests to the web app and <code>/api</code> requests to Hono</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>TanStack Start</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/tanstack-start.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>TanStack Start</strong></td>
     <td>Web service on Node.js</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/hono.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>Hono</strong></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/hono.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>Hono</strong></td>
     <td>API service with Better Auth and Drizzle</td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/postgresql.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>PostgreSQL</strong></td>
-    <td>Database files in <code>data/postgres/</code></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/postgresql.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>PostgreSQL</strong></td>
+    <td>Database files in <code>data/<wbr>postgres/</code></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="48"><img src="docs/assets/stack/seaweedfs.webp" alt="" width="22" height="22" align="middle"></td>
-    <td valign="middle" width="35%"><strong>SeaweedFS</strong></td>
-    <td>Private files via HTTP Filer in <code>data/seaweedfs/</code></td>
+    <td align="center" valign="middle" width="50"><img src="docs/assets/stack/seaweedfs.webp" alt="" width="22" height="22" align="middle"></td>
+    <td valign="middle"><strong>SeaweedFS</strong></td>
+    <td>Private files via HTTP Filer in <code>data/<wbr>seaweedfs/</code></td>
   </tr>
 </table>
 
