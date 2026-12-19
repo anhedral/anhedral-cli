@@ -1,6 +1,8 @@
 {
   "name": "anhedral",
-  "description": "Anhedral CLI usage guidance for Codex and Claude Code. Installable from a release tag carrying both host manifests.",
+  "metadata": {
+    "description": "Anhedral CLI guidance for scaffolding and developing editable projects."
+  },
   "owner": {
     "name": "Anhedral",
     "email": "support@anhedral.com"
@@ -8,7 +10,7 @@
   "plugins": [
     {
       "name": "anhedral",
-      "description": "Build and manage apps on Anhedral through the CLI.",
+      "description": "Scaffold and develop Anhedral Stack apps with the Anhedral CLI.",
       "version": "0.27.11",
       "category": "Developer Tools",
       "source": {

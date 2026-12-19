@@ -1,9 +1,21 @@
-import { sourceCompositionSchema } from '../contracts/deployment.js';
 import { z } from 'zod';
 import { GENERATOR_VERSION } from '../version.js';
 import { CAPABILITY_IDS, type Capability } from './catalog.js';
 
-// Source capability schemas evolve independently of reviewed hosted runtime contracts.
+const versionSchema = z.string().regex(/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/);
+const applicationIdentitySchema = z.enum(['none', 'better-auth-d1-v1']);
+const legacyCapabilitySchema = z.enum(['hono', 'database-auth', 'r2', 'stripe']);
+/** Source provenance only. Null versions preserve unknown legacy origins honestly. */
+const sourceCompositionSchema = z
+  .object({
+    contractVersion: z.literal(2),
+    foundation: z.literal('tanstack-start'),
+    generatorVersion: versionSchema.nullable(),
+    identity: applicationIdentitySchema,
+    capabilities: z.partialRecord(legacyCapabilitySchema, versionSchema.nullable()),
+  })
+  .strict();
+
 const progressiveCompositionSchema = sourceCompositionSchema.extend({
   contractVersion: z.literal(3),
   foundation: z.literal('turborepo'),

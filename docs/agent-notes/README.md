@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-18 — Removed Platform commands and deployment metadata writes from the CLI. Verified source scaffolding and rejected commands from a local tarball. Unit suite passed with two skips.
+
 2026-12-16 — The CLI README uses the Developers stack layout and locally bundled logos from anhedral.com/developers. The table retains the optional RealtimeKit entry.
 
 2026-12-16 — Added /weekly.json to the CLI download Worker for deferred chart updates. Verified complete and partial weeks against the cumulative series.

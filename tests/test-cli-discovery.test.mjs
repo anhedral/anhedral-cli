@@ -18,14 +18,8 @@ test('root help is compact and detailed topics render existing examples', () => 
   assert.match(STANDARD_USAGE, /anhedral add api --dry-run/);
   assert.doesNotMatch(STANDARD_USAGE, /add hono|add expo|--native|--all/);
   assert.match(commandHelp('init'), /Examples:\n  anhedral init my-app/);
-  assert.doesNotMatch(commandHelp('whoami'), /undefined/);
-  const upload = commandHelp(['source', 'upload']);
-  assert.match(upload, /Usage: anhedral source upload/);
-  assert.match(upload, /--dry-run/);
-  assert.match(commandHelp('deploy plan'), /--manifest <file>/);
-  assert.doesNotMatch(commandHelp('deploy prepare'), /--manifest/);
-  assert.equal(commandHelp('deploy garbage'), undefined);
-  assert.equal(commandHelp('deploy plan garbage'), undefined);
+  assert.doesNotMatch(STANDARD_USAGE, /deploy|Platform|--api-url|--credential-file/);
+  assert.equal(commandHelp('deploy plan'), undefined);
   assert.equal(commandHelp('__proto__'), undefined);
 });
 
@@ -38,10 +32,6 @@ test('structured child commands describe completion and positional semantics', (
   ]);
   assert.equal(commandTopic(['ui', 'add']), undefined);
   assert.equal(commandDefinition('add').positional.kind, 'capability');
-  assert.equal(
-    commandTopic(['deploy', 'plan']).options.find((o) => o.flag === '--manifest').kind,
-    'file',
-  );
   assert.deepEqual(commandDefinition('completion').positional.choices, ['bash', 'zsh']);
 });
 
@@ -72,34 +62,27 @@ test('global, inline and command parsers respect end-of-options', () => {
   assert.equal(global.human, false);
   assert.equal(global.cwd, undefined);
   assert.deepEqual(global.args, ['init', '--dry-run', '--', '--human', '--cwd=literal']);
-  assert.deepEqual(inlineArguments('deploy', ['--manifest=a.json', '--', '--manifest=b.json']), [
-    '--manifest',
+  assert.deepEqual(inlineArguments('init', ['--target=a.json', '--', '--target=b.json']), [
+    '--target',
     'a.json',
     '--',
-    '--manifest=b.json',
+    '--target=b.json',
   ]);
   const literal = commandArguments('init', ['--dry-run', '--', '--json']);
   assert.deepEqual(literal.positional, ['--json']);
   assert.equal(literal.has('--json'), false);
-  assert.equal(globalArguments(['whoami', '--credential-file', '--json']).json, true);
-  assert.throws(
-    () => commandArguments('whoami', ['--credential-file', '--json']),
-    /Supply a value/,
-  );
-  assert.equal(globalArguments(['--human', '--non-interactive', 'whoami']).nonInteractive, true);
-  assert.throws(() => globalArguments(['--human', '--json', 'whoami']), /Choose --json or --human/);
+  assert.equal(globalArguments(['init', '--target', '--json']).json, true);
+  assert.throws(() => commandArguments('init', ['--target', '--json']), /Supply a value/);
+  assert.equal(globalArguments(['--human', '--non-interactive', 'init']).nonInteractive, true);
+  assert.throws(() => globalArguments(['--human', '--json', 'init']), /Choose --json or --human/);
 });
 
 test('nested grammar validates before command handlers and preserves family option ordering', () => {
-  assert.throws(() => validateCommand('deploy', ['plam']), /Did you mean plan/);
-  assert.throws(() => validateCommand('source', ['status', 'extra']), /no extra arguments/);
+  assert.doesNotThrow(() => validateCommand('stack', ['--offline', 'update', '--dry-run']));
+  assert.throws(() => validateCommand('stack', ['status', 'extra']), /no extra arguments/);
   assert.throws(() => validateCommand('stack', []), /Choose stack/);
-  assert.throws(() => validateCommand('login', ['--start', '--resume']), /Choose one/);
   assert.throws(() => validateCommand('ui', ['list']), /retired.*shadcn/);
   assert.throws(() => validateCommand('completion', ['fish']), /Choose bash, zsh/);
-  assert.doesNotThrow(() => validateCommand('source', ['--dry-run', 'upload']));
-  // Accepted no-op family flags remain accepted for older scripts.
-  assert.doesNotThrow(() => validateCommand('source', ['status', '--new']));
   assert.throws(
     () => validateCommand('init', ['--skip-install', '--skip-install']),
     /Specify --skip-install once/,

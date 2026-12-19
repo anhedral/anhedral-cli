@@ -195,12 +195,12 @@ test('init preserves an existing ignore file and refuses existing applications',
   assert.equal(readFileSync(path.join(root, 'anhedral.json'), 'utf8'), before);
 });
 
-test('new starter declares upload-compatible generator metadata without claiming hosting admission', () => {
-  const root = generate('source-packaging');
-  writeFileSync(path.join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
-  const result = run(['source', 'upload', '--dry-run', '--json'], root);
-  assert.equal(result.status, 0, result.stderr);
-  assert.ok(JSON.parse(result.stdout).files > 0);
+test('new starters contain local generator metadata without Platform state', () => {
+  const root = generate('local-source');
+  const config = json(path.join(root, 'anhedral.json'));
+  assert.equal(config.setup.cliVersion, json(path.resolve('package.json')).version);
+  assert.equal(existsSync(path.join(root, 'deployment.json')), false);
+  assert.equal(existsSync(path.join(root, '.anhedral', 'platform')), false);
 });
 
 test('self-hosted init previews and generates project-local service data', () => {

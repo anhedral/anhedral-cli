@@ -24,13 +24,13 @@ test('public help is compact, contextual and requires no workspace or authentica
   assert.ok(help.stdout.trim().split('\n').length <= 45);
   assert.match(help.stdout, /anhedral init/);
   for (const args of [
-    ['source', 'upload', '--help'],
-    ['help', 'source', 'upload'],
+    ['stack', 'update', '--help'],
+    ['help', 'stack', 'update'],
   ]) {
     const result = run(...args);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Examples:/);
-    assert.match(result.stdout, /anhedral source upload --dry-run/);
+    assert.match(result.stdout, /anhedral stack update --dry-run/);
     assert.doesNotMatch(result.stdout, /undefined/);
   }
   for (const args of [
@@ -66,17 +66,6 @@ test('init flag ordering and end-of-options preserve the same public plan shape'
   assert.deepEqual(readdirSync(root), [], 'help and dry runs must not write the workspace');
 });
 
-test('Platform preserves implicit JSON and honors quiet, explicit JSON and opt-in human output', () => {
-  assert.equal(run('unlink').stdout, '{"status":"unlinked"}\n');
-  const quiet = run('unlink', '--quiet');
-  assert.equal(quiet.status, 0, quiet.stderr);
-  assert.equal(quiet.stdout + quiet.stderr, '');
-  assert.deepEqual(JSON.parse(run('unlink', '--quiet', '--json').stdout), { status: 'unlinked' });
-  const human = run('unlink', '--human');
-  assert.equal(human.status, 0, human.stderr);
-  assert.match(human.stdout, /Removed the local project link/);
-});
-
 test('typed usage errors fail before credentials, preserve stderr and numeric exit status', () => {
   for (const args of [
     ['whoami', '--api-url', 'invalid'],
@@ -88,7 +77,7 @@ test('typed usage errors fail before credentials, preserve stderr and numeric ex
     assert.equal(result.status, 1, result.stderr);
     assert.equal(result.stdout, '');
     const error = JSON.parse(result.stderr);
-    assert.equal(error.code, 'INVALID_ARGUMENT');
+    assert.equal(error.code, 'UNKNOWN_COMMAND');
     assert.equal(typeof error.error, 'string');
     assert.equal(typeof error.nextAction, 'string');
   }
@@ -108,4 +97,38 @@ test('completion uses the executable output contract and never changes project f
     assert.equal(run('completion', shell, '--quiet').stdout, '');
   }
   assert.deepEqual(readdirSync(root), []);
+});
+
+test('removed Platform operations have no executable or help entrypoint', () => {
+  for (const command of [
+    'login',
+    'logout',
+    'whoami',
+    'workspace',
+    'reports',
+    'messages',
+    'projects',
+    'link',
+    'unlink',
+    'deploy',
+    'env',
+    'staging',
+    'production',
+    'logs',
+    'source',
+  ]) {
+    const result = run(command, '--json');
+    assert.equal(result.status, 1, command);
+    assert.equal(result.stdout, '');
+    assert.equal(JSON.parse(result.stderr).code, 'UNKNOWN_COMMAND');
+  }
+  for (const args of [
+    ['help', 'deploy'],
+    ['deploy', '--help'],
+    ['init', '--deploy'],
+    ['init', '--target', 'anhedral'],
+    ['stack', 'deploy'],
+  ]) {
+    assert.equal(run(...args, '--json').status, 1, args.join(' '));
+  }
 });
