@@ -52,7 +52,7 @@ export const ANHEDRAL_STACK_DEPENDENCIES = {
   // renovate: datasource=npm depName=@vitejs/plugin-react
   '@vitejs/plugin-react': '6.2.1',
   // renovate: datasource=npm depName=vite
-  vite: '8.3.5',
+  vite: '8.3.8',
   // renovate: datasource=npm depName=wrangler
   wrangler: '4.156.1',
 } as const;

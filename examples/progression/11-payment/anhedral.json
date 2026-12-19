@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.11",
+    "cliVersion": "0.28.0",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -54,20 +54,20 @@
   "composition": {
     "contractVersion": 3,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.11",
+    "generatorVersion": "0.28.0",
     "identity": "better-auth-neon-v1",
     "capabilities": {
-      "web": "0.27.11",
-      "hono": "0.27.11",
-      "db": "0.27.11",
-      "database-auth": "0.27.11",
-      "r2": "0.27.11",
-      "stripe": "0.27.11",
-      "client-sync": "0.27.11",
-      "cli": "0.27.11",
-      "web-extension": "0.27.11",
-      "desktop": "0.27.11",
-      "mobile": "0.27.11"
+      "web": "0.28.0",
+      "hono": "0.28.0",
+      "db": "0.28.0",
+      "database-auth": "0.28.0",
+      "r2": "0.28.0",
+      "stripe": "0.28.0",
+      "client-sync": "0.28.0",
+      "cli": "0.28.0",
+      "web-extension": "0.28.0",
+      "desktop": "0.28.0",
+      "mobile": "0.28.0"
     }
   }
 }
