@@ -2,13 +2,6 @@ import { chmodSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, stripVTControlCharacters } from 'node:util';
-import { deploymentManifestSchema } from '../contracts/deployment.js';
-import {
-  ArtifactUnavailableError,
-  resolvePublishedCliArtifact,
-  isPublishedCliArtifact,
-  type PublishedCliArtifact,
-} from '../release-artifact.js';
 import { isMap, parseDocument } from 'yaml';
 import { commandArgumentError, commandArguments } from '../cli-arguments.js';
 import { CliFailure } from '../cli-errors.js';
@@ -186,18 +179,7 @@ function updateRootStylesheet(e: CapabilityEditor) {
   e.writes.set(file, updated);
 }
 
-export async function planStackUpdate(
-  root: string,
-  artifact?: PublishedCliArtifact,
-  dependencies?: UpdateDependencies,
-) {
-  if (
-    artifact !== undefined &&
-    (!isPublishedCliArtifact(artifact) || artifact.version !== GENERATOR_VERSION)
-  )
-    throw Error(
-      'Only a verified published artifact matching this CLI can update deployment provenance.',
-    );
+export async function planStackUpdate(root: string, dependencies?: UpdateDependencies) {
   assertPublicWorkspace(root, false, 'stack');
   const e = new CapabilityEditor(root, {}, 'update');
   const state = readState(e);
@@ -228,61 +210,13 @@ export async function planStackUpdate(
     composeCapabilities(e, state.installed, 'update');
   });
   attempt(() => updatePnpmPolicy(e));
-  let artifactRequired = true;
   const legacy = configuration.composition?.contractVersion === 2;
-  const hostedIds = state.installed.filter((id) => id !== 'db' && id !== 'web');
-  if (legacy)
-    attempt(() => {
-      const source = e.read('deployment.json');
-      const composition = composeSourceProvenance(configuration.composition, state.installed, []);
-      if (source !== null) {
-        const manifest = deploymentManifestSchema.parse(e.json('deployment.json'));
-        if (
-          manifest.foundation !== 'tanstack-start' ||
-          manifest.identity !== composition.identity ||
-          JSON.stringify([...manifest.capabilities].sort()) !==
-            JSON.stringify([...hostedIds].sort())
-        )
-          throw Error(
-            'Deployment identity or capabilities disagree with installed source; preserve and reconcile deployment.json.',
-          );
-        if (artifact) {
-          artifactRequired = false;
-          if (JSON.stringify(manifest.cliArtifact) !== JSON.stringify(artifact))
-            e.set('deployment.json', ['cliArtifact'], artifact);
-          if (
-            JSON.stringify(
-              deploymentManifestSchema.parse(e.json('deployment.json')).cliArtifact,
-            ) !== JSON.stringify(artifact)
-          )
-            throw Error(
-              'Deployment artifact has ambiguous source keys; preserve and reconcile deployment.json.',
-            );
-        }
-      } else if (artifact) {
-        const manifest = deploymentManifestSchema.parse({
-          contractVersion: 1,
-          foundation: 'tanstack-start',
-          capabilities: hostedIds,
-          identity: composition.identity,
-          cliArtifact: artifact,
-          intent: {
-            contractVersion: 1,
-            runtimeProfile: 'anhedral-stack',
-            environment: 'preview',
-            visibility: 'protected',
-          },
-        });
-        e.create('deployment.json', JSON.stringify(manifest, null, 2) + '\n');
-        artifactRequired = false;
-      }
-    });
-
+  const legacyIds = state.installed.filter((id) => id !== 'db' && id !== 'web');
   if (!conflicts.length)
     attempt(() => {
       const composition = composeSourceProvenance(
         configuration.composition,
-        legacy ? hostedIds : state.installed,
+        legacy ? legacyIds : state.installed,
         [],
         usesD1(e),
       );
@@ -387,16 +321,6 @@ export async function planStackUpdate(
     sourceOnly: true,
     dependenciesInstalled: false,
     resourcesProvisionedByCli: false,
-    deployment: {
-      provenanceReady: !artifactRequired && conflicts.length === 0,
-      artifactRequired,
-      artifact: artifact ?? null,
-      message: !legacy
-        ? 'Progressive workspaces require separate hosted runtime admission.'
-        : artifactRequired
-          ? 'Resolve the published CLI artifact before refreshing deployment provenance. Rerun without --offline when online.'
-          : 'CLI artifact verified against official release metadata and npm. Hosting and build admission remain server-owned.',
-    },
     nextAction:
       'Review the diff, apply with --expect-plan, then install dependencies and validate the application separately.',
   };
@@ -411,7 +335,7 @@ export async function planStackUpdate(
 export async function runStackUpdate(
   args: string[],
   output: OutputOptions,
-  dependencies: UpdateDependencies & { resolveArtifact?: typeof resolvePublishedCliArtifact } = {},
+  dependencies: UpdateDependencies = {},
 ) {
   const parsed = commandArguments('stack', args);
   const expected = parsed.value('--expect-plan');
@@ -419,28 +343,8 @@ export async function runStackUpdate(
     throw commandArgumentError('stack', '--expect-plan requires a SHA-256 plan ID.');
   const root = projectRoot(process.cwd());
   assertPublicWorkspace(root, false, 'stack');
-  let artifact: PublishedCliArtifact | undefined;
-  if (
-    !parsed.has('--offline') &&
-    new CapabilityEditor(root, {}).json('anhedral.json').composition?.contractVersion === 2
-  ) {
-    try {
-      artifact = await (dependencies.resolveArtifact ?? resolvePublishedCliArtifact)();
-    } catch (error) {
-      if (error instanceof ArtifactUnavailableError)
-        throw new CliFailure(
-          error.message,
-          'ARTIFACT_UNAVAILABLE',
-          'Retry after publication or preview with stack update --offline --dry-run --json. Deployment provenance stays pending offline.',
-          'network',
-          true,
-        );
-      throw error;
-    }
-  }
   const { editor, entries, verifyInputs, plan } = await planStackUpdate(
     root,
-    artifact,
     parsed.has('--offline') ? undefined : dependencies,
   );
   const verify = () => {
