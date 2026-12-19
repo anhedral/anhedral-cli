@@ -11,13 +11,13 @@
     {
       "name": "anhedral",
       "description": "Scaffold and develop Anhedral Stack apps with the Anhedral CLI.",
-      "version": "0.27.11",
+      "version": "0.28.0",
       "category": "Developer Tools",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anhedral/anhedral-cli.git",
         "path": "plugins/anhedral",
-        "ref": "plugin-v0.27.11"
+        "ref": "plugin-v0.28.0"
       }
     }
   ]
