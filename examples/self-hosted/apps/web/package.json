@@ -27,7 +27,7 @@
     "nitro": "3.0.261103-rc",
     "@tanstack/router-cli": "1.167.46",
     "@vitejs/plugin-react": "6.2.1",
-    "vite": "8.3.5",
+    "vite": "8.3.8",
     "typescript": "5.9.3",
     "@types/node": "22.20.5",
     "@types/react": "19.2.10",

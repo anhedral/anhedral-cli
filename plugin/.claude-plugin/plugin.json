@@ -1,7 +1,7 @@
 {
   "name": "anhedral",
-  "version": "0.27.11",
-  "description": "Build and manage apps on Anhedral through the Anhedral CLI with Codex or Claude Code.",
+  "version": "0.28.0",
+  "description": "Scaffold and develop Anhedral Stack apps with the Anhedral CLI in Codex or Claude Code.",
   "author": {
     "name": "Anhedral",
     "email": "support@anhedral.com"

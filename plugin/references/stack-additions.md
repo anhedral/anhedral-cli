@@ -137,7 +137,7 @@ Stripe adds source/schema, not a live payment service. Generate and review its b
 
 ## Source and hosting contracts
 
-`anhedral.json` records nonsecret generator/capability versions and identity. Source provenance never grants hosting authority. The public deployment manifest uses runtime profile `anhedral-stack` for the web foundation and selected backend/R2/Stripe composition. Artifact identity, resource provisioning, secrets, migrations, runtime checks and production approval remain server-owned.
+`anhedral.json` records nonsecret generator/capability versions and identity. The CLI only updates source. Manage hosting, secrets and releases separately.
 
 In new PostgreSQL apps, adding storage installs `@anhedral/bucket` in `packages/db`. Edit `storedFiles` and its `bucket().files()` declaration in `packages/db/src/schema.ts`. Both the managed R2 and self-hosted routes resolve private keys from this schema using the signed-in user and validated filename. The routes store bytes in the bucket; generate and review SQL migrations before using the file table for metadata.
 

@@ -8,9 +8,6 @@ importers:
 
   .:
     dependencies:
-      ignore:
-        specifier: 7.0.14
-        version: 7.0.14
       jsonc-parser:
         specifier: 3.3.1
         version: 3.3.1
@@ -64,10 +61,6 @@ packages:
     resolution: {integrity: sha512-H9q/E1XizaWstJxUW881dmLxEj+t/TrGGnyxINkm4+sK0qUwsMtFdo2BWI9Vs3cIS19MU6b6iCijoUoEf4f3DA==}
     engines: {node: '>=16.9.0'}
 
-  ignore@7.0.14:
-    resolution: {integrity: sha512-wCBiZ77u1tuWde6G/nfOtLaCTYcFDU5yCzARzK10y+rLhzYoL7a7yEemcopcc2Mzow7gZOIjnV2ym1NYmdiJOQ==}
-    engines: {node: '>= 4'}
-
   jsonc-parser@3.3.1:
     resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
 
@@ -118,8 +111,6 @@ snapshots:
       picomatch: 4.0.7
 
   hono@4.13.18: {}
-
-  ignore@7.0.14: {}
 
   jsonc-parser@3.3.1: {}
 

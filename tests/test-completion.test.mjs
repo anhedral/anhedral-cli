@@ -58,13 +58,8 @@ test(
   { skip: !hasBash },
   () => {
     assert.ok(run('bash', ['anhedral', '']).includes('init'));
-    assert.ok(run('bash', ['anhedral', '--quiet', 'source', 'u']).includes('upload'));
-    assert.ok(
-      run('bash', ['anhedral', 'deploy', '--api-url', 'https://example.test', 'p']).includes(
-        'plan',
-      ),
-    );
-    assert.deepEqual(run('bash', ['anhedral', 'help', 'source', 'u']), ['upload']);
+    assert.ok(run('bash', ['anhedral', '--quiet', 'stack', 'u']).includes('update'));
+    assert.deepEqual(run('bash', ['anhedral', 'help', 'stack', 'u']), ['update']);
   },
 );
 test('Bash completes capabilities and avoids consumed names', { skip: !hasBash }, () => {
@@ -93,51 +88,37 @@ test(
   'Bash exposes contextual flags, aliases and excludes used/conflicting flags',
   { skip: !hasBash },
   () => {
-    const prepare = run('bash', ['anhedral', 'deploy', 'prepare', '--']);
-    assert.ok(prepare.includes('--api-url'));
+    const prepare = run('bash', ['anhedral', 'stack', 'update', '--']);
+    assert.ok(prepare.includes('--expect-plan'));
     assert.ok(!prepare.includes('--manifest'));
     assert.ok(!run('bash', ['anhedral', 'init', '--git', '--']).includes('--no-git'));
     assert.ok(run('bash', ['anhedral', 'init', '-']).includes('-c'));
   },
 );
-test(
-  'Bash completes file/directory values preserving spaces and inline prefixes',
-  { skip: !hasBash },
-  () => {
-    mkdirSync(path.join(root, 'project directory'));
-    writeFileSync(path.join(root, 'manifest file.json'), '{}');
-    assert.deepEqual(run('bash', ['anhedral', '--cwd', 'project']), ['project directory']);
-    assert.deepEqual(run('bash', ['anhedral', '-c', 'project']), ['project directory']);
-    assert.deepEqual(run('bash', ['anhedral', 'init', 'project']), ['project directory']);
-    assert.deepEqual(run('bash', ['anhedral', 'deploy', 'plan', '--manifest', 'manifest']), [
-      'manifest file.json',
-    ]);
-    assert.deepEqual(run('bash', ['anhedral', 'whoami', '--credential-file=manifest']), [
-      '--credential-file=manifest file.json',
-    ]);
-    assert.deepEqual(run('bash', ['anhedral', 'deploy', 'plan', '--manifest', '=', 'manifest']), [
-      'manifest file.json',
-    ]);
-  },
-);
+test('Bash completes directory values preserving spaces', { skip: !hasBash }, () => {
+  mkdirSync(path.join(root, 'project directory'));
+  assert.deepEqual(run('bash', ['anhedral', '--cwd', 'project']), ['project directory']);
+  assert.deepEqual(run('bash', ['anhedral', '-c', 'project']), ['project directory']);
+  assert.deepEqual(run('bash', ['anhedral', 'init', 'project']), ['project directory']);
+});
 test(
   'Bash does not complete options after separator or execute command-shaped input',
   { skip: !hasBash },
   () => {
     assert.deepEqual(run('bash', ['anhedral', 'init', '--', '--j']), []);
     assert.deepEqual(
-      run('bash', ['anhedral', 'source', '--api-url', '$(touch completion-executed)', 'u']),
-      ['upload'],
+      run('bash', ['anhedral', 'stack', '--cwd', '$(touch completion-executed)', 'u']),
+      ['update'],
     );
     assert.equal(existsSync(path.join(root, 'completion-executed')), false);
   },
 );
 test('zsh completes nested verbs, values and contextual flags', { skip: !hasZsh }, () => {
-  assert.deepEqual(run('zsh', ['anhedral', '--quiet', 'source', 'u']), ['upload']);
+  assert.deepEqual(run('zsh', ['anhedral', '--quiet', 'stack', 'u']), ['update']);
   assert.deepEqual(run('zsh', ['anhedral', 'add', 'back']), []);
   assert.ok(!run('zsh', ['anhedral', '']).includes('ui'));
-  const prepare = run('zsh', ['anhedral', 'deploy', 'prepare', '--']);
-  assert.ok(prepare.includes('--api-url'));
+  const prepare = run('zsh', ['anhedral', 'stack', 'update', '--']);
+  assert.ok(prepare.includes('--expect-plan'));
   assert.ok(!prepare.includes('--manifest'));
   assert.ok(
     run('zsh', ['anhedral', '--cwd', 'project']).some((value) => value.startsWith('files:-/')),
@@ -145,23 +126,10 @@ test('zsh completes nested verbs, values and contextual flags', { skip: !hasZsh 
 });
 
 for (const shell of ['bash', 'zsh']) {
-  test(
-    `${shell} completes project commands and operation-specific options offline`,
-    { skip: !available(shell) },
-    () => {
-      assert.ok(run(shell, ['anhedral', '']).includes('projects'));
-      assert.deepEqual(run(shell, ['anhedral', 'projects', '']), ['list', 'create']);
-      assert.deepEqual(run(shell, ['anhedral', 'help', 'projects', 'c']), ['create']);
-      assert.deepEqual(run(shell, ['anhedral', 'projects', '--team', 'fixture-team', 'l']), [
-        'list',
-      ]);
-      const create = run(shell, ['anhedral', 'projects', 'create', '--']);
-      assert.ok(create.includes('--name'));
-      assert.ok(create.includes('--link'));
-      assert.ok(!create.includes('--cursor'));
-      const list = run(shell, ['anhedral', 'projects', 'list', '--']);
-      assert.ok(list.includes('--limit'));
-      assert.ok(!list.includes('--name'));
-    },
-  );
+  test(`${shell} excludes Platform operations offline`, { skip: !available(shell) }, () => {
+    const commands = run(shell, ['anhedral', '']);
+    for (const name of ['init', 'add', 'stack']) assert.ok(commands.includes(name));
+    for (const name of ['deploy', 'projects', 'login', 'production', 'source', 'staging'])
+      assert.ok(!commands.includes(name));
+  });
 }

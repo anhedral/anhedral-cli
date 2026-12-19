@@ -160,8 +160,8 @@ test('staging and main share one fast gate; generated runtime and broad validati
     'test-public-stack.test.mjs',
     'test-progressive-stack.test.mjs',
     'test-live-dependencies.test.mjs',
-    'test-deployment-contract.test.mjs',
-    'test-tanstack-platform.test.mjs',
+    'test-cli-experience.test.mjs',
+    'test-stack-update.test.mjs',
   ])
     assert.ok(commands.includes(`tests/${file}`), file);
   assert.doesNotMatch(commands, /next-runtime-smoke/);

@@ -18,7 +18,6 @@ import { parse, stringify } from 'yaml';
 import * as catalog from '../dist/dependencies.js';
 import { GENERATOR_VERSION } from '../dist/version.js';
 import { planStackUpdate, runStackUpdate, updateDiff } from '../dist/composition/update.js';
-import { ArtifactUnavailableError, resolvePublishedCliArtifact } from '../dist/release-artifact.js';
 import { runStagedTransaction } from '../dist/transactions/transaction.js';
 
 const executable = path.resolve('dist/bin.js');
@@ -90,41 +89,6 @@ function fixture(t) {
   writeJson(root, 'package.json', rootPackage);
   return root;
 }
-async function publishedArtifact() {
-  const revision = 'a'.repeat(40);
-  const integrity = `sha512-${Buffer.alloc(64, 1).toString('base64')}`;
-  return resolvePublishedCliArtifact({
-    fetch: async (input) => {
-      const url = String(input);
-      if (url.startsWith('https://github.com/anhedral/anhedral-cli/releases/download/'))
-        return Response.json({
-          schemaVersion: 1,
-          name: 'anhedral',
-          version: GENERATOR_VERSION,
-          filename: `anhedral-${GENERATOR_VERSION}.tgz`,
-          sourceRevision: revision,
-          integrity,
-        });
-      if (url === `https://registry.npmjs.org/anhedral/${GENERATOR_VERSION}`)
-        return Response.json({
-          name: 'anhedral',
-          version: GENERATOR_VERSION,
-          dist: {
-            integrity,
-            tarball: `https://registry.npmjs.org/anhedral/-/anhedral-${GENERATOR_VERSION}.tgz`,
-          },
-        });
-      assert.equal(
-        url,
-        `https://api.github.com/repos/anhedral/anhedral-cli/git/ref/tags/v${GENERATOR_VERSION}`,
-      );
-      return Response.json({
-        ref: `refs/tags/v${GENERATOR_VERSION}`,
-        object: { type: 'commit', sha: revision },
-      });
-    },
-  });
-}
 function registry(name) {
   const versions = [
     catalog.WEB_DEPENDENCIES.dependencies,
@@ -152,7 +116,7 @@ function lockWorkspace(command, args, stage) {
     stringify({ lockfileVersion: '9.0', importers }),
   );
 }
-async function online(root, args, artifact, overrides = {}) {
+async function online(root, args, overrides = {}) {
   let output = '';
   const previous = process.cwd();
   process.chdir(root);
@@ -173,7 +137,7 @@ async function online(root, args, artifact, overrides = {}) {
           stderrTTY: false,
         },
       },
-      { resolveArtifact: async () => artifact, registry, run: lockWorkspace, ...overrides },
+      { registry, run: lockWorkspace, ...overrides },
     );
     return JSON.parse(output);
   } finally {
@@ -190,7 +154,7 @@ test('offline preview is deterministic and applies the exact fenced source plan 
   const plan = JSON.parse(preview.stdout);
   assert.equal(plan.dryRun, true);
   assert.equal(plan.applied, false);
-  assert.equal(plan.deployment.artifactRequired, true);
+  assert.ok(!('deployment' in plan));
   assert.ok(plan.changes.some((change) => change.path === 'apps/web/package.json'));
   assert.ok(plan.changes.some((change) => change.path === 'pnpm-workspace.yaml'));
   assert.ok(
@@ -232,24 +196,16 @@ test('offline preview is deterministic and applies the exact fenced source plan 
   assert.deepEqual(snapshot(root), updated);
 });
 
-test('online update derives a protected web-only manifest from a verified published artifact and is idempotent', async (t) => {
+test('online updates only change project source and are idempotent', async (t) => {
   const root = fixture(t);
-  const artifact = await publishedArtifact();
   const before = snapshot(root);
-  const plan = await online(root, ['--dry-run'], artifact);
-  assert.equal(plan.deployment.artifactRequired, false);
-  assert.equal(plan.deployment.provenanceReady, true);
+  const plan = await online(root, ['--dry-run']);
   assert.deepEqual(snapshot(root), before);
-  const applied = await online(root, ['--expect-plan', plan.planId], artifact);
+  const applied = await online(root, ['--expect-plan', plan.planId]);
   assert.equal(applied.applied, true);
-  const manifest = json(root, 'deployment.json');
-  assert.deepEqual(manifest.cliArtifact, { ...artifact });
-  assert.equal(manifest.identity, 'none');
-  assert.deepEqual(manifest.capabilities, []);
-  assert.equal(manifest.intent.visibility, 'protected');
-  assert.equal(manifest.intent.environment, 'preview');
-  assert.deepEqual((await online(root, [], artifact)).changes, []);
-  await assert.rejects(planStackUpdate(root, { ...artifact }), /verified published artifact/);
+  assert.ok(!('deployment' in plan));
+  assert.equal(existsSync(path.join(root, 'deployment.json')), false);
+  assert.deepEqual((await online(root, [])).changes, []);
 });
 
 test('stale plan, customized launcher and customized pnpm policy preserve every source byte', (t) => {
@@ -398,40 +354,6 @@ test('additional stylesheet URL uses fail closed and preserve the authored root'
   assert.deepEqual(snapshot(root), before);
 });
 
-test('existing deployment intent is preserved while only verified artifact provenance changes', async (t) => {
-  const root = fixture(t);
-  const artifact = await publishedArtifact();
-  const manifest = {
-    contractVersion: 1,
-    foundation: 'tanstack-start',
-    capabilities: [],
-    identity: 'none',
-    cliArtifact: { ...artifact, version: '0.18.0', sourceRevision: 'b'.repeat(40) },
-    intent: {
-      contractVersion: 1,
-      runtimeProfile: 'anhedral-stack',
-      environment: 'production',
-      visibility: 'public',
-    },
-  };
-  writeJson(root, 'deployment.json', manifest);
-  const result = await online(root, [], artifact);
-  assert.equal(result.applied, true);
-  assert.deepEqual(json(root, 'deployment.json').intent, manifest.intent);
-  assert.deepEqual(json(root, 'deployment.json').cliArtifact, { ...artifact });
-  const conflicting = {
-    ...manifest,
-    capabilities: ['hono', 'database-auth'],
-    identity: 'better-auth-d1-v1',
-  };
-  writeJson(root, 'deployment.json', conflicting);
-  const before = snapshot(root);
-  const rejected = run(root, []);
-  assert.notEqual(rejected.status, 0);
-  assert.match(rejected.stdout, /identity or capabilities disagree/);
-  assert.deepEqual(snapshot(root), before);
-});
-
 test('human preview strips OSC and control bytes while JSON binds exact authored source', (t) => {
   const root = fixture(t);
   const file = path.join(root, 'apps/web/src/routes/__root.tsx');
@@ -463,44 +385,6 @@ test('YAML anchor references cannot be broken by removing a build-policy definit
   const before = snapshot(root);
   const result = run(root, []);
   assert.notEqual(result.status, 0);
-  assert.deepEqual(snapshot(root), before);
-});
-
-test('offline mode performs no artifact lookup and failed official resolution cannot mutate source', async (t) => {
-  const root = fixture(t);
-  const before = snapshot(root);
-  const original = process.cwd();
-  process.chdir(root);
-  const output = {
-    json: true,
-    io: {
-      out: { write() {} },
-      err: { write() {} },
-      stdinTTY: false,
-      stdoutTTY: false,
-      stderrTTY: false,
-    },
-  };
-  try {
-    await runStackUpdate(['update', '--offline', '--dry-run'], output, {
-      resolveArtifact: async () => {
-        assert.fail('offline must not resolve an artifact');
-      },
-    });
-    await assert.rejects(
-      runStackUpdate(['update', '--dry-run'], output, {
-        resolveArtifact: async () => {
-          throw new ArtifactUnavailableError();
-        },
-      }),
-      (error) =>
-        error.code === 'ARTIFACT_UNAVAILABLE' &&
-        error.category === 'network' &&
-        error.retryable === true,
-    );
-  } finally {
-    process.chdir(original);
-  }
   assert.deepEqual(snapshot(root), before);
 });
 
@@ -645,7 +529,7 @@ test('progressive update reviews managed pins and the shared lock, preserves cus
   writeJson(root, file, original);
   writeFileSync(path.join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\nimporters: {}\n");
   const before = snapshot(root);
-  const update = (...args) => online(root, args, undefined, resolver);
+  const update = (...args) => online(root, args, resolver);
   const plan = await update('--dry-run');
   assert.deepEqual(snapshot(root), before);
   assert.equal(plan.dependencyResolution, 'registry');
@@ -692,10 +576,9 @@ test('progressive update reviews managed pins and the shared lock, preserves cus
 
 test('failed lockfile generation leaves pending source upgrades and dependency pins untouched', async (t) => {
   const root = fixture(t);
-  const artifact = await publishedArtifact();
   const before = snapshot(root);
   await assert.rejects(
-    online(root, [], artifact, {
+    online(root, [], {
       run() {
         throw Error('Package manager resolution failed');
       },
@@ -721,7 +604,7 @@ test('Electron desktop update changes the npm runtime pin and preserves the auth
         : registry(name),
     crates: async () => assert.fail('Electron projects do not resolve crates'),
   };
-  const plan = await online(root, ['--dry-run'], undefined, options);
+  const plan = await online(root, ['--dry-run'], options);
   const pin = plan.pins.find((row) => row.name === 'electron');
   assert.equal(pin.current, catalog.CLIENT_DEPENDENCIES.electron);
   assert.equal(pin.proposed, '45.90.0');
@@ -729,7 +612,7 @@ test('Electron desktop update changes the npm runtime pin and preserves the auth
     plan.lockfiles.map((lock) => lock.path),
     ['pnpm-lock.yaml'],
   );
-  await online(root, ['--expect-plan', plan.planId], undefined, options);
+  await online(root, ['--expect-plan', plan.planId], options);
   assert.equal(json(root, 'apps/desktop/package.json').devDependencies.electron, '45.90.0');
   assert.equal(read(root, file), renderer);
 });
@@ -777,7 +660,7 @@ test('existing Tauri desktop update keeps authored crate features and applies th
       writeFileSync(path.join(stage, rustLock), 'version = 4\n');
     },
   };
-  const update = (...args) => online(root, args, undefined, dependencies);
+  const update = (...args) => online(root, args, dependencies);
   const plan = await update('--dry-run');
   assert.ok(plan.pins.some((pin) => pin.name === '@tauri-apps/cli'));
   assert.ok(!plan.pins.some((pin) => pin.name === 'electron'));
@@ -815,4 +698,14 @@ test('a custom pnpm hook cannot be executed or silently omitted from a reviewed 
   writeFileSync(path.join(root, '.npmrc'), 'ignore-pnpmfile=true\n');
   const preview = await online(root, ['--dry-run']);
   assert.equal(preview.lockfiles[0].status, 'created');
+});
+
+test('updates leave user-owned deployment files untouched', async (t) => {
+  const root = fixture(t);
+  const original = 'external deployment configuration';
+  writeFileSync(path.join(root, 'deployment.json'), original);
+  const plan = await online(root, ['--dry-run']);
+  assert.ok(!plan.changes.some((change) => change.path === 'deployment.json'));
+  await online(root, ['--expect-plan', plan.planId]);
+  assert.equal(read(root, 'deployment.json'), original);
 });
