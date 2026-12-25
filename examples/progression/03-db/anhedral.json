@@ -27,8 +27,10 @@
       "apps/web/src/server.ts": "01f22866283c9f89682a1bda8b93350cbef2928a3056e3caa50767520cb93f92",
       "apps/web/src/lib/application.server.ts": "3c0fc759a317b1c20eaced3d94eb0c3ba461973b07130de60cc1f03a96bbcf46",
       "apps/web/vite.config.ts": "aaddfc42afc5c539638410b2fe07e07149009ee51561b52aa15cd5751ea31024",
+      "scripts/dev.mjs": "5812521edcad16056c33b1cb9160d5312e3535e9b9a8b99481ab6521c7bd835a",
       "apps/api/src/capabilities.ts": "2285d0abf24c39eb987f3a3a9b06d2941a31da15a510149ee8584fe732d4d2bf",
-      "apps/api/src/environment.ts": "4c4b8c2c92290d346049f6009adf729839072d9d30e536e6463d3c1a31c941bd"
+      "apps/api/src/environment.ts": "4c4b8c2c92290d346049f6009adf729839072d9d30e536e6463d3c1a31c941bd",
+      "packages/db/src/local.mjs": "fc8aa130ae5428fbd27028f2bcb1f17ed4b4129f79ff4d7b3be0d95928234240"
     },
     "resourcesProvisionedByCli": false
   },

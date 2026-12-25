@@ -12,12 +12,19 @@
     "test": "turbo test",
     "audit:deps": "node scripts/audit-deps.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "dev": "pnpm --filter @workspace/web dev",
+    "dev": "node scripts/dev.mjs",
+    "web": "node scripts/dev.mjs web",
+    "api": "node scripts/dev.mjs api",
     "db:generate": "pnpm --dir packages/db db:generate",
     "db:migrate": "pnpm --dir packages/db db:migrate",
+    "db": "node scripts/dev.mjs db",
     "dev:mobile": "pnpm --dir apps/mobile dev",
+    "ios": "node scripts/dev.mjs ios",
+    "android": "node scripts/dev.mjs android",
     "dev:desktop": "pnpm --dir apps/desktop dev",
-    "dev:web-extension": "pnpm --dir apps/web-extension dev"
+    "desktop": "node scripts/dev.mjs desktop",
+    "dev:web-extension": "pnpm --dir apps/web-extension dev",
+    "storage": "node scripts/dev.mjs storage"
   },
   "devDependencies": {
     "turbo": "2.11.7"
