@@ -21,7 +21,9 @@
     "installed": [
       "desktop"
     ],
-    "managedFiles": {},
+    "managedFiles": {
+      "scripts/dev.mjs": "5812521edcad16056c33b1cb9160d5312e3535e9b9a8b99481ab6521c7bd835a"
+    },
     "resourcesProvisionedByCli": false
   },
   "composition": {
