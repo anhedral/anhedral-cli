@@ -98,7 +98,7 @@ export const STACK_DEPENDENCIES = {
   // renovate: datasource=npm depName=drizzle-kit
   'drizzle-kit': '0.31.11',
   // renovate: datasource=npm depName=hono
-  hono: '4.13.18',
+  hono: '4.13.28',
   // renovate: datasource=npm depName=@hono/zod-openapi
   '@hono/zod-openapi': '1.6.3',
   // renovate: datasource=npm depName=fallow
@@ -115,9 +115,9 @@ export const CAPABILITY_DEPENDENCIES = {
   '@anhedral/bucket': '0.1.0',
   tsx: '4.23.15',
   // renovate: datasource=npm depName=better-auth
-  'better-auth': '1.7.7',
+  'better-auth': '1.7.32',
   // renovate: datasource=npm depName=@better-auth/drizzle-adapter
-  '@better-auth/drizzle-adapter': '1.7.7',
+  '@better-auth/drizzle-adapter': '1.7.32',
   stripe: '23.0.0',
 } as const;
 

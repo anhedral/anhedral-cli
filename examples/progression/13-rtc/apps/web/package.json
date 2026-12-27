@@ -22,7 +22,7 @@
     "clsx": "2.1.1",
     "tailwind-merge": "3.5.0",
     "@workspace/styling": "workspace:*",
-    "better-auth": "1.7.7",
+    "better-auth": "1.7.32",
     "@workspace/api-client": "workspace:*",
     "@cloudflare/realtimekit-react": "2.0.0",
     "@cloudflare/realtimekit-react-ui": "2.1.0"

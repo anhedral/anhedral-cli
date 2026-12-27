@@ -12,11 +12,11 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "hono": "4.13.18",
+    "hono": "4.13.28",
     "@workspace/db": "workspace:*",
     "zod": "4.6.6",
-    "better-auth": "1.7.7",
-    "@better-auth/drizzle-adapter": "1.7.7",
+    "better-auth": "1.7.32",
+    "@better-auth/drizzle-adapter": "1.7.32",
     "stripe": "23.0.0"
   },
   "devDependencies": {

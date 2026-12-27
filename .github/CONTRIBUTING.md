@@ -79,7 +79,7 @@ rebuilds artifacts; legacy standalone CI candidates remain supported without a r
 publication and completes only that immutable candidate's release assets. New
 publication still requires current main admission and separate authorization.
 
-Main and staging must require `CI gate`, prevent force pushes/deletion, and require resolved conversations. Preserve main's CodeQL requirements and the shared maintainer review process; do not add a separate `rswearin review` rule. `CODEOWNERS` lists all three maintainers for review routing. Enable merge commits alongside squash; do not enable automatic deletion of long-lived staging. New contribution PRs target staging; review and retarget existing PRs individually so unrelated or obsolete work is not silently included.
+Main and staging must require `CI gate`, prevent force pushes/deletion, and require resolved conversations. Preserve main's CodeQL requirements and the shared maintainer review process; do not add a separate `rswearin review` rule. `CODEOWNERS` lists both maintainers for review routing. Enable merge commits alongside squash; do not enable automatic deletion of long-lived staging. New contribution PRs target staging; review and retarget existing PRs individually so unrelated or obsolete work is not silently included.
 
 The entire repository is limited to 20 tracked Markdown files. Use existing guides
 and the single `docs/agent-notes/README.md` log. Retired records stay in Git history;
