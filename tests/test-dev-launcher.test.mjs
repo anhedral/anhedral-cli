@@ -130,7 +130,7 @@ test('the launcher explains missing parts and refuses a port held by another pro
 test('local settings fill blanks and never replace a configured database', async (t) => {
   const root = await project(t, 'api', 'db', 'auth', 'mobile', 'desktop');
   const file = path.join(root, 'apps/api/.dev.vars');
-  const own = 'postgresql://me:secret@db.example.invalid/app';
+  const own = 'postgresql://me:secret@db.example.com/app';
   writeFileSync(file, `DATABASE_URL=${own}\nBETTER_AUTH_SECRET=\nEXTRA=keep\n`);
   // The database command stops before starting anything because the URL is not local.
   const result = launch(root, 'db');
