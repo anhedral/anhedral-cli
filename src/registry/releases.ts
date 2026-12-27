@@ -135,7 +135,10 @@ export function selectReleases(input: Map<string, Release[]>, label: string): Ma
     ) {
       if (version !== release.version) return false;
     }
-    return [release.dependencies?.[name], release.peerDependencies?.[name]].every(
+    // Bucket keeps private copies of its dependencies, such as its Postgres driver. Only its
+    // peers must match the app, so the app can use a newer driver than Bucket does.
+    const own = owner === '@anhedral/bucket' ? undefined : release.dependencies?.[name];
+    return [own, release.peerDependencies?.[name]].every(
       (range) => !range || range === '*' || semver.satisfies(version, range),
     );
   }
