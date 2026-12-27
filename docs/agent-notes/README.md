@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-25 — Added one launcher for local development with an embedded PostgreSQL database. Verified sign-up, sessions and uploads without configuration, both phone simulators reaching the API, and cleanup after killed launchers on macOS. Windows was not run.
+
 2026-12-18 — Removed Platform commands and deployment metadata writes from the CLI. Verified source scaffolding and rejected commands from a local tarball. Unit suite passed with two skips.
 
 2026-12-16 — The CLI README uses the Developers stack layout and locally bundled logos from anhedral.com/developers. The table retains the optional RealtimeKit entry.
