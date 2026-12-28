@@ -1,7 +1,10 @@
 # Anhedral CLI
 
 > [!WARNING]
-> **Under heavy construction.** CLI commands and generated app code may change.
+> **Version boundary.** The unified 0.30 package includes the runtime, CLI and both starters.
+> Use the exact approved package version for new projects. This checkout preserves
+> the unpublished 0.28 Stack generator for existing projects and owns release verification.
+> The following Stack instructions apply only to that generator.
 
 Start with a blank pnpm/Turborepo workspace and add the clients and services your app needs. Generated applications are editable source.
 
@@ -187,7 +190,7 @@ Upgrading from 0.22.1? Replace `add r2` with `add storage` and `add stripe` with
 
 ### Command reference
 
-Use `pnpm dlx anhedral@latest <command>`. For arguments and flags, run `pnpm dlx anhedral@latest help <command>`.
+Use the original pinned Stack CLI for this project. Run `pnpm exec anhedral help <command>` for its arguments.
 
 | Task | Commands |
 | --- | --- |
@@ -284,7 +287,20 @@ explicit review failure, not a clean secret scan.
 For local development, `pnpm test` builds once and runs unit tests; `pnpm lint`
 checks source without emitting a build. `pnpm release:check` builds and type-checks
 once, then runs the full source, security, advisory, unit, patch and package checks.
-Use `pnpm release:pack` when preparing a standalone release artifact; it builds fresh.
+The 0.28 source tree and `pnpm release:pack` are for legacy verification only.
+Keep published Stack apps on 0.27.11 and local builds on their original archives.
+For 0.30 and later the framework build supplies one reviewed Apache-2.0
+archive containing the runtime, CLI and both starters. Check the source revision,
+test results, file list and independent SHA-512 receipt before staging the approved
+tarball as `anhedral-<version>.tgz` on the GitHub prerelease `framework-<version>`.
+Never upload the private checkout. Dispatch Release Reviewed Candidate on the
+reviewed main SHA with framework_version and cli_integrity from the receipt.
+Leave plugin and recovery inputs empty. The protected npm job checks the bytes,
+publishes with provenance to next or candidate and compares registry integrity.
+Re-running an identical publication is safe. A different digest requires a new version.
+Promote the tested stable version to latest only after separate acceptance and
+approval. Record the old latest version for rollback. Legacy finalization only
+recovers an already published CLI and matching plugin.
 
 Routine CI compiles the CLI once and runs fast source/security checks and selected
 contract tests. Generated applications are not installed or built in that path.

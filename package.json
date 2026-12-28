@@ -1,6 +1,7 @@
 {
   "name": "anhedral",
   "version": "0.28.0",
+  "private": true,
   "description": "Scaffold and update editable Anhedral Stack projects.",
   "type": "module",
   "exports": {
@@ -65,7 +66,7 @@
     "audit:osv": "node scripts/security/audit-osv.mjs",
     "test": "pnpm test:unit",
     "pretest": "pnpm build",
-    "prepublishOnly": "pnpm test:all",
+    "prepublishOnly": "node -e \"throw Error('Legacy CLI publishing is disabled. Use the reviewed unified release workflow.')\"",
     "test:cli:validation": "node --test tests/test-cli-validation.test.mjs",
     "test:pack": "pnpm build && node tests/test-packed-cli.js",
     "test:pack:exact": "node tests/test-packed-cli.js .artifacts/release/metadata.json",
