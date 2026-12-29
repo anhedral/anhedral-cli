@@ -1,5 +1,6 @@
 import { parseNpmPackJson } from './npm-pack.mjs';
-import { assertPublishedModules } from '../checks/repository-boundaries.mjs';
+import { verify } from './unified.mjs';
+import { assertFrameworkReference } from '../plugin/plugin-package-policy.mjs';
 import { releaseDirectory } from './release-directory.mjs';
 import { packagePlugin } from '../plugin/package-plugin.mjs';
 import { createHash } from 'node:crypto';
@@ -21,7 +22,15 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../..');
 const artifactDirectoryName = process.argv[2] ?? '.artifacts/release';
 const artifactDirectory = releaseDirectory(repoRoot, artifactDirectoryName);
-const packageJson = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+// Plugin finalization uses the immutable, already-published npm bytes.
+// It must never pair current skills with a pack of the standalone generator.
+const framework = JSON.parse(
+  readFileSync(path.join(repoRoot, 'plugin/references/framework.json'), 'utf8'),
+);
+const manifest = JSON.parse(readFileSync(path.join(repoRoot, 'plugin/plugin.json'), 'utf8'));
+assertFrameworkReference(framework, manifest.version);
+const localArchive = process.env.ANHEDRAL_FRAMEWORK_ARCHIVE;
+const spec = localArchive ? path.resolve(localArchive) : `anhedral@${framework.version}`;
 
 if (artifactDirectory === repoRoot || !artifactDirectory.startsWith(`${repoRoot}${path.sep}`)) {
   throw new Error('Release artifact directory must be inside the repository root');
@@ -45,7 +54,16 @@ try {
   const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const result = spawnSyncPortable(
     npmCommand,
-    ['pack', '--json', '--ignore-scripts', '--pack-destination', artifactDirectory],
+    [
+      'pack',
+      '--json',
+      '--ignore-scripts',
+      '--registry=https://registry.npmjs.org/',
+      '--pack-destination',
+      artifactDirectory,
+      ...(localArchive ? ['--offline'] : []),
+      spec,
+    ],
     {
       cwd: repoRoot,
       encoding: 'utf8',
@@ -68,13 +86,13 @@ try {
   }
 
   const packageResult = packed[0];
-  assertPublishedModules(packageResult.files.map((file) => file.path));
-  if (packageResult.name !== packageJson.name || packageResult.version !== packageJson.version) {
-    throw new Error(
-      `Packed identity ${packageResult.name}@${packageResult.version} does not match package.json ` +
-        `${packageJson.name}@${packageJson.version}`,
-    );
-  }
+  if (
+    packageResult.name !== framework.name ||
+    packageResult.version !== framework.version ||
+    packageResult.filename !== `anhedral-${framework.version}.tgz`
+  )
+    throw Error('Expected the exact framework package named by the plugin.');
+  verify(artifactDirectory, framework.version, framework.integrity);
 
   const tarballPath = path.join(artifactDirectory, packageResult.filename);
   if (!existsSync(tarballPath)) {
@@ -82,6 +100,8 @@ try {
   }
 
   const tarball = readFileSync(tarballPath);
+  if (digest(tarball, 'sha256', 'hex') !== framework.sha256)
+    throw Error('The framework archive SHA-256 does not match the reviewed package.');
   const integrity = `sha512-${digest(tarball, 'sha512', 'base64')}`;
   const shasum = digest(tarball, 'sha1', 'hex');
 
@@ -96,6 +116,7 @@ try {
     sourceRevision,
     filename: packageResult.filename,
     integrity,
+    sha256: framework.sha256,
     shasum,
     size: statSync(tarballPath).size,
     unpackedSize: packageResult.unpackedSize,

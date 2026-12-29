@@ -1,7 +1,7 @@
 {
   "name": "anhedral",
-  "version": "0.28.0",
-  "description": "Scaffold and develop Anhedral Stack apps with the Anhedral CLI in Codex or Claude Code.",
+  "version": "0.30.1",
+  "description": "Build Anhedral apps with shared React screens, React Native clients, typed APIs and editable components in Codex or Claude Code.",
   "author": {
     "name": "Anhedral",
     "email": "support@anhedral.com"
@@ -10,11 +10,12 @@
   "repository": "https://github.com/anhedral/anhedral-cli",
   "license": "Apache-2.0",
   "keywords": [
-    "anhedral-stack",
-    "scaffold",
-    "tanstack-start",
-    "hono",
+    "anhedral",
+    "react",
+    "react-native",
+    "typescript",
+    "expo",
     "cloudflare",
-    "shadcn"
+    "docker"
   ]
 }

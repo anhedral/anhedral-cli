@@ -1,7 +1,7 @@
 {
   "name": "anhedral",
   "metadata": {
-    "description": "Anhedral CLI guidance for scaffolding and developing editable projects."
+    "description": "Guidance for building, testing and upgrading apps with Anhedral."
   },
   "owner": {
     "name": "Anhedral",
@@ -10,14 +10,14 @@
   "plugins": [
     {
       "name": "anhedral",
-      "description": "Scaffold and develop Anhedral Stack apps with the Anhedral CLI.",
-      "version": "0.28.0",
+      "description": "Build Anhedral apps with shared React screens, React Native clients, typed APIs and editable components in Codex or Claude Code.",
+      "version": "0.30.1",
       "category": "Developer Tools",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anhedral/anhedral-cli.git",
         "path": "plugins/anhedral",
-        "ref": "plugin-v0.28.0"
+        "ref": "plugin-v0.30.1"
       }
     }
   ]

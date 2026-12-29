@@ -86,6 +86,11 @@ if (integrity !== metadata.integrity) {
   );
 }
 
+if (
+  metadata.sha256 !== undefined &&
+  createHash('sha256').update(tarball).digest('hex') !== metadata.sha256
+)
+  throw Error('Tarball SHA-256 mismatch');
 if (shasum !== metadata.shasum) {
   throw new Error(`Tarball shasum mismatch: expected ${metadata.shasum}, received ${shasum}`);
 }

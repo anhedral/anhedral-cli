@@ -28,7 +28,7 @@ test('plugin ownership rejects extra files and linked distribution roots outside
         .filter((file) => /(?:^|\/)\.?mcp\.json$/.test(file.name))
         .map((file) => file.name)
         .sort(),
-      ['.mcp.json', 'mcp.json'],
+      [],
     );
     // One distribution serves Codex and Claude Code; both manifests ship in the archive.
     for (const name of ['.claude-plugin/plugin.json'])
@@ -37,13 +37,12 @@ test('plugin ownership rejects extra files and linked distribution roots outside
         name,
       );
     for (const name of ['mcp.json', '.mcp.json']) {
-      const transport = readFileSync(path.join(folder, name));
       writeFileSync(
         path.join(folder, name),
         JSON.stringify({ mcpServers: { remote: { url: 'https://example.invalid/mcp' } } }),
       );
       assert.throws(() => buildPluginArchive(root), { code: 'ERR_ASSERTION' });
-      writeFileSync(path.join(folder, name), transport);
+      rmSync(path.join(folder, name));
     }
     const manifestFile = path.join(folder, 'plugin.json');
     const original = readFileSync(manifestFile, 'utf8');

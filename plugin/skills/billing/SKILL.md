@@ -1,15 +1,15 @@
 ---
 name: billing
-description: "Add and test paid access in Anhedral apps using Stripe web subscriptions, RevenueCat mobile purchases and restores, or both."
+description: "Implement or review Anhedral Stripe checkout, native store purchases and server-side subscription access. Use test credentials and explicit account boundaries."
 ---
 
-# Billing
+# Implement payments
 
-Start with the product decision: which feature is paid, which clients sell it, and what a customer keeps when a subscription expires? Inspect the existing checkout, account IDs, entitlement rules, installed additions and hosting target. Use the existing billing integration where present. The CLI additions in these guides apply to supported default-target workspaces; for a custom or self-hosted API, inspect its runtime and implement the equivalent integration explicitly.
+Read the project's [framework version](../../references/framework.json), public payment types, configured products, server handlers, migrations and provider settings. Ask which product and client require access only if the app does not establish them.
 
-- [Web subscriptions with Stripe](references/stripe.md)
-- [Mobile purchases with RevenueCat](references/revenuecat.md)
+- Use Stripe on web and desktop and the supported store flow on iOS and Android. Keep provider secrets and webhook verification on the server. Use test or sandbox products during development.
+- In a user-initiated action call `billing.purchase(productId)` from `anhedral` with a configured product identifier. Handle cancellation, errors and delayed confirmation. Keep the UI responsive while verification is pending.
+- On every protected server operation read `entitlements(request)` from `anhedral/payments`. Enforce access for the signed-in account before reading private results. A client callback or cached flag cannot authorize a purchase.
+- Verify account changes, duplicate delivery, successful and canceled checkout, restoration, expiration and refunds. For native purchases test the store integration on a supported signed build. Report any untested provider or device explicitly.
 
-**One account across web and mobile.** Select the intended server access policy with `BILLING_PROVIDER` set to `stripe`, `revenuecat` or `either`. When either provider grants the same feature, test one account entitled only through Stripe, one only through RevenueCat and one through neither. Confirm expiry behavior and that signing into another account cannot inherit the previous account's access. Keep sandbox and production products, keys and webhook endpoints separate. Report the environment, entitlement and scenarios verified. Live pricing, store publication and real charges require the owner's release decision.
-
-Use [Provider plugins](../provider-plugins/SKILL.md) for provider setup and the [capabilities reference](../../references/stack-additions.md) for generated integration details.
+Run `pnpm check` and `pnpm exec anhedral build`. Keep live provider changes, charges and refunds outside a local test. [Payment guide](https://anhedral.com/developers/payments)

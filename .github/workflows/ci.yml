@@ -73,7 +73,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         if: steps.scope.outputs.full == 'true'
         with:
-          node-version: '24.21.0'
+          node-version: '24.22.3'
           cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml

@@ -1,0 +1,8 @@
+{
+  "name": "anhedral",
+  "version": "0.30.1",
+  "integrity": "sha512-Nd2NzsK/rM268vw0TwDtGQvIxkJ8CWF0FZUIPSR1N5aM24I49XVnLaYlU+ZgtQx7C7wZVa+TSZ1OkW+wK0o1cw==",
+  "sha256": "e073ca271e119240dc22b487811e2ba618f32798e4e55169811040f87e136457",
+  "node": ">=24.22.3",
+  "packageManager": "pnpm@11.24.0"
+}

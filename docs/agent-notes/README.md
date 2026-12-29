@@ -1,5 +1,7 @@
 # Development notes
 
+2026-12-29 — Prepared the six 0.30.1 agent skills against the verified npm archive. Local Codex and Claude Code upgrades from 0.27.11 passed. The release gate uses the framework reference for 0.30 onward and retains the generator version check for historical releases. Hosted verification follows publication.
+
 2026-12-25 — Added one launcher for local development with an embedded PostgreSQL database. Verified sign-up, sessions and uploads without configuration, both phone simulators reaching the API, and cleanup after killed launchers on macOS. Windows was not run.
 
 2026-12-18 — Removed Platform commands and deployment metadata writes from the CLI. Verified source scaffolding and rejected commands from a local tarball. Unit suite passed with two skips.
@@ -18,7 +20,7 @@
 
 2026-11-29 — Verified self-hosted init with a Compose signup, private upload and fresh sign-in/download after container recreation. The target uses project-local PostgreSQL and SeaweedFS bind mounts.
 
-2026-11-23 — Added a dedicated message watcher connection for the linked project. See the [CLI workflow](../../README.md#anhedral-cli-workflow) for subscription, receiver and revocation semantics.
+2026-11-23 — Added a dedicated message watcher connection for the linked project. See the [CLI workflow](../../README.md#runtime-verification) for subscription, receiver and revocation semantics.
 
 2026-11-22 — Workspace tools support private meeting transcript imports and project reads after sign-in. The CLI and MCP use the same Platform tool handlers. See [workspace access](../../README.md#authenticated-reports-and-handoffs).
 
@@ -81,7 +83,7 @@ metadata. Use the matching Platform API and refresh saved plans with `--new`.
 Source versions and runtime admission remain independently reviewed. Release
 preparation uses the existing action with exact artifact identities (#132).
 
-Current source and release procedures are in [the workflow](../../README.md#anhedral-cli-workflow).
+Current source and release procedures are in [the workflow](../../README.md#runtime-verification).
 Completed migration and verification narratives remain in Git history. Keep public
 CLI notes within 100 lines and the repository within 20 Markdown files; private
 operational evidence stays outside this repository.
