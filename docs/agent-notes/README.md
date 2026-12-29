@@ -1,6 +1,6 @@
 # Development notes
 
-2026-12-29 — Prepared the six 0.30.1 agent skills against the verified npm archive. Local Codex and Claude Code upgrades from 0.27.11 passed. Hosted plugin release and marketplace verification remain separate.
+2026-12-29 — Prepared the six 0.30.1 agent skills against the verified npm archive. Local Codex and Claude Code upgrades from 0.27.11 passed. The release gate uses the framework reference for 0.30 onward and retains the generator version check for historical releases. Hosted verification follows publication.
 
 2026-12-25 — Added one launcher for local development with an embedded PostgreSQL database. Verified sign-up, sessions and uploads without configuration, both phone simulators reaching the API, and cleanup after killed launchers on macOS. Windows was not run.
 

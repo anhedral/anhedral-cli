@@ -59,7 +59,7 @@ approval for the stable promotion to `latest`.
 
 For the **agent plugin** matching an already published framework, keep
 `plugin/references/framework.json`, both plugin manifests and marketplace tags
-in sync. Keep the historical generator’s version independent. Run `pnpm plugin:check`,
+in sync. For 0.30 and later the finalization workflow checks both plugin manifests and the framework reference against the verified release. Earlier releases use the historical generator version. Run `pnpm plugin:check`,
 `pnpm release:pack`, `pnpm release:artifact:verify` and `pnpm release:artifact:smoke`.
 Verify clean installation and a marketplace upgrade in disposable Codex and Claude Code profiles.
 

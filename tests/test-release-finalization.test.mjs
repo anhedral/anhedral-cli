@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { readFileSync, mkdirSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -35,6 +35,45 @@ test('finalization cannot publish and requires exact registry identity before im
   assert.match(release.jobs.tag.if, /needs.verify.result == 'success'/);
   assert.match(release.jobs.tag.if, /needs.publish.result == 'skipped'/);
 });
+test('finalization checks the published framework and both plugin manifests, preserving historical recovery', () => {
+  if (process.platform === 'win32') return;
+  const root = mkdtempSync(path.join(tmpdir(), 'anhedral-finalize-version-'));
+  const guard = release.jobs.tag.steps.find((step) => step.name === 'Verify declared version').run;
+  const write = (file, data) => {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), JSON.stringify(data));
+  };
+  const run = (version) =>
+    spawnSync('bash', ['-ec', guard], {
+      cwd: root,
+      env: { ...process.env, EXPECTED_VERSION: version },
+      encoding: 'utf8',
+    }).status;
+  try {
+    write('package.json', { version: '0.28.0' });
+    assert.equal(run('0.28.0'), 0);
+    assert.notEqual(run('0.27.11'), 0);
+    assert.notEqual(run('0.30.1'), 0);
+    const reference = JSON.parse(readFileSync('plugin/references/framework.json', 'utf8'));
+    write('plugin/references/framework.json', reference);
+    write('.artifacts/release/metadata.json', reference);
+    const manifests = ['plugin/plugin.json', 'plugin/.claude-plugin/plugin.json'];
+    for (const file of manifests) write(file, reference);
+    assert.equal(run(reference.version), 0);
+    for (const file of [...manifests, 'plugin/references/framework.json']) {
+      write(file, { ...reference, version: '0.28.0' });
+      assert.notEqual(run(reference.version), 0);
+      write(file, reference);
+    }
+    for (const field of ['integrity', 'sha256']) {
+      write('.artifacts/release/metadata.json', { ...reference, [field]: 'different' });
+      assert.notEqual(run(reference.version), 0);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('current-main admission remains required for publication; only historical-main finalization can resume', () => {
   if (process.platform === 'win32') return;
   const root = mkdtempSync(path.join(tmpdir(), 'anhedral-release-admission-'));

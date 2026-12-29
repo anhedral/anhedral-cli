@@ -257,8 +257,8 @@ try {
   writeFileSync(
     path.join(workflowPolicyDirectory, 'release.yml'),
     releaseWorkflow.replace(
-      "  RELEASE_NODE_VERSION: '24.21.0'",
-      "  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true\n  RELEASE_NODE_VERSION: '24.21.0'",
+      '  RELEASE_NODE_VERSION:',
+      '  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true\n  RELEASE_NODE_VERSION:',
     ),
   );
   assert.match(validateWorkflowPolicy(workflowPolicyRoot).join('\n'), /temporary force override/);
