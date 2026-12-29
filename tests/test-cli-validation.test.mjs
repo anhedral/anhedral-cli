@@ -15,9 +15,14 @@ const cli = path.resolve('dist/bin.js');
 const run = (...args) =>
   spawnSync(process.execPath, [cli, ...args], { cwd: root, encoding: 'utf8' });
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const framework = JSON.parse(
+  readFileSync(new URL('../plugin/references/framework.json', import.meta.url), 'utf8'),
+);
+assert.ok(readme.includes(`npx --yes anhedral@${framework.version} init my-app`));
+assert.match(readme, /components\/ui\/.+packages\/ui\/src\/components\/ui\//);
 assert.match(
   readme,
-  /\]\(https:\/\/github\.com\/anhedral\/anhedral-cli\/blob\/v[\d.]+\/plugin\/references\/stack-architecture\.md\)/,
+  /\]\(https:\/\/github\.com\/anhedral\/anhedral-cli\/blob\/main\/assets\/stack-guides\/stack-architecture\.md\)/,
 );
 
 try {

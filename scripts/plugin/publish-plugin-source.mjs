@@ -1,4 +1,9 @@
-import { validStackCatalog, assertPluginPackageFiles } from './plugin-package-policy.mjs';
+import {
+  assertFrameworkReference,
+  usesFramework,
+  validStackCatalog,
+  assertPluginPackageFiles,
+} from './plugin-package-policy.mjs';
 import {
   validateCatalogTransport,
   validateClaudePluginManifest,
@@ -160,17 +165,26 @@ export function loadPluginRelease(metadataPath) {
     return JSON.parse(file.contents.toString('utf8'));
   };
   const manifest = json('plugin.json');
-  const stack = json('references/stack-registry.json');
-  if (
-    manifest.name !== 'anhedral' ||
-    manifest.version !== release.version ||
-    stack.cliVersion !== release.version ||
-    stack.id !== 'anhedral-stack' ||
-    stack.name !== 'Anhedral Stack' ||
-    stack.items !== undefined ||
-    !validStackCatalog(stack, { legacy: true })
-  )
+  if (manifest.name !== 'anhedral' || manifest.version !== release.version)
     throw new Error('Plugin archive release identity mismatch.');
+  if (usesFramework(release.version)) {
+    const framework = json('references/framework.json');
+    assertFrameworkReference(framework, release.version);
+    if (framework.integrity !== release.integrity || framework.sha256 !== release.sha256)
+      throw new Error('Plugin framework integrity mismatch.');
+    if (manifest.extensions?.['com.openai']?.review)
+      throw new Error('Plugin cannot advertise retired catalog tools.');
+  } else {
+    const stack = json('references/stack-registry.json');
+    if (
+      stack.cliVersion !== release.version ||
+      stack.id !== 'anhedral-stack' ||
+      stack.name !== 'Anhedral Stack' ||
+      stack.items !== undefined ||
+      !validStackCatalog(stack, { legacy: true })
+    )
+      throw new Error('Plugin archive release identity mismatch.');
+  }
   if (files.some((file) => file.name.startsWith('runtime/')))
     throw new Error('Plugin cannot package an executable managed runtime.');
   const [major, minor, patch] = release.version.split('.').map(Number);

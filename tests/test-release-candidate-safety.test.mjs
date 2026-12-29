@@ -11,7 +11,8 @@ const integrity = (bytes) => `sha512-${createHash('sha512').update(bytes).digest
 function candidate() {
   const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'anhedral-reviewed-artifact-')));
   const cli = Buffer.from('CLI bytes whose identity is pinned by the review');
-  const plugin = pluginFixture().contents;
+  const sha256 = createHash('sha256').update(cli).digest('hex');
+  const plugin = pluginFixture('1.2.3', integrity(cli), sha256).contents;
   const metadata = {
     schemaVersion: 1,
     name: 'anhedral',
@@ -19,6 +20,7 @@ function candidate() {
     sourceRevision: 'a'.repeat(40),
     filename: 'anhedral-1.2.3.tgz',
     integrity: integrity(cli),
+    sha256,
     shasum: createHash('sha1').update(cli).digest('hex'),
     size: cli.length,
     plugin: {
@@ -61,6 +63,8 @@ for (const failure of [
   'foreign version',
   'symlink metadata',
   'invalid prerelease',
+  'missing framework digest',
+  'changed framework digest',
   'missing source revision',
   'forged source revision',
 ])
@@ -68,6 +72,14 @@ for (const failure of [
     const fixture = candidate();
     try {
       const plugin = fixture.metadata.plugin;
+      if (failure === 'missing framework digest') {
+        delete fixture.metadata.sha256;
+        fixture.save();
+      }
+      if (failure === 'changed framework digest') {
+        fixture.metadata.sha256 = 'f'.repeat(64);
+        fixture.save();
+      }
       if (failure === 'missing source revision') {
         delete fixture.metadata.sourceRevision;
         fixture.save();

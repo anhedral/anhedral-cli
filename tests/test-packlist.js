@@ -269,7 +269,7 @@ try {
   assert.doesNotMatch(readme, /does not grant permission to install|separate written agreement/i);
   assert.ok(
     readme.includes(
-      `https://github.com/anhedral/anhedral-cli/tree/v${packageJson.version}/examples`,
+      'https://github.com/anhedral/anhedral-cli/tree/2531997b397a92c2d56a988d270c013cb0356eca/examples',
     ),
   );
   assertPackedMarkdownLinks('README.md', readme, files);

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -151,6 +152,16 @@ if (process.argv[2]) {
 const installRoot = mkdtempSync(path.join(tmpdir(), 'anhedral-packed-cli-'));
 
 try {
+  if (!ownsTarball) {
+    const framework = JSON.parse(
+      readFileSync(path.join(repoRoot, 'plugin/references/framework.json'), 'utf8'),
+    );
+    assert.equal(
+      createHash('sha256').update(readFileSync(tarballPath)).digest('hex'),
+      framework.sha256,
+      'Only run exact artifact smoke on the reviewed public framework',
+    );
+  }
   run(
     npmCommand,
     ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarballPath],
@@ -159,6 +170,20 @@ try {
   const packageJson = JSON.parse(
     readFileSync(path.join(installRoot, 'node_modules/anhedral/package.json'), 'utf8'),
   );
+  if (ownsTarball || packageJson.bin.anhedral === 'dist/bin.js') {
+    await checkStandalone(packageJson);
+  } else {
+    checkPublishedFramework(packageJson);
+  }
+} finally {
+  rmSync(installRoot, { recursive: true, force: true });
+  rmSync(npmCache, { recursive: true, force: true });
+  if (ownsTarball) unlinkSync(tarballPath);
+}
+
+console.log('Packed CLI smoke test passed');
+
+async function checkStandalone(packageJson) {
   const patch = readFileSync(
     path.join(installRoot, 'node_modules/anhedral/assets/patches/braces@3.0.3.patch'),
     'utf8',
@@ -221,6 +246,7 @@ try {
       '--eval',
       `
     import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
     import fs from 'node:fs';
     import path from 'node:path';
     import { pathToFileURL } from 'node:url';
@@ -257,10 +283,42 @@ try {
     installRoot,
   );
   assert.equal(imported.stdout, '');
-} finally {
-  rmSync(installRoot, { recursive: true, force: true });
-  rmSync(npmCache, { recursive: true, force: true });
-  if (ownsTarball) unlinkSync(tarballPath);
 }
-
-console.log('Packed CLI smoke test passed');
+function checkPublishedFramework(pkg) {
+  const reference = JSON.parse(
+    readFileSync(path.join(repoRoot, 'plugin/references/framework.json'), 'utf8'),
+  );
+  assert.equal(pkg.version, reference.version);
+  assert.equal(pkg.engines.node, reference.node);
+  assert.equal(pkg.bin.anhedral, 'internal/cli/bin.mjs');
+  const cli = path.join(installRoot, 'node_modules/anhedral', pkg.bin.anhedral);
+  const invoke = (...args) => run(process.execPath, [cli, ...args], installRoot).stdout;
+  assert.equal(invoke('--version').trim(), reference.version);
+  assert.match(invoke('--help'), /anhedral init/);
+  for (const workspace of [false, true]) {
+    const dir = workspace ? 'workspace' : 'single';
+    invoke('init', dir, '--no-git', '--skip-install', ...(workspace ? ['--workspace'] : []));
+    const project = path.join(installRoot, dir);
+    const starter = JSON.parse(readFileSync(path.join(project, 'package.json'), 'utf8'));
+    assert.equal(starter.dependencies.anhedral, reference.version);
+    assert.equal(starter.packageManager, reference.packageManager);
+    const screen = workspace ? 'apps/clients/src/page.tsx' : 'app/page.tsx';
+    const ui = workspace ? 'packages/ui/src/components/ui' : 'components/ui';
+    const loader = workspace ? 'apps/api/src/loader.ts' : 'api/loader.ts';
+    for (const file of [screen, loader, ui + '/button.tsx', ui + '/button.web.tsx', 'AGENTS.md'])
+      assert.ok(existsSync(path.join(project, file)), file);
+    // Project commands resolve the starter's build-time dependencies.
+    // Exercise the installed project rather than the bootstrap CLI in the parent.
+    const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+    run(pnpm, ['install', '--ignore-scripts'], project);
+    const lock = readFileSync(path.join(project, 'pnpm-lock.yaml'), 'utf8');
+    assert.ok(lock.includes(reference.integrity), 'Starter did not install the approved framework');
+    const local = (...args) => run(pnpm, ['exec', 'anhedral', ...args], project).stdout;
+    assert.equal(local('--version').trim(), reference.version);
+    assert.match(local('add', 'ui', '--list'), /checkbox/);
+    const preview = local('add', 'ui', 'checkbox', '--dry-run');
+    assert.ok(preview.includes(ui + '/checkbox/'), preview);
+    local('check');
+    assert.equal(existsSync(path.join(project, ui, 'checkbox')), false);
+  }
+}

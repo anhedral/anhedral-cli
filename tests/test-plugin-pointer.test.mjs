@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-test('candidate build coordinates the marketplace pointer without publishing a tag', () => {
+test('legacy CLI build preserves the independently reviewed plugin and marketplace pins', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'anhedral-plugin-pointer-'));
   const write = (name, value) => {
     const target = path.join(root, name);
@@ -26,68 +26,26 @@ test('candidate build coordinates the marketplace pointer without publishing a t
       'dist/composition/catalog.js',
       `export const ANHEDRAL_STACK = {id:'anhedral-stack',name:'Anhedral Stack',additions:{backend:{},storage:{},payment:{}}};`,
     );
-    write('plugin/references/native-ui.md', 'retired');
-    write('plugin/references/anhedral-stack.md', 'retired');
-    write(
+    const isolated = [
       'plugin/plugin.json',
-      JSON.stringify({ version: '0.17.0', description: 'fixture description' }),
-    );
-    write(
       'plugin/.claude-plugin/plugin.json',
-      JSON.stringify({ name: 'anhedral', version: '0.17.0', description: 'stale' }),
-    );
-    write(
-      '.claude-plugin/marketplace.json',
-      JSON.stringify({
-        name: 'anhedral',
-        plugins: [
-          {
-            name: 'anhedral',
-            version: '0.17.0',
-            source: { source: 'git-subdir', ref: 'plugin-v0.17.0', path: 'plugins/anhedral' },
-          },
-        ],
-      }),
-    );
-    write(
       '.agents/plugins/marketplace.json',
-      JSON.stringify({
-        plugins: [
-          { name: 'anhedral', source: { ref: 'plugin-v0.17.0', path: './plugins/anhedral' } },
-        ],
-      }),
-    );
+      '.claude-plugin/marketplace.json',
+      'plugin/references/framework.json',
+    ];
+    for (const file of isolated) write(file, readFileSync(file));
     write('LICENSE', 'fixture license');
     write('README.md', '## Anhedral CLI workflow\n\nFixture guide.\n\n## Development evidence\n');
     for (const name of ['stack-architecture', 'web-ui', 'stack-additions'])
-      write(`plugin/references/${name}.md`, 'fixture guide\n');
+      write(`assets/stack-guides/${name}.md`, 'fixture guide\n');
     execFileSync(process.execPath, [path.join(root, 'scripts/build/prepare-cli.mjs')], {
       cwd: root,
     });
-    const marketplace = JSON.parse(
-      readFileSync(path.join(root, '.agents/plugins/marketplace.json')),
-    );
-    assert.deepEqual(marketplace.plugins[0].source, {
-      ref: `plugin-v${version}`,
-      path: './plugins/anhedral',
-    });
-    assert.equal(JSON.parse(readFileSync(path.join(root, 'plugin/plugin.json'))).version, version);
-    const claudeManifest = JSON.parse(
-      readFileSync(path.join(root, 'plugin/.claude-plugin/plugin.json')),
-    );
-    assert.equal(claudeManifest.version, version);
-    assert.equal(claudeManifest.description, 'fixture description');
-    const claudeMarketplace = JSON.parse(
-      readFileSync(path.join(root, '.claude-plugin/marketplace.json')),
-    );
-    assert.equal(claudeMarketplace.plugins[0].version, version);
-    assert.deepEqual(claudeMarketplace.plugins[0].source, {
-      source: 'git-subdir',
-      ref: `plugin-v${version}`,
-      path: 'plugins/anhedral',
-    });
+    for (const file of isolated)
+      assert.deepEqual(readFileSync(path.join(root, file)), readFileSync(file), file);
+    assert.equal(existsSync(path.join(root, 'plugin/references/stack-registry.json')), false);
     const registry = JSON.parse(
-      readFileSync(path.join(root, 'plugin/references/stack-registry.json')),
+      readFileSync(path.join(root, 'assets/stack-guides/stack-registry.json')),
     );
     assert.equal(registry.id, 'anhedral-stack');
     assert.equal(registry.cliVersion, version);
