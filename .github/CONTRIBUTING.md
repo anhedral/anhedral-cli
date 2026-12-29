@@ -49,22 +49,17 @@ Staging pushes and staging/main PRs run one Linux Node 24 **CI gate**: install w
 
 Run focused tests locally while developing. Before publishing, run `pnpm release:check` locally plus plugin/generated-profile checks relevant to the changed behavior, and record that evidence in the release PR. `pnpm plugin:check` also runs `claude plugin validate --strict` when the Claude Code CLI is installed; record a skipped validation as unavailable. Before the first release that carries the Claude files, install the built plugin once through `claude --plugin-dir plugin` and `codex plugin add` from a temporary local marketplace. The optional **Full validation (manual)** workflow retains the broader hosted tests for investigations; it never blocks routine merging or publishing merely because it has not been run.
 
-To publish, run **Release Reviewed Candidate** on current main with blank inputs.
-It runs the existing CI gate, compiles once, prepares and smoke-tests immutable CLI/plugin
-artifacts, and carries their verified identities into publication. Review the candidate
-summary before approving the protected npm environment. No separate CI dispatch or
-copied integrity values is needed. Publication retains OIDC/provenance, immutable tags,
-registry verification and independent Platform/runtime admission. It never publishes
-from staging or automatically on merge. Generated runtime proofs and full matrices
-remain separate, explicit checks when the affected behavior requires them.
+For unified releases from 0.30 onward, follow the [reviewed archive procedure](../README.md#runtime-verification).
+Verify the public package, both starters and the independent SHA-512 receipt.
+Run **Release Reviewed Candidate** against the exact reviewed main commit with
+`framework_version` and `cli_integrity`. Leave recovery and plugin fields empty.
+The protected npm environment requires approval of each new candidate. Confirm
+registry integrity before testing the published version and requesting separate
+approval for the stable promotion to `latest`.
 
-Previously reviewed candidates remain supported: supply the exact main SHA and both
-CLI/plugin integrities to reuse trusted main CI artifacts without rebuilding. Candidate
-artifacts expire after seven days; normal blank-input dispatch prepares a fresh candidate.
-A fresh candidate requires fresh approval; never substitute it for a previously approved
-artifact. Runtime compatibility changes still need their owning Platform review.
-
-Use a separate version-preparation PR into staging for each targeted release. Keep `package.json`, `src/version.ts` and both marketplace plugin tags synchronized; build refreshes bundled references and the Codex and Claude Code manifests. Use SemVer: patch for compatible fixes, minor for additions, and explicitly document breaking 0.x changes. List included PRs and known limitations in the release PR and GitHub release notes.
+The legacy CLI and plugin versions stay aligned for historical recovery. They
+do not set the unified package version. Document breaking 0.x changes, included
+PRs, validation and limitations in the release PR and GitHub release notes.
 
 Merge staging → main with a merge commit. The release action is the sole normal
 publication entry point; main merges never publish npm automatically. Confirm npm
