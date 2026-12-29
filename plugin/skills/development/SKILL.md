@@ -31,7 +31,9 @@ pnpm exec anhedral add ui checkbox --dry-run
 pnpm exec anhedral add ui checkbox
 ```
 
-Inspect the plan first. The CLI adds source and dependencies and preserves existing files. For paired entries choose `--expo` with the initial add to include native sources. Check dependencies, native styles and permissions. A gallery Button imports from `@/components/ui/button/index` and has a separate API from the starter control. Add other packages to the owning project. Give a DOM-only dependency a `.web.tsx` implementation and a shared fallback.
+Inspect the plan first. The CLI adds source and dependencies and preserves existing files. For paired entries choose `--expo` with the initial add to include native sources. Check dependencies, native styles and permissions. A gallery Button imports from `@/components/ui/button/index` and has a separate API from the starter control. In 0.30.1, Page can override the gallery Button’s colors and padding. Check both themes and use the [web wrapper](https://anhedral.com/ui?component=Button#button-colors) when needed.
+
+Add other packages to the owning project. Give a DOM-only dependency a `.web.tsx` implementation and a shared fallback.
 
 Hermes is the default mobile renderer. Direct React Native core imports belong in client `.native.tsx` files. For native modules use the Expo renderer and rebuild. For offline native pages use an opt-in `offlineLoader` with `read({params, location})` and `write(data, {params, location})`. Cache only permitted data, isolate private data per session, and test a cold restart, reconnection and account change.
 
