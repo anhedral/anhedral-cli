@@ -197,7 +197,9 @@ function validateReviewedRelease(releaseOnMainWorkflow, releaseWorkflow) {
       '.github/workflows/release.yml: release metadata must match the exact reviewed source revision',
     );
   if (
-    !/^  verify:\n    if: github\.repository == 'anhedral\/anhedral-cli'$/m.test(releaseWorkflow) ||
+    !/^  verify:\n    if: github\.repository == 'anhedral\/anhedral-cli' && inputs\.finalize_only$/m.test(
+      releaseWorkflow,
+    ) ||
     !/^  prepare:\n    if: github\.repository == 'anhedral\/anhedral-cli' && github\.ref == 'refs\/heads\/main'$/m.test(
       releaseOnMainWorkflow,
     )
@@ -238,7 +240,7 @@ function validateReviewedRelease(releaseOnMainWorkflow, releaseWorkflow) {
       releaseWorkflow.match(
         /ANHEDRAL_EXPECTED_PLUGIN_INTEGRITY: \$\{\{ needs\.verify\.outputs\.plugin_integrity \}\}/g,
       ) ?? []
-    ).length !== 2
+    ).length !== 1
   )
     failures.push(
       '.github/workflows/release.yml: every release gate must require the reviewed CLI and plugin artifacts',
@@ -277,18 +279,13 @@ function validateReviewedRelease(releaseOnMainWorkflow, releaseWorkflow) {
       '.github/workflows/release.yml: candidate must come from successful trusted main CI for the exact reviewed commit',
     );
   if (
-    !releaseOnMainWorkflow.includes('uses: ./.github/workflows/ci.yml') ||
-    !releaseOnMainWorkflow.includes(
-      'inputs.cli_integrity || needs.candidate.outputs.cli_integrity',
-    ) ||
-    !releaseOnMainWorkflow.includes(
-      'inputs.plugin_integrity || needs.candidate.outputs.plugin_integrity',
-    ) ||
-    !releaseOnMainWorkflow.includes("needs.candidate.result == 'success'") ||
+    !releaseOnMainWorkflow.includes('framework_version: ${{ inputs.framework_version }}') ||
+    !releaseOnMainWorkflow.includes('cli_integrity: ${{ inputs.cli_integrity }}') ||
+    !releaseOnMainWorkflow.includes('select(.event == "push" or .event == "workflow_dispatch")') ||
     !reviewGuard.includes('"$REVIEWED_SHA" != "$DISPATCH_SHA"')
   )
     failures.push(
-      'Release preparation must reuse CI and pin automatic candidate digests to the dispatched main revision.',
+      'Release preparation must pin the dispatch, trusted CI and reviewed framework digest.',
     );
   if (!/^    environment: npm$/m.test(releaseWorkflow))
     failures.push(
@@ -334,6 +331,24 @@ function validateTrustedPublishing(
   ) {
     failures.push('.github/workflows/release.yml: public npm publication must attach provenance');
   }
+  if (
+    !publishJob.includes(
+      "github.repository == 'anhedral/anhedral-cli' && github.ref == 'refs/heads/main'",
+    ) ||
+    !publishJob.includes(
+      "github.workflow_ref == 'anhedral/anhedral-cli/.github/workflows/release-on-main.yml@refs/heads/main'",
+    ) ||
+    !publishJob.includes('EXPECTED: ${{ inputs.cli_integrity }}') ||
+    !publishJob.includes(
+      'node scripts/release/unified.mjs .artifacts/release "$VERSION" "$EXPECTED"',
+    ) ||
+    !publishJob.includes('CHANNEL: ${{ steps.unified.outputs.tag }}') ||
+    !publishJob.includes('--tag "$CHANNEL" --access public') ||
+    !publishJob.includes('check-release-registry.mjs verify') ||
+    (releaseWorkflow.match(/npm publish /g) ?? []).length !== 1 ||
+    /--tag[= ]latest|npm dist-tag/.test(releaseWorkflow)
+  )
+    failures.push('Only reviewed unified archives may publish to next or candidate.');
   const releaseAuthentication = `${releaseOnMainWorkflow}\n${releaseWorkflow}`;
   if (
     /\b(?:NODE_AUTH_TOKEN|NPM_TOKEN|NPM_CONFIG_USERCONFIG)\b|:_authToken/.test(

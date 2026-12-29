@@ -13,7 +13,7 @@ const release = parse(
 );
 test('finalization cannot publish and requires exact registry identity before immutable completion', () => {
   assert.equal(caller.on.workflow_dispatch.inputs.finalize_only.default, false);
-  assert.equal(release.jobs.publish.if, 'inputs.finalize_only != true');
+  assert.match(release.jobs.publish.if, /^inputs.finalize_only != true &&/);
   const steps = release.jobs.verify.steps;
   const registry = steps.findIndex(
     (step) => step.name === 'Require existing exact publication before finalization',
@@ -62,7 +62,8 @@ test('current-main admission remains required for publication; only historical-m
           DISPATCH_SHA: head,
           RECOVERY_RUN_ID: '',
           REVIEWED_CLI: integrity,
-          REVIEWED_PLUGIN: integrity,
+          FRAMEWORK_VERSION: finalize ? '' : '0.30.0-rc.1',
+          REVIEWED_PLUGIN: finalize ? integrity : '',
           GITHUB_OUTPUT: path.join(root, 'output'),
         },
         encoding: 'utf8',

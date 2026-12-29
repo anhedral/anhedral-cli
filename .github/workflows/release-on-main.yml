@@ -3,6 +3,9 @@ name: Release Reviewed Candidate
 on:
   workflow_dispatch:
     inputs:
+      framework_version:
+        description: Exact reviewed unified version (blank only for legacy finalization)
+        type: string
       candidate_run_id:
         description: Original release run ID for finalize-only recovery (otherwise blank)
         required: false
@@ -17,8 +20,8 @@ on:
         default: false
         type: boolean
       cli_integrity:
-        description: Optional previously reviewed CLI integrity (supply both integrities)
-        required: false
+        description: Required SHA-512 SRI from the approved package receipt
+        required: true
         type: string
       plugin_integrity:
         description: Optional previously reviewed plugin integrity (required for finalize-only)
@@ -65,9 +68,11 @@ jobs:
           DISPATCH_SHA: ${{ github.sha }}
           RECOVERY_RUN_ID: ${{ inputs.candidate_run_id }}
           FINALIZE_ONLY: ${{ inputs.finalize_only }}
+          FRAMEWORK_VERSION: ${{ inputs.framework_version }}
           REVIEWED_CLI: ${{ inputs.cli_integrity }}
           REVIEWED_PLUGIN: ${{ inputs.plugin_integrity }}
         run: |
+          set -eu
           if ! [[ "$REVIEWED_SHA" =~ ^[a-f0-9]{40}$ ]]; then
             echo "The reviewed commit must be an exact SHA"
             exit 1
@@ -82,11 +87,16 @@ jobs:
             echo "The reviewed commit must be the current main commit"
             exit 1
           fi
-          if [ -n "$REVIEWED_CLI$REVIEWED_PLUGIN" ] || [ "$FINALIZE_ONLY" = "true" ]; then
-            if ! [[ "$REVIEWED_CLI" =~ ^sha512-[A-Za-z0-9+/]{86}==$ ]] || ! [[ "$REVIEWED_PLUGIN" =~ ^sha512-[A-Za-z0-9+/]{86}==$ ]]; then
-              echo "Both reviewed artifact integrities must be valid SHA-512 SRI values"
-              exit 1
-            fi
+          if ! [[ "$REVIEWED_CLI" =~ ^sha512-[A-Za-z0-9+/]{86}==$ ]]; then
+            echo "Supply valid SHA-512 SRI values from the reviewed build"
+            exit 1
+          fi
+          if [ "$FINALIZE_ONLY" = "true" ]; then
+            test -z "$FRAMEWORK_VERSION"
+            [[ "$REVIEWED_PLUGIN" =~ ^sha512-[A-Za-z0-9+/]{86}==$ ]]
+          else
+            test -z "$REVIEWED_PLUGIN"
+            node --input-type=module -e 'import {channel} from "./scripts/release/unified.mjs"; channel(process.env.FRAMEWORK_VERSION)'
           fi
           if [ -n "$RECOVERY_RUN_ID" ]; then
             test "$FINALIZE_ONLY" = "true" || exit 1
@@ -100,24 +110,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REVIEWED_SHA: ${{ inputs.release_sha || github.sha }}
         run: |
-          PASSED=$(gh run list --workflow ci.yml --branch main --commit "$REVIEWED_SHA" --status success --json headSha,conclusion --jq 'length')
+          PASSED=$(gh run list --workflow ci.yml --branch main --commit "$REVIEWED_SHA" --status success --json headSha,event --jq '[.[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
           if ! [[ "$PASSED" =~ ^[1-9][0-9]*$ ]]; then
             echo "The reviewed main commit must pass the lightweight CI gate"
             exit 1
           fi
 
-  candidate:
-    name: Prepare candidate with existing CI
-    needs: prepare
-    if: inputs.cli_integrity == '' && inputs.finalize_only != true
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-
   release:
-    name: Publish reviewed immutable artifacts
-    needs: [prepare, candidate]
-    if: ${{ always() && needs.prepare.result == 'success' && (needs.candidate.result == 'success' || needs.candidate.result == 'skipped') }}
+    name: Publish unified package or finalize historical release
+    needs: prepare
     permissions:
       contents: write
       actions: read
@@ -125,7 +126,8 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       release_sha: ${{ needs.prepare.outputs.release_sha }}
+      framework_version: ${{ inputs.framework_version }}
       finalize_only: ${{ inputs.finalize_only }}
-      cli_integrity: ${{ inputs.cli_integrity || needs.candidate.outputs.cli_integrity }}
-      plugin_integrity: ${{ inputs.plugin_integrity || needs.candidate.outputs.plugin_integrity }}
-      candidate_run_id: ${{ needs.candidate.result == 'success' && github.run_id || inputs.candidate_run_id }}
+      cli_integrity: ${{ inputs.cli_integrity }}
+      plugin_integrity: ${{ inputs.plugin_integrity }}
+      candidate_run_id: ${{ inputs.candidate_run_id }}
