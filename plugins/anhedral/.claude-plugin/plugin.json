@@ -1,0 +1,21 @@
+{
+  "name": "anhedral",
+  "version": "0.30.1",
+  "description": "Build Anhedral apps with shared React screens, React Native clients, typed APIs and editable components in Codex or Claude Code.",
+  "author": {
+    "name": "Anhedral",
+    "email": "support@anhedral.com"
+  },
+  "homepage": "https://github.com/anhedral/anhedral-cli#readme",
+  "repository": "https://github.com/anhedral/anhedral-cli",
+  "license": "Apache-2.0",
+  "keywords": [
+    "anhedral",
+    "react",
+    "react-native",
+    "typescript",
+    "expo",
+    "cloudflare",
+    "docker"
+  ]
+}

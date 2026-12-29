@@ -1,0 +1,3 @@
+interface:
+  display_name: "Configure integrations"
+  short_description: "Connect provider settings and agent tools"

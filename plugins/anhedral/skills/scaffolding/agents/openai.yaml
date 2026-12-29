@@ -1,0 +1,3 @@
+interface:
+  display_name: "Start an Anhedral project"
+  short_description: "Create a shared app and run it locally"

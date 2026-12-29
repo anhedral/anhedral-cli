@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prepare an Anhedral deployment"
+  short_description: "Plan Cloudflare previews or self-hosted Docker"
