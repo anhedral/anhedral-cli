@@ -1,4 +1,4 @@
-import { validStackCatalog } from '../plugin/plugin-package-policy.mjs';
+import { assertFrameworkReference, validStackCatalog } from '../plugin/plugin-package-policy.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -437,12 +437,21 @@ export function validateWorkflowPolicy(root) {
   return failures;
 }
 
-function validatePluginRelease(root, version) {
+function validatePluginRelease(root, standaloneVersion) {
   const manifest = JSON.parse(readFileSync(path.join(root, 'plugin/plugin.json'), 'utf8'));
   const failures = [];
   const stack = JSON.parse(
-    readFileSync(path.join(root, 'plugin/references/stack-registry.json'), 'utf8'),
+    readFileSync(path.join(root, 'assets/stack-guides/stack-registry.json'), 'utf8'),
   );
+  const framework = JSON.parse(
+    readFileSync(path.join(root, 'plugin/references/framework.json'), 'utf8'),
+  );
+  const version = framework.version;
+  try {
+    assertFrameworkReference(framework, manifest.version);
+  } catch (error) {
+    failures.push('Invalid framework plugin reference: ' + error.message);
+  }
   // Both marketplaces install the same immutable tag tree, so they share one comparison.
   // Immutable release tags retain their public installation path. Checkout
   // source lives in plugin/ and is packed into that tag tree.
@@ -478,13 +487,13 @@ function validatePluginRelease(root, version) {
   }
   if (
     manifest.version !== version ||
-    stack.cliVersion !== version ||
+    stack.cliVersion !== standaloneVersion ||
     stack.id !== 'anhedral-stack' ||
     stack.name !== 'Anhedral Stack' ||
     stack.items !== undefined ||
     !validStackCatalog(stack)
   )
-    failures.push('Plugin, registry and CLI versions must match');
+    failures.push('Plugin must match the framework and historical Stack must match its generator');
   if (manifest.extensions['com.openai'].interface.shortDescription.length > 30)
     failures.push('Plugin subtitle must fit the public directory limit');
   return failures;

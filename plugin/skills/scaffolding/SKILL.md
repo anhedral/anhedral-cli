@@ -1,22 +1,35 @@
 ---
 name: scaffolding
-description: "Scaffold an Anhedral app, add clients and services, preview it locally, using the CLI in a new workspace."
+description: "Create and run a new Anhedral web, mobile, desktop or browser extension project with the published framework. Use for choosing a single project or workspace."
 ---
 
-# Scaffolding
+# Start an Anhedral project
 
-For an existing non-Anhedral app, follow [Migration](../migration/SKILL.md). Check the destination for existing source and confirm the CLI version with `anhedral --version`. Preview `anhedral init <directory> --dry-run --json`, then apply the same options. `--catalog-pins --skip-install --no-git` generates offline. Default dependency resolution uses the registry. Init creates a blank Turborepo. Select clients and services using `anhedral stack list`. Use `anhedral add web` for TanStack Start SSR/server functions and editable shadcn components. Use `anhedral init all my-app` to generate every client and service in one workspace. Preview it with `anhedral init all my-app --dry-run --json`.
+## Start with the project boundary
 
-Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
+Use this skill for a new directory. In an existing app, read the project's `AGENTS.md`, manifest, lockfile and configuration first. Use development for features or migration for upgrades. Keep existing source and local changes intact.
 
-This plugin provides CLI instructions for hosts with a terminal and filesystem. Use the public catalog tool `get_stack_release` for published versions and artifact links. Use `get_stack_capability` with that version to inspect an addition or omit its name to list available additions. Both tools work without sign-in. Install the matching released Anhedral CLI separately.
+This plugin describes [anhedral 0.30.1](../../references/framework.json). It supplies instructions. Run the CLI on the developer's machine using Node.js 24.22.3 or newer and pnpm. Follow the project's pinned package manager.
 
-After selecting web, run `pnpm dev`. Observe its actual URL and validate browser behavior before reporting it working. Use upstream shadcn directly for additional default UI components, or choose another UI library. Use `anhedral stack list` to see available additions, `anhedral stack status` to inspect installed capabilities and `anhedral stack doctor` to check the workspace. Use `anhedral add mobile` for Expo.
+## Create one app
 
-Use `anhedral add api` for Hono, `anhedral add db` for Drizzle ORM on PostgreSQL, and `anhedral add auth` for Better Auth. Add `storage` for private storage or `payment` for subscriptions; `--with-dependencies` includes missing backend prerequisites. Preserve customized composition files. Configure private API environment values, deliberately review/apply local SQL with `pnpm db:migrate --local`, and explicitly enable selected auth methods after email/credential/policy setup. The generated web app uses Vite for development and builds; the Hono API uses Wrangler for local development. Follow the generated package scripts.
+Default to SQLite and the single project. Substitute a free directory for `my-app`. No provider account is required for local startup.
 
-Hono owns privileged business/auth/database/storage work. Web server functions call scoped API bindings; never import another application's source or expose provider secrets in public variables. For subscriptions, follow [Billing](../billing/SKILL.md). Source generation never provisions, migrates, activates payments or deploys.
+```sh
+npx --yes anhedral@0.30.1 init my-app
+cd my-app
+pnpm check
+pnpm dev
+```
 
-Keep historical generators, native/client recipes and protocol values as compatibility details. Do not advertise them as current options or restore retired auth/ship/provider-management commands. See ../../references/stack-additions.md, ../../references/stack-architecture.md and ../development/SKILL.md.
+Use `init my-app --workspace` for a Turborepo workspace. To use Postgres or Neon, add `--database postgres` or `--database neon` at creation and pass `DATABASE_URL` through the process environment. For an operator-managed Docker installation choose Postgres and follow deployment.
 
-Use [Deployment](../deployment/SKILL.md) to choose a hosting destination and verify a release.
+Read the startup table and open the named localhost URL. Use `PORT=0` if a port is busy. Resolve the first missing setting or file error before retrying. Use `pnpm dev --studio` for the optional local inspector.
+
+## Make the first edit
+
+Follow the starter counter from `app/page.tsx` through `components/counter.tsx` to `components/ui/button.tsx`. The API loader and action live in `api/`. Keep one React router across all clients. Web, extension and desktop WebView use React DOM. iOS and Android use React Native.
+
+In a workspace, put pages in `apps/clients/src/`, handlers in `apps/api/src/` and controls in `packages/ui/src/components/ui/`. Export controls through `@repo/ui`.
+
+Run `pnpm routes` and `pnpm check`. Verify a real interaction in the requested client and report the exact local URL, client tested and outstanding prerequisites. [Project structure](https://anhedral.com/developers/workspace)

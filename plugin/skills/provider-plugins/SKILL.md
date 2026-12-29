@@ -1,24 +1,22 @@
 ---
 name: provider-plugins
-description: "Detect installed provider plugins and offer host-specific installation of missing official Cloudflare, Neon, Stripe and RevenueCat agent plugins or skills alongside Anhedral in Codex or Claude Code."
+description: "Configure typed environment settings, external providers and app-generated agent clients in Anhedral. Distinguish project MCP tools from this development plugin."
 ---
 
-# Provider plugins
+# Configure integrations
 
-Run this check when the user asks about companion plugins or a provider task would benefit from one. Provider plugins are optional. Use the active agent host and workspace; the presence of both CLI binaries does not identify which host the user is using.
+Read the [version record](../../references/framework.json), app manifest, declared providers and the project's generated guidance. Identify whether the user wants settings for a service, a client dependency or an agent integration.
 
-## Inspect the app and the host
+## Provider configuration
 
-1. Inspect the requested task, deployment destination, manifests and configuration. In an Anhedral workspace, use `anhedral stack status`. Match Cloudflare to direct Workers, R2 or Durable Object work; Neon to a selected Neon database; Stripe to web payments; and RevenueCat to native purchases or restores. An intended new integration counts even before its source is generated. A library name, generic PostgreSQL connection or unused example file alone is insufficient. A local UI change may need none.
-2. In **Codex**, run `codex plugin list --json` for installed plugins. Use `codex plugin list --available --json` to resolve missing plugins and `codex plugin marketplace list --json` to check registered sources. In **Claude Code**, use `claude plugin list --json`, `claude plugin list --available --json` and `claude plugin marketplace list --json`, respectively. Check the active project's scope and the current session's available skills and tools.
-3. Match the official provider and capabilities as well as the identifier. Some directory IDs are opaque, and a provider can appear under more than one marketplace. Treat an active equivalent as already available. If an installed plugin is disabled, suggest enabling it. If enabled but unloaded, suggest reloading the host. If tools need sign-in, report the connection step. Standalone skills can satisfy a guidance-only task. Never infer that an empty or failed inventory means every plugin is missing: check host-visible plugins or inspect the relevant marketplace separately. Report uncertainty if neither source can establish the state.
+Declare typed app settings in `anhedral.config.ts` or workspace `anhedral.json`. Keep values in `.env.local` for development. Only explicitly public settings may reach clients. Supply infrastructure variables such as `DATABASE_URL` and `ANHEDRAL_FILER_URL` in the server process. Verify configuration by name and presence without printing secrets. Restart the development service after process settings change.
 
-## Offer the smallest installation
+For Google and GitHub sign-in, use `pnpm providers setup google github` to inspect callbacks and `pnpm providers check google github` to validate settings for the configured providers. Register callbacks in the intended provider account with approval. Test sign-in, denial and return to the correct local or hosted origin.
 
-Report the relevant providers already available, then offer **only** the confirmed missing ones with a reason and a ready-to-run command for this host. If none are missing, say so and continue. Listing a marketplace entry is evidence of availability, not installation. When the active catalog lists an official provider, prefer its exact qualified ID. Substitute it into `codex plugin add <id>@<marketplace>` or `claude plugin install <id>@<marketplace>` before presenting the command.
+## Dependencies and agent tools
 
-Use the [provider catalog and install commands](references/installation.md) to identify the official source and resolve the current host command.
+For components, inspect `pnpm exec anhedral add ui --list` and add source to `components/ui/`. For an external library install it in the importing package. Put browser-only code in `.web.tsx`, native modules behind Expo, server SDKs in server code. Public dependency assets require an explicit assets entry in the app config.
 
-Show the user the selected commands and ask whether to install the missing plugins unless they already requested installation. Run only the selected installs. Recheck installed and enabled status in the same host and scope after each install or partial failure; keep successful installs and retry only what remains missing. Verify skill/tool discovery after a reload or new session if needed. Account authorization is a separate step when provider tools require it. Never ask for provider credentials in chat.
+For application tools, expose only intended API operations to the chosen clients, enforce authorization in handlers and run `pnpm check`. Inspect the generated SDK, CLI and `.anhedral/agent.mjs` when enabled. Verify a read-only operation first using a test identity. This plugin provides instructions. Each application's MCP server, provider accounts and local tools have their own access controls. Never enable unrelated tools or request private credentials in chat.
 
-Use Anhedral to inspect or generate project source and select its release workflow. Use the provider integration for its side of the same task. For example, inspect the generated `FILES` binding with Anhedral, then use Cloudflare tooling to verify the staging bucket it points to. For mobile subscriptions, read the entitlement expected by Hono, then use RevenueCat to inspect the offering and product mapping. If a companion plugin is unavailable, continue with the owner's established CLI, dashboard or infrastructure-as-code and say which provider state you could verify.
+[Client tools](https://anhedral.com/developers/clients/cli) · [Accounts](https://anhedral.com/developers/auth)

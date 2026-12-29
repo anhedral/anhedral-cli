@@ -57,6 +57,7 @@ function artifactMetadata(contents, overrides = {}) {
     sourceRevision: 'a'.repeat(40),
     filename: 'anhedral-1.2.3.tgz',
     integrity: sha512Sri(contents),
+    sha256: createHash('sha256').update(contents).digest('hex'),
     shasum: createHash('sha1').update(contents).digest('hex'),
     size: contents.length,
     unpackedSize: contents.length,
@@ -423,6 +424,16 @@ try {
   );
   assert.ok(scanText('pnpm-lock.yaml', Buffer.from(`secret: ${maintainerEmail}\n`)).length > 0);
   const localHomePath = ['', 'Users', 'local-developer', 'project', 'output.log'].join('/');
+  assert.deepEqual(
+    scanText('package/README.md', Buffer.from('pnpm auth invite reader@example.test')),
+    [],
+  );
+  for (const suffix of ['private.test', 'example.test.invalid']) {
+    assert.equal(
+      scanText('package/README.md', Buffer.from(['reader', suffix].join('@')))[0].pattern,
+      'email-address',
+    );
+  }
   const personalEmail = ['project-owner', 'private-domain.dev'].join('@');
   assert.equal(
     scanText('debug.txt', Buffer.from(`${localHomePath}\n`))[0].pattern,
@@ -478,7 +489,11 @@ try {
   const metadata = artifactMetadata(contents);
   const metadataPath = writeMetadata(artifactRoot, metadata);
   writeFileSync(path.join(artifactRoot, metadata.filename), contents);
-  const pluginContents = pluginFixture(metadata.version).contents;
+  const pluginContents = pluginFixture(
+    metadata.version,
+    metadata.integrity,
+    metadata.sha256,
+  ).contents;
   metadata.plugin = {
     schemaVersion: 1,
     version: metadata.version,

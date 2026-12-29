@@ -5,7 +5,7 @@ import { buildPluginArchive } from '../../scripts/plugin/package-plugin.mjs';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-export function pluginFixture(version = '1.2.3') {
+export function pluginFixture(version = '1.2.3', integrity, sha256) {
   const root = mkdtempSync(path.join(tmpdir(), 'anhedral-plugin-fixture-'));
   try {
     const source = new URL('../../plugin/', import.meta.url);
@@ -20,9 +20,11 @@ export function pluginFixture(version = '1.2.3') {
     const claudeManifest = JSON.parse(readFileSync(claudeManifestFile));
     claudeManifest.version = version;
     writeFileSync(claudeManifestFile, JSON.stringify(claudeManifest));
-    const file = path.join(distribution, 'references/stack-registry.json');
+    const file = path.join(distribution, 'references/framework.json');
     const registry = JSON.parse(readFileSync(file));
-    registry.cliVersion = version;
+    registry.version = version;
+    if (integrity) registry.integrity = integrity;
+    if (sha256) registry.sha256 = sha256;
     writeFileSync(file, JSON.stringify(registry));
     const { contents } = buildPluginArchive(root);
     return { contents, files: readStoredArchive(contents) };

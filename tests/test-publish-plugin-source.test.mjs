@@ -73,7 +73,12 @@ function fixture() {
   function save(entries = files) {
     const bytes = zip(entries);
     writeFileSync(path.join(root, `anhedral-plugin-${version}.zip`), bytes);
+    const { integrity, sha256 } = JSON.parse(
+      files.find((f) => f.name === 'references/framework.json').contents,
+    );
     const metadata = {
+      integrity,
+      sha256,
       schemaVersion: 1,
       name: 'anhedral',
       version,

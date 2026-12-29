@@ -1,10 +1,6 @@
-import { assertPluginPackageFiles } from './plugin-package-policy.mjs';
+import { assertPluginPackageFiles, assertFrameworkReference } from './plugin-package-policy.mjs';
 import { readStoredArchive } from './publish-plugin-source.mjs';
-import {
-  validateCatalogTransport,
-  validateClaudePluginManifest,
-  validateCliPluginManifest,
-} from './plugin-manifest.mjs';
+import { validateClaudePluginManifest, validateCliPluginManifest } from './plugin-manifest.mjs';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -71,27 +67,15 @@ export function buildPluginArchive(root) {
   if (findings.length) throw new Error(formatFindings(findings));
   const pluginRoot = path.join(root, 'plugin');
   const manifest = JSON.parse(readFileSync(path.join(pluginRoot, 'plugin.json'), 'utf8'));
-  const packageJson = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-  if (manifest.version !== packageJson.version)
-    throw new Error('Plugin and CLI versions must match.');
   const files = pluginFiles(pluginRoot);
   const names = new Set(files.map((file) => file.name));
   assertPluginPackageFiles(names);
-  for (const name of [
-    'LICENSE',
-    ...['stack-architecture.md', 'stack-additions.md', 'web-ui.md', 'stack-registry.json'].map(
-      (name) => `references/${name}`,
-    ),
-  ]) {
-    if (!names.has(name)) throw new Error(`Plugin distribution is missing required file: ${name}`);
-  }
-  if ([...names].some((name) => name.startsWith('runtime/')))
-    throw new Error('Plugin cannot package an executable managed runtime.');
-  validateCatalogTransport(
-    ...['mcp.json', '.mcp.json'].map((name) =>
-      JSON.parse(readFileSync(path.join(pluginRoot, name))),
-    ),
+  const release = JSON.parse(
+    readFileSync(path.join(pluginRoot, 'references/framework.json'), 'utf8'),
   );
+  assertFrameworkReference(release, manifest.version);
+  if (manifest.extensions?.['com.openai']?.review)
+    throw Error('CLI plugin cannot advertise retired catalog tools.');
   validateCliPluginManifest(manifest);
   validateClaudePluginManifest(
     JSON.parse(readFileSync(path.join(pluginRoot, '.claude-plugin/plugin.json'), 'utf8')),

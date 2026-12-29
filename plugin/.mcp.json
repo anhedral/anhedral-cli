@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "anhedral-stack-catalog": {
-      "type": "http",
-      "url": "https://mcp.anhedral.com/mcp"
-    }
-  }
-}

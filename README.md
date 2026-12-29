@@ -1,10 +1,75 @@
-# Anhedral CLI
+# Anhedral
 
-> [!WARNING]
-> **Version boundary.** The unified 0.30 package includes the runtime, CLI and both starters.
-> Use the exact approved package version for new projects. This checkout preserves
-> the unpublished 0.28 Stack generator for existing projects and owns release verification.
-> The following Stack instructions apply only to that generator.
+Build web, mobile, desktop and browser extension clients with one React router and a typed API. [Anhedral 0.30.1](https://www.npmjs.com/package/anhedral/v/0.30.1) includes the framework, CLI and two starters. Generated applications are editable source.
+
+## Create a project
+
+Use Node.js 24.22.3 or newer and pnpm. Start with an empty directory name.
+
+```sh
+npx --yes anhedral@0.30.1 init my-app
+cd my-app
+pnpm check
+pnpm dev
+```
+
+Open the local URL printed by the CLI. The counter uses SQLite and runs without a provider account. Try `pnpm dev --studio` for local database, storage, request and route inspection.
+
+Use `init my-app --workspace` for Turborepo. Both layouts share the same page across clients.
+
+| Edit | Single project | Workspace |
+| --- | --- | --- |
+| Home screen | `app/page.tsx` | `apps/clients/src/page.tsx` |
+| Read and write data | `api/loader.ts` and `api/action.ts` | `apps/api/src/loader.ts` and `apps/api/src/action.ts` |
+| Reusable controls | `components/ui/` | `packages/ui/src/components/ui/` |
+
+Follow the counter to the starter Button. Import it from `@/components/ui/button` or the workspace’s `@repo/ui`. Edit `button.tsx` for the shared control and `button.web.tsx` for its HTML. The web, extension and default desktop clients use React DOM. iOS and Android use React Native. Add editable source and dependencies from the gallery with the project CLI.
+
+```sh
+pnpm exec anhedral add ui --list
+pnpm exec anhedral add ui checkbox --dry-run
+pnpm exec anhedral add ui checkbox
+```
+
+For Docker Compose with Postgres and SeaweedFS, create a project with `--database postgres`, then run `pnpm host`. Follow the generated instructions to configure and start the services. [Framework guides](https://anhedral.com/developers) · [Self-hosting](https://anhedral.com/developers/self-hosting)
+
+## Update an existing framework app
+
+In a compatible 0.30 project, preview the proposed changes. Review compatibility, your changes and the lockfile before applying.
+
+```sh
+npx --yes anhedral@0.30.1 update --version 0.30.1
+npx --yes anhedral@0.30.1 update --version 0.30.1 --apply
+pnpm check
+pnpm exec anhedral build
+```
+
+For an older Stack project, keep its original toolchain and lockfile. Create a sibling project and migrate one tested feature at a time. Plan any data or provider changes separately.
+
+## Use the agent plugin
+
+The plugin supplies six skills for Codex and Claude Code. Install the CLI separately or use the commands above. Check that the installed plugin version matches your project before using it.
+
+### Codex
+
+```sh
+codex plugin marketplace add https://github.com/anhedral/anhedral-cli.git
+codex plugin add anhedral@anhedral
+```
+
+### Claude Code
+
+```sh
+claude plugin marketplace add anhedral/anhedral-cli
+claude plugin install anhedral@anhedral
+```
+
+[Plugin updates](#updating-existing-source) · [Release verification](#runtime-verification) · [Contributing](https://github.com/anhedral/anhedral-cli/blob/main/.github/CONTRIBUTING.md)
+
+<details>
+<summary>Historical Stack generator (0.28 source checkout only)</summary>
+
+The following commands describe the unpublished generator in this repository. Use the instructions above for new projects. Keep published Stack apps on their original CLI release and local builds on their original archive.
 
 Start with a blank pnpm/Turborepo workspace and add the clients and services your app needs. Generated applications are editable source.
 
@@ -180,11 +245,11 @@ Use `add cli` for a TypeScript Commander executable, `add payment` for Stripe, `
 
 Use `anhedral init my-app --target self-hosted` for a single Linux host. This target includes TanStack Start on Node, Hono, PostgreSQL in `data/postgres/` and SeaweedFS in `data/seaweedfs/`. Follow the generated README to configure secrets, migrate and start Docker Compose. The project owns its source and persistent data. Managed add/update recipes apply to the default target.
 
-Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/staging/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/staging/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/staging/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](https://github.com/anhedral/anhedral-cli/blob/v0.28.0/plugin/references/stack-additions.md). Browse the [released examples](https://github.com/anhedral/anhedral-cli/tree/v0.28.0/examples).
+Browse the [self-hosted Docker Compose project](https://github.com/anhedral/anhedral-cli/tree/2531997b397a92c2d56a988d270c013cb0356eca/examples/self-hosted), the [full managed workspace](https://github.com/anhedral/anhedral-cli/tree/2531997b397a92c2d56a988d270c013cb0356eca/examples/05-init-all), or the [managed progression](https://github.com/anhedral/anhedral-cli/tree/2531997b397a92c2d56a988d270c013cb0356eca/examples/progression) from blank init through all 13 individual additions. For each command’s prerequisites, integrations and official documentation, see the [stack guide](https://github.com/anhedral/anhedral-cli/blob/main/assets/stack-guides/stack-additions.md). Browse the [historical examples](https://github.com/anhedral/anhedral-cli/tree/2531997b397a92c2d56a988d270c013cb0356eca/examples).
 
 Init and add resolve compatible stable dependencies at generation time and write exact pins. Use `--catalog-pins` to reproduce the catalog baseline.
 
-For an existing project, run `anhedral stack update --dry-run --human` to compare installed stack pins with the proposed versions. The printed apply command updates the manifests and lockfiles together. [Updating an existing app](https://github.com/anhedral/anhedral-cli/blob/v0.28.0/plugin/references/stack-additions.md#updating-an-existing-app)
+For an existing project, run `anhedral stack update --dry-run --human` to compare installed stack pins with the proposed versions. The printed apply command updates the manifests and lockfiles together. [Updating an existing app](https://github.com/anhedral/anhedral-cli/blob/main/assets/stack-guides/stack-additions.md#updating-an-existing-app)
 
 Upgrading from 0.22.1? Replace `add r2` with `add storage` and `add stripe` with `add payment`. Existing projects keep their R2 and Stripe configuration.
 
@@ -198,7 +263,7 @@ Use the original pinned Stack CLI for this project. Run `pnpm exec anhedral help
 | Inspect or update the stack | `stack list`, `stack status`, `stack doctor`, `stack update` |
 | Get help and shell completions | `help`, `--version`, `completion bash`, `completion zsh` |
 
-Use the CLI directly or through the Codex and Claude Code plugin. [Stack reference](https://github.com/anhedral/anhedral-cli/blob/v0.28.0/plugin/references/stack-architecture.md)
+Use the matching historical CLI directly. [Stack reference](https://github.com/anhedral/anhedral-cli/blob/main/assets/stack-guides/stack-architecture.md)
 
 Apache-2.0. Retain the included third-party notices when distributing generated source.
 
@@ -227,10 +292,10 @@ The CLI generates the Anhedral Stack with a blank Turborepo and independent clie
    run `anhedral init my-app`. Select the first app with `anhedral add web`, for example.
 2. Check `anhedral stack status`. The web addition includes a README and agent instructions.
    Service additions include the relevant environment examples and Wrangler configuration.
-3. Preview and add [capabilities](https://github.com/anhedral/anhedral-cli/blob/v0.28.0/plugin/references/stack-additions.md) as needed. Configure selected
+3. Preview and add [capabilities](https://github.com/anhedral/anhedral-cli/blob/main/assets/stack-guides/stack-additions.md) as needed. Configure selected
    providers/auth methods, apply reviewed migrations and validate actual runtime
    behavior before deployment. Source installation is not provider activation.
-4. Choose or extend [web UI](https://github.com/anhedral/anhedral-cli/blob/v0.28.0/plugin/references/web-ui.md), implement features and run consumer checks.
+4. Choose or extend [web UI](https://github.com/anhedral/anhedral-cli/blob/main/assets/stack-guides/web-ui.md), implement features and run consumer checks.
 
 ## Source ownership
 
@@ -243,6 +308,8 @@ execution. Internal moves update
 package exports and CLI commands stay stable. Tooling is grouped under
 `scripts/build`, `checks`, `plugin`, `release`, `runtime` and `security`;
 root script helpers are shared infrastructure for those owners.
+
+</details>
 
 ## Evidence-driven maintenance
 
@@ -257,8 +324,11 @@ audit and verification notes in
 with revision, checks, failures and remaining gaps. Keep raw reports in ignored
 `.artifacts/`. Historical notes are not current instructions.
 
-Canonical docs live in `docs/`; `pnpm build` refreshes bundled plugin references.
-Current generated app guidance lives in `assets/launch/README.md.txt` and `assets/launch/AGENTS.md.txt`. Vite runs development and builds for the single TanStack Start foundation. Preserve shipped
+Edit the current skills in `plugin/skills/`. The release reference in
+`plugin/references/framework.json` identifies the npm package the plugin supports.
+The standalone generator’s guides live in `assets/stack-guides/`. `pnpm build`
+prepares its own docs without rewriting the plugin or marketplace manifests.
+Preserve shipped
 reference paths, source-generation safety, dependency patch gates, UI provenance,
 licenses and exact-artifact packaging. A build does not publish npm or update an
 installed plugin. See [Contributing](https://github.com/anhedral/anhedral-cli/blob/main/.github/CONTRIBUTING.md)
@@ -287,8 +357,13 @@ explicit review failure, not a clean secret scan.
 For local development, `pnpm test` builds once and runs unit tests; `pnpm lint`
 checks source without emitting a build. `pnpm release:check` builds and type-checks
 once, then runs the full source, security, advisory, unit, patch and package checks.
-The 0.28 source tree and `pnpm release:pack` are for legacy verification only.
-Keep published Stack apps on 0.27.11 and local builds on their original archives.
+The standalone 0.28 generator remains available for historical checks.
+`pnpm release:pack` pairs the plugin with the exact published framework in its release
+reference. It verifies the npm tarball and both digests before packaging. Set
+`ANHEDRAL_FRAMEWORK_ARCHIVE` to verify an identical local copy. Use
+`pnpm release:artifact:verify` and `pnpm release:artifact:smoke` on that pair.
+Follow the [plugin finalization steps](https://github.com/anhedral/anhedral-cli/blob/main/.github/CONTRIBUTING.md#cli-release-checks) for a published framework.
+
 For 0.30 and later the framework build supplies one reviewed Apache-2.0
 archive containing the runtime, CLI and both starters. Check the source revision,
 test results, file list and independent SHA-512 receipt before staging the approved
@@ -299,8 +374,7 @@ Leave plugin and recovery inputs empty. The protected npm job checks the bytes,
 publishes with provenance to next or candidate and compares registry integrity.
 Re-running an identical publication is safe. A different digest requires a new version.
 Promote the tested stable version to latest only after separate acceptance and
-approval. Record the old latest version for rollback. Legacy finalization only
-recovers an already published CLI and matching plugin.
+approval. Record the old latest version for rollback. Plugin finalization verifies the existing registry bytes and skips npm publication.
 
 Routine CI compiles the CLI once and runs fast source/security checks and selected
 contract tests. Generated applications are not installed or built in that path.
@@ -327,20 +401,23 @@ Generated workspaces explicitly allow dependency build scripts only for esbuild 
 
 ## Updating existing source
 
-Plugin updates refresh agent guidance; select its matching published CLI separately.
-Use the host's configured marketplace: Codex refreshes its marketplace with
+Plugin updates refresh agent guidance. Upgrade the project separately using the [framework commands](#update-an-existing-framework-app).
+Codex refreshes its configured marketplace with
 `codex plugin marketplace upgrade <marketplace>` and installs the refreshed
 `codex plugin add anhedral@<marketplace>`; Claude Code uses
 `claude plugin marketplace update <marketplace>` and
 `claude plugin update anhedral@<marketplace>`. Verify the installed manifest version
 and reload/restart the host when required before relying on its new guidance.
-Run `stack update --dry-run --json`, review the current and proposed pins, lockfile digests, source diffs and conflicts,
+
+### Historical Stack apps only
+
+Use the matching CLI. Run `stack update --dry-run --json`, review the current and proposed pins, lockfile digests, source diffs and conflicts,
 then apply `stack update --expect-plan <planId> --json`. The plan binds the dependency inputs and resolved lockfiles, source changes and target generator. A stale plan requires
 a new preview. Existing `deployment.json` files are left untouched. Fingerprinted adapters retain local edits when their release
 baseline is unchanged. Divergent edits to the same adapter require reconciliation.
 The application owns its routes and assets. This operation uses the existing journaled transaction
 without installing dependencies or running project scripts. Resolve source
-conflicts before another preview. After applying, run `pnpm install --frozen-lockfile` and the application checks. See [dependency updates](https://github.com/anhedral/anhedral-cli/blob/v0.28.0/plugin/references/stack-additions.md#updating-an-existing-app). It never changes authentication or deployment authority.
+conflicts before another preview. After applying, run `pnpm install --frozen-lockfile` and the application checks. See [dependency updates](https://github.com/anhedral/anhedral-cli/blob/main/assets/stack-guides/stack-additions.md#updating-an-existing-app). It never changes authentication or deployment authority.
 
 ## Development evidence
 

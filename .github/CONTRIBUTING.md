@@ -57,9 +57,22 @@ The protected npm environment requires approval of each new candidate. Confirm
 registry integrity before testing the published version and requesting separate
 approval for the stable promotion to `latest`.
 
-The legacy CLI and plugin versions stay aligned for historical recovery. They
-do not set the unified package version. Document breaking 0.x changes, included
-PRs, validation and limitations in the release PR and GitHub release notes.
+For the **agent plugin** matching an already published framework, keep
+`plugin/references/framework.json`, both plugin manifests and marketplace tags
+in sync. Keep the historical generator’s version independent. Run `pnpm plugin:check`,
+`pnpm release:pack`, `pnpm release:artifact:verify` and `pnpm release:artifact:smoke`.
+Verify clean installation and a marketplace upgrade in disposable Codex and Claude Code profiles.
+
+After review and merge, manually dispatch **CI** on the exact `main` revision.
+Review the `release-candidate` artifact, both reported SHA-512 integrities and the
+registry identity. Confirm the immutable tags are available. For that candidate
+only, run **Release Reviewed Candidate** with `finalize_only=true`, `release_sha`
+and both `cli_integrity` and `plugin_integrity`. Leave `framework_version` and
+`candidate_run_id` blank for a main CI candidate. This verifies npm and finalizes
+the GitHub assets and immutable plugin source without publishing to npm.
+Verify the tag, ZIP and both hosted installs before announcing availability.
+Reserve a run ID for recovery of an original release workflow as described below.
+Document changes, included PRs, validation and limitations in release notes.
 
 Merge staging → main with a merge commit. The release action is the sole normal
 publication entry point; main merges never publish npm automatically. Confirm npm
