@@ -99,7 +99,17 @@ function runInstalledScaffold(installRoot) {
   assert.equal(addition.sourceInstalled, true);
   assert.ok(existsSync(path.join(projectRoot, 'apps/api/src/features/stripe.ts')));
   assert.ok(existsSync(path.join(projectRoot, 'apps/api/wrangler.jsonc')));
-  for (const command of ['inspect', 'ship', 'auth', 'services']) {
+  for (const command of [
+    'inspect',
+    'ship',
+    'auth',
+    'services',
+    'deploy',
+    'production',
+    'staging',
+    'source',
+    'login',
+  ]) {
     const result = spawnSyncPortable(
       process.execPath,
       [path.join(installRoot, 'node_modules/anhedral/dist/bin.js'), command, '--json'],
@@ -160,18 +170,8 @@ try {
   assert.equal(packageJson.bin.anhedral, 'dist/bin.js');
   assert.equal(packageJson.types, './dist/index.d.ts');
   assert.ok(packageJson.dependencies.zod, 'portable schemas require Zod in production installs');
-  assert.equal(
-    run(
-      process.execPath,
-      [
-        '--input-type=module',
-        '--eval',
-        "import { deploymentContractVersion, deploymentIntentSchema } from 'anhedral/deployment'; console.log(deploymentContractVersion, deploymentIntentSchema.safeParse({contractVersion:1,runtimeProfile:'anhedral-stack',environment:'preview',visibility:'protected'}).success);",
-      ],
-      installRoot,
-    ).stdout.trim(),
-    '1 true',
-  );
+  assert.deepEqual(Object.keys(packageJson.bin), ['anhedral']);
+  assert.deepEqual(Object.keys(packageJson.exports), ['.']);
   assert.match(runInstalledCli(installRoot).stdout, /anhedral init/);
   const { supportsWorkspaceRuntime } = await import(
     pathToFileURL(path.join(installRoot, 'node_modules/anhedral/dist/runtime-policy.js'))

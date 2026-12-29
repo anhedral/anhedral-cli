@@ -168,3 +168,34 @@ test('a failed init rolls back and an incompatible peer falls back to the newest
   graph.set('runtime', [{ version: '1.0.0' }]);
   assert.throws(() => selectReleases(graph, 'fixture'), /No compatible stable version/);
 });
+
+test('storage accepts a newer database driver but still checks its peers', () => {
+  const bucket = {
+    version: '0.1.0',
+    dependencies: { postgres: '4.1.1', tsx: '4.23.15' },
+    peerDependencies: { 'drizzle-orm': '^0.45.4' },
+  };
+  const graph = new Map([
+    ['@anhedral/bucket', [bucket]],
+    ['postgres', [{ version: '4.4.0' }]],
+    ['tsx', [{ version: '4.24.0' }]],
+    ['drizzle-orm', [{ version: '0.45.4' }]],
+  ]);
+  const solved = selectReleases(graph, 'fixture');
+  assert.equal(solved.get('postgres').version, '4.4.0');
+  assert.equal(solved.get('tsx').version, '4.24.0');
+  graph.set('drizzle-orm', [{ version: '0.44.0' }]);
+  assert.throws(() => selectReleases(graph, 'fixture'), /drizzle-orm/);
+  // Other packages still share their dependencies with the app.
+  assert.throws(
+    () =>
+      selectReleases(
+        new Map([
+          ['start', [{ version: '1.0.0', dependencies: { router: '1.0.0' } }]],
+          ['router', [{ version: '1.1.0' }]],
+        ]),
+        'fixture',
+      ),
+    /No compatible stable version/,
+  );
+});

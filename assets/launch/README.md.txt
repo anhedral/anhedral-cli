@@ -10,7 +10,20 @@ Use the Node.js and pnpm versions declared in `package.json`. If you skipped ins
 pnpm dev
 ```
 
-Open http://localhost:3000. Edit `apps/web/src/routes/index.tsx` for the home page and `apps/web/src/routes/__root.tsx` for the shared layout. UI components live in `apps/web/src/components/ui`. You can use any UI library.
+This starts every installed service. Open http://localhost:3000. Edit `apps/web/src/routes/index.tsx` for the home page and `apps/web/src/routes/__root.tsx` for the shared layout. UI components live in `apps/web/src/components/ui`. You can use any UI library.
+
+Each installed part also has its own command:
+
+| Command | Runs |
+| --- | --- |
+| `pnpm dev` | Every installed service: web, API, database and file storage |
+| `pnpm web` | The same services, then opens the browser |
+| `pnpm api` | The API with its database and storage |
+| `pnpm db` | The local PostgreSQL database alone |
+| `pnpm storage` | Lists locally stored files |
+| `pnpm ios`, `pnpm android`, `pnpm desktop` | The app, starting the API when it is not running |
+
+The first run fills blank local settings in `apps/api/.dev.vars`. Values you set stay as they are. Local data is in `.anhedral/` and `apps/api/.wrangler/`.
 
 ## Check your changes
 
@@ -29,7 +42,7 @@ pnpm dlx anhedral@latest add storage  # Private files on R2
 pnpm dlx anhedral@latest add payment  # Stripe subscriptions
 ```
 
-After adding a service, follow the environment and migration instructions before running it locally. [Service setup](https://github.com/anhedral/anhedral-cli/blob/v__CLI_VERSION__/plugin/references/stack-additions.md#local-setup-and-validation)
+`pnpm dev` runs new projects against a local database with their migrations applied. After changing the schema or adding payment, run `pnpm db:generate`, review the SQL and restart `pnpm dev`. [Service setup](https://github.com/anhedral/anhedral-cli/blob/v__CLI_VERSION__/plugin/references/stack-additions.md#local-setup-and-validation)
 
 ## Update the stack
 

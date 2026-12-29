@@ -3,6 +3,9 @@ name: Release
 on:
   workflow_call:
     inputs:
+      framework_version:
+        type: string
+        required: false
       candidate_run_id:
         description: Prepared release run (historical runs require finalize-only recovery)
         required: false
@@ -43,7 +46,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.repository == 'anhedral/anhedral-cli'
+    if: github.repository == 'anhedral/anhedral-cli' && inputs.finalize_only
     name: Verify existing CI candidate
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -183,10 +186,8 @@ jobs:
         run: echo "Artifact digest ${{ steps.artifact.outputs.artifact-digest }}" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
-    if: inputs.finalize_only != true
-    name: Publish verified artifact
-    needs:
-      - verify
+    if: inputs.finalize_only != true && github.repository == 'anhedral/anhedral-cli' && github.ref == 'refs/heads/main' && github.workflow_ref == 'anhedral/anhedral-cli/.github/workflows/release-on-main.yml@refs/heads/main'
+    name: Publish reviewed unified archive
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: npm
@@ -211,7 +212,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: ${{ env.RELEASE_NODE_VERSION }}
+          node-version: '24.24.0'
           package-manager-cache: false
           registry-url: https://registry.npmjs.org
 
@@ -221,20 +222,17 @@ jobs:
           echo "npm $NPM_VERSION"
           node -e "const match = /^(\d+)\.(\d+)\.(\d+)/.exec(process.argv[1]); const minimum = [11, 5, 1]; const actual = match?.slice(1).map(Number); const difference = actual?.findIndex((part, index) => part !== minimum[index]); if (!actual || (difference >= 0 && actual[difference] < minimum[difference])) { throw new Error('npm 11.5.1 or newer is required for trusted publishing') }" "$NPM_VERSION"
 
-      - name: Download verified artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ needs.verify.outputs.artifact_name }}
-          path: .artifacts/release
-
-      - name: Recheck artifact integrity
+      - name: Verify reviewed framework release asset
+        id: unified
         env:
-          ANHEDRAL_EXPECTED_FILENAME: ${{ needs.verify.outputs.tarball }}
-          ANHEDRAL_EXPECTED_INTEGRITY: ${{ needs.verify.outputs.integrity }}
-          ANHEDRAL_EXPECTED_PLUGIN_INTEGRITY: ${{ needs.verify.outputs.plugin_integrity }}
-          ANHEDRAL_EXPECTED_NAME: anhedral
-          ANHEDRAL_EXPECTED_VERSION: ${{ needs.verify.outputs.version }}
-        run: node scripts/release/verify-release-artifact.mjs .artifacts/release/metadata.json
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.framework_version }}
+          EXPECTED: ${{ inputs.cli_integrity }}
+        run: |
+          node --input-type=module -e 'import {channel} from "./scripts/release/unified.mjs"; channel(process.env.VERSION)'
+          mkdir -p .artifacts/release
+          gh release download "framework-$VERSION" --pattern "anhedral-$VERSION.tgz" --dir .artifacts/release
+          node scripts/release/unified.mjs .artifacts/release "$VERSION" "$EXPECTED"
 
       - name: Check npm registry state
         id: registry
@@ -246,19 +244,18 @@ jobs:
       - name: Publish package
         if: steps.registry.outputs.state == 'missing'
         env:
-          TARBALL: ${{ needs.verify.outputs.tarball }}
-        run: npm publish "./.artifacts/release/$TARBALL" --ignore-scripts --provenance --registry=https://registry.npmjs.org
+          TARBALL: ${{ steps.unified.outputs.file }}
+          CHANNEL: ${{ steps.unified.outputs.tag }}
+        run: npm publish "./.artifacts/release/$TARBALL" --ignore-scripts --provenance --tag "$CHANNEL" --access public --registry=https://registry.npmjs.org
 
       - name: Verify npm registry integrity
         run: node scripts/release/check-release-registry.mjs verify .artifacts/release/metadata.json
 
       - name: Summarize publication
-        run: |
-          echo "npm package: anhedral@${{ needs.verify.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "integrity: ${{ needs.verify.outputs.integrity }}" >> "$GITHUB_STEP_SUMMARY"
+        run: cat .artifacts/release/metadata.json >> "$GITHUB_STEP_SUMMARY"
 
   tag:
-    if: ${{ always() && needs.verify.result == 'success' && (needs.publish.result == 'success' || (inputs.finalize_only == true && needs.publish.result == 'skipped')) }}
+    if: ${{ always() && inputs.finalize_only && needs.verify.result == 'success' && needs.publish.result == 'skipped' }}
     name: Tag and create GitHub release
     needs:
       - verify

@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.11",
+    "cliVersion": "0.28.0",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -21,16 +21,18 @@
     "installed": [
       "desktop"
     ],
-    "managedFiles": {},
+    "managedFiles": {
+      "scripts/dev.mjs": "5812521edcad16056c33b1cb9160d5312e3535e9b9a8b99481ab6521c7bd835a"
+    },
     "resourcesProvisionedByCli": false
   },
   "composition": {
     "contractVersion": 3,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.11",
+    "generatorVersion": "0.28.0",
     "identity": "none",
     "capabilities": {
-      "desktop": "0.27.11"
+      "desktop": "0.28.0"
     }
   }
 }

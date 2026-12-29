@@ -125,7 +125,6 @@ export function addCapabilityRecipe(e: CapabilityEditor, id: Capability, name: s
               .replaceAll('__CLI_VERSION__', GENERATOR_VERSION),
           );
       }
-      e.merge('package.json', 'scripts', { dev: 'pnpm --filter @workspace/web dev' });
       break;
     case 'mobile':
     case 'desktop':
@@ -209,8 +208,13 @@ export function addCapabilityRecipe(e: CapabilityEditor, id: Capability, name: s
           '@types/node': STACK_DEPENDENCIES['@types/node'],
           eslint: STACK_DEPENDENCIES.eslint,
           '@workspace/eslint-config': 'workspace:*',
+          ...(!d1 && {
+            '@electric-sql/pglite': STACK_DEPENDENCIES['@electric-sql/pglite'],
+            '@electric-sql/pglite-socket': STACK_DEPENDENCIES['@electric-sql/pglite-socket'],
+          }),
         },
       );
+      if (!d1) e.owned('packages/db/src/local.mjs', stackTemplate('pg-db-local.mjs.txt'));
       e.set('packages/db/package.json', ['exports'], {
         '.': './src/index.ts',
         './schema': './src/schema.ts',
@@ -303,6 +307,32 @@ export function addCapabilityRecipe(e: CapabilityEditor, id: Capability, name: s
   }
 }
 
+const DEV_LAUNCHER = 'scripts/dev.mjs';
+const commands: Partial<Record<Capability, string[]>> = {
+  web: ['web'],
+  hono: ['api'],
+  db: ['db'],
+  r2: ['storage'],
+  mobile: ['ios', 'android'],
+  desktop: ['desktop'],
+};
+
+/** One launcher for local development. Existing customer scripts always win. */
+function composeDevelopment(e: CapabilityEditor, installed: Capability[]) {
+  const names = installed.flatMap((id) => commands[id] ?? []);
+  if (!names.length || (e.read(DEV_LAUNCHER) !== null && !e.managed[DEV_LAUNCHER])) return;
+  e.owned(DEV_LAUNCHER, stackTemplate('dev.mjs.txt'));
+  const local = 'packages/db/src/local.mjs';
+  if (e.managed[local] && e.read(local) !== null)
+    e.owned(local, stackTemplate('pg-db-local.mjs.txt'));
+  const scripts = e.json('package.json').scripts ?? {};
+  const launch = 'node ' + DEV_LAUNCHER;
+  if (scripts.dev === undefined || scripts.dev === 'pnpm --filter @workspace/web dev')
+    e.set('package.json', ['scripts', 'dev'], launch);
+  for (const name of names)
+    if (scripts[name] === undefined) e.set('package.json', ['scripts', name], `${launch} ${name}`);
+}
+
 export function composeCapabilities(
   e: CapabilityEditor,
   installed: Capability[],
@@ -331,6 +361,7 @@ export function composeCapabilities(
     e.create('apps/web/src/routes/storage.tsx', launchTemplate('storage-page.tsx.txt'));
   if (installed.includes('web')) composeTanstack(e, installed, operation === 'update');
   connectClients(e, installed, previous);
+  composeDevelopment(e, installed);
   if (installed.includes('client-sync')) composeSync(e, installed, operation);
   const billing = installed.includes('stripe') || installed.includes('in-app-purchases');
   if (billing && !previous.includes('stripe') && !previous.includes('in-app-purchases')) {

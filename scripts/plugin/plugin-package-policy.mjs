@@ -57,7 +57,6 @@ export const pluginPackageFiles = Object.freeze([
   'skills/billing/references/stripe.md',
   'skills/deployment/SKILL.md',
   'skills/deployment/agents/openai.yaml',
-  'skills/deployment/references/anhedral-platform.md',
   'skills/deployment/references/cloudflare-and-neon.md',
   'skills/deployment/references/self-hosted-linux.md',
   'skills/development/SKILL.md',
@@ -108,6 +107,8 @@ export function assertPluginPackageFiles(names, { publishedVersion } = {}) {
   if (publishedVersion === '0.27.8')
     expected = previousPluginFiles.filter((name) => !['mcp.json', '.mcp.json'].includes(name));
   if (publishedVersion === '0.27.9') expected = previousPluginFiles;
+  if (['0.27.10', '0.27.11'].includes(publishedVersion))
+    expected = [...pluginPackageFiles, 'skills/deployment/references/anhedral-platform.md'];
   assert.deepEqual(
     [...names].sort(),
     [...expected].sort(),

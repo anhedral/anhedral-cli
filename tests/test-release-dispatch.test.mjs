@@ -14,7 +14,7 @@ const root = new URL('../', import.meta.url);
 const read = (name) => parse(readFileSync(new URL(`.github/workflows/${name}.yml`, root), 'utf8'));
 const caller = read('release-on-main');
 const release = read('release');
-const ci = read('ci');
+
 const sri = 'sha512-' + Buffer.alloc(64).toString('base64');
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const step = (workflow, job, name) => workflow.jobs[job].steps.find((s) => s.name === name);
@@ -36,32 +36,32 @@ const guard = step(caller, 'prepare', 'Require exact reviewed commit');
 const valid = {
   REVIEWED_SHA: sha,
   DISPATCH_SHA: sha,
-  REVIEWED_CLI: '',
+  REVIEWED_CLI: sri,
+  FRAMEWORK_VERSION: '0.30.0-rc.1',
+  RECOVERY_RUN_ID: '',
   REVIEWED_PLUGIN: '',
   FINALIZE_ONLY: 'false',
 };
 
-test('normal release needs no copied hashes and uses the existing CI candidate', () => {
+test('normal release requires a reviewed version and archive digest', () => {
   assert.equal(caller.on.workflow_dispatch.inputs.release_sha.required, false);
-  assert.equal(caller.on.workflow_dispatch.inputs.cli_integrity.required, false);
+  assert.equal(caller.on.workflow_dispatch.inputs.cli_integrity.required, true);
   assert.equal(caller.on.workflow_dispatch.inputs.plugin_integrity.required, false);
   assert.match(caller.jobs.prepare.if, /github.ref == 'refs\/heads\/main'/);
   assert.equal(guard.env.REVIEWED_SHA, '${{ inputs.release_sha || github.sha }}');
   assert.equal(shell(guard.run, valid).status, 0);
-  assert.equal(caller.jobs.candidate.uses, './.github/workflows/ci.yml');
-  assert.equal(
-    ci.on.workflow_call.outputs.cli_integrity.value,
-    '${{ jobs.gate.outputs.cli_integrity }}',
-  );
-  assert.match(caller.jobs.release.with.cli_integrity, /needs.candidate.outputs.cli_integrity/);
-  assert.match(caller.jobs.release.if, /needs.candidate.result == 'success'/);
+  assert.equal(caller.jobs.release.with.cli_integrity, '${{ inputs.cli_integrity }}');
+  assert.equal(caller.jobs.release.needs, 'prepare');
 });
 
 test('dispatch rejects stale source, partial/malformed expectations and unpinned recovery', () => {
   for (const override of [
     { DISPATCH_SHA: 'a'.repeat(40) },
     { REVIEWED_SHA: 'a'.repeat(40), DISPATCH_SHA: 'a'.repeat(40) },
-    { REVIEWED_CLI: sri },
+    { REVIEWED_CLI: '' },
+    { FRAMEWORK_VERSION: 'latest' },
+    { FRAMEWORK_VERSION: '0.28.0' },
+    { RECOVERY_RUN_ID: '123' },
     { REVIEWED_PLUGIN: sri },
     { REVIEWED_CLI: 'bad', REVIEWED_PLUGIN: sri },
     { FINALIZE_ONLY: 'true' },
@@ -71,10 +71,18 @@ test('dispatch rejects stale source, partial/malformed expectations and unpinned
       0,
       JSON.stringify(override),
     );
-  assert.equal(shell(guard.run, { ...valid, REVIEWED_CLI: sri, REVIEWED_PLUGIN: sri }).status, 0);
+  assert.notEqual(
+    shell(guard.run, { ...valid, REVIEWED_CLI: sri, REVIEWED_PLUGIN: sri }).status,
+    0,
+  );
   assert.equal(
-    shell(guard.run, { ...valid, FINALIZE_ONLY: 'true', REVIEWED_CLI: sri, REVIEWED_PLUGIN: sri })
-      .status,
+    shell(guard.run, {
+      ...valid,
+      FRAMEWORK_VERSION: '',
+      FINALIZE_ONLY: 'true',
+      REVIEWED_CLI: sri,
+      REVIEWED_PLUGIN: sri,
+    }).status,
     0,
   );
 });
@@ -151,6 +159,7 @@ test('published automatic candidates survive failed finalization and a main adva
     shell(guard.run, {
       ...valid,
       REVIEWED_SHA: previous,
+      FRAMEWORK_VERSION: '',
       FINALIZE_ONLY: 'true',
       RECOVERY_RUN_ID: '123',
       REVIEWED_CLI: sri,
@@ -182,7 +191,7 @@ test('published automatic candidates survive failed finalization and a main adva
     'Require existing exact publication before finalization',
   );
   assert.match(registryGuard.run, /check-release-registry.mjs verify/);
-  assert.equal(release.jobs.publish.if, 'inputs.finalize_only != true');
+  assert.match(release.jobs.publish.if, /^inputs.finalize_only != true &&/);
 });
 
 test('failed-job retries retain the successful immutable candidate from an earlier attempt', () => {

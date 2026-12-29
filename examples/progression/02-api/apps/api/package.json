@@ -12,7 +12,7 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "hono": "4.13.18"
+    "hono": "4.13.28"
   },
   "devDependencies": {
     "typescript": "5.9.3",

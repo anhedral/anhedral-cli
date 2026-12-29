@@ -1,23 +1,19 @@
 {
   "name": "anhedral",
-  "version": "0.27.11",
-  "description": "The open-source Anhedral API client for building, configuring and deploying apps, with editable source generation.",
+  "version": "0.28.0",
+  "private": true,
+  "description": "Scaffold and update editable Anhedral Stack projects.",
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./deployment": {
-      "types": "./dist/contracts/deployment.d.ts",
-      "import": "./dist/contracts/deployment.js"
     }
   },
   "types": "./dist/index.d.ts",
   "sideEffects": false,
   "bin": {
-    "anhedral": "dist/bin.js",
-    "anhedral-handoff": "assets/handoffs/handoff.mjs"
+    "anhedral": "dist/bin.js"
   },
   "files": [
     "dist",
@@ -29,6 +25,7 @@
     "LICENSE",
     "README.md",
     "docs/stack-standard.md",
+    "docs/assets/stack",
     "docs/assets/anhedral-stack.svg",
     "docs/software-factory.md",
     "docs/verification.md",
@@ -38,9 +35,6 @@
     "assets/ui/web",
     "assets/ui/LICENSE.shadcn",
     "assets/ui/UPSTREAM.json",
-    "assets/contracts",
-    "assets/handoffs",
-    "assets/security",
     "assets/launch"
   ],
   "homepage": "https://github.com/anhedral/anhedral-cli#readme",
@@ -64,7 +58,7 @@
     "build": "node scripts/checks/standalone-checkout.mjs && pnpm clean && tsc && node scripts/build/prepare-cli.mjs",
     "prepare": "pnpm build",
     "typecheck": "tsc --noEmit",
-    "check:hygiene": "node scripts/checks/check-source-hygiene.mjs && node scripts/contracts/check-environment-contract.mjs && node scripts/contracts/check-operations-contract.mjs",
+    "check:hygiene": "node scripts/checks/check-source-hygiene.mjs",
     "check:security": "node scripts/security/check-security-policy.mjs",
     "check:release-policy": "node scripts/release/check-release-policy.mjs",
     "check:release-secrets": "node scripts/release/check-release-secrets.mjs",
@@ -72,7 +66,7 @@
     "audit:osv": "node scripts/security/audit-osv.mjs",
     "test": "pnpm test:unit",
     "pretest": "pnpm build",
-    "prepublishOnly": "pnpm test:all",
+    "prepublishOnly": "node -e \"throw Error('Legacy CLI publishing is disabled. Use the reviewed unified release workflow.')\"",
     "test:cli:validation": "node --test tests/test-cli-validation.test.mjs",
     "test:pack": "pnpm build && node tests/test-packed-cli.js",
     "test:pack:exact": "node tests/test-packed-cli.js .artifacts/release/metadata.json",
@@ -119,11 +113,10 @@
   "devDependencies": {
     "@types/node": "20.19.43",
     "@types/semver": "7.8.0",
-    "hono": "4.13.18",
+    "hono": "4.13.28",
     "prettier": "3.10.1"
   },
   "dependencies": {
-    "ignore": "7.0.14",
     "jsonc-parser": "3.3.1",
     "semver": "7.8.6",
     "tinyglobby": "0.2.17",

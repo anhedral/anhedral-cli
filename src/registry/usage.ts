@@ -29,7 +29,7 @@ export function commandHelp(command: string | readonly string[]): string | undef
       '\n',
     )}\n${entry.note ? `\n${entry.note}\n` : ''}\nDocs: https://github.com/anhedral/anhedral-cli#readme\n`;
 }
-export const STANDARD_USAGE = `Anhedral CLI — source generation and optional Platform access
+export const STANDARD_USAGE = `Anhedral CLI — project scaffolding
 
 Usage: anhedral <command> [options]
 
@@ -37,21 +37,6 @@ Project source:
   init          Create a blank Turborepo workspace.
   add           Add workspace capabilities or set up Anhedral UI for React and Expo.
   stack         Inspect, update or diagnose the Anhedral Stack.
-
-Optional Platform access:
-  login/logout  Approve or revoke a CLI session.
-  whoami        Inspect the current identity and optional local context.
-  messages      Read or post to project channels.
-  workspace     Discover project tools and call them with JSON on stdin.
-  reports       Submit handoffs, connect MCP or deliver decision events.
-  projects      List or create Platform projects.
-  link/unlink   Select an existing project or remove its local link.
-  source        Upload source or inspect its receipt.
-  deploy        Plan, prepare or inspect a candidate; never activates it.
-  env           Import private configuration or list variable metadata.
-  staging       Deploy verified candidates to persistent staging.
-  production    Publish ready candidates with current project permissions.
-  logs          Read redacted runtime logs for a linked project.
 
   completion    Print Bash or zsh completion without editing profiles.
 

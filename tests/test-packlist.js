@@ -37,6 +37,7 @@ const stackFiles = [
   'assets/stack/pg-auth.ts.txt',
   'assets/stack/pg-billing-schema.ts.txt',
   'assets/stack/pg-db-index.ts.txt',
+  'assets/stack/pg-db-local.mjs.txt',
   'assets/stack/pg-db-migrate.mjs.txt',
   'assets/stack/pg-drizzle.config.ts.txt',
   'assets/stack/pg-file-key.ts.txt',
@@ -75,6 +76,7 @@ const stackFiles = [
   'assets/stack/billing-providers.ts.txt',
   'assets/stack/drizzle.config.ts.txt',
   'assets/stack/db-migrate.mjs.txt',
+  'assets/stack/dev.mjs.txt',
   'assets/stack/db-index.ts.txt',
   'assets/stack/api-index.ts.txt',
   'assets/stack/backend.test.mjs.txt',
@@ -97,33 +99,7 @@ const stackFiles = [
   'assets/stack/stripe.ts.txt',
 ];
 
-const publicContractAssets = [
-  'assets/contracts/deployment-provenance.json',
-  'assets/contracts/LICENSE',
-  'assets/contracts/environment-provenance.json',
-  'assets/contracts/operations-provenance.json',
-  'assets/contracts/LICENSE.environment',
-  'assets/contracts/LICENSE.operations',
-];
-const handoffFiles = [
-  'assets/handoffs/handoff.mjs',
-  'assets/handoffs/mcp.mjs',
-  'assets/handoffs/codex/.mcp.json',
-  'assets/handoffs/claude/.mcp.json',
-  'assets/handoffs/pi/index.ts',
-  'assets/handoffs/.agents/plugins/marketplace.json',
-  'assets/handoffs/codex/.codex-plugin/plugin.json',
-  'assets/handoffs/codex/hooks/hooks.json',
-  'assets/handoffs/claude/.claude-plugin/plugin.json',
-  'assets/handoffs/claude/hooks/hooks.json',
-];
 const requiredFiles = new Set([
-  ...handoffFiles,
-  ...publicContractAssets,
-  'assets/security/credential-patterns.mjs',
-  'assets/security/credential-patterns.d.mts',
-  'dist/contracts/deployment.js',
-  'dist/contracts/deployment.d.ts',
   ...stackFiles,
   ...[
     'Caddyfile',
@@ -323,6 +299,7 @@ try {
       file.path === 'docs/ui.md' ||
       file.path === 'docs/capabilities.md' ||
       file.path === 'docs/assets/anhedral-stack.svg' ||
+      /^docs\/assets\/stack\/[a-z0-9-]+\.(?:webp|svg)$/.test(file.path) ||
       file.path === 'docs/stack-standard.md' ||
       file.path === 'docs/software-factory.md' ||
       file.path === 'docs/verification.md';
@@ -335,12 +312,6 @@ try {
     ].includes(file.path);
     const allowed =
       allowedRootFiles.has(file.path) ||
-      publicContractAssets.includes(file.path) ||
-      handoffFiles.includes(file.path) ||
-      [
-        'assets/security/credential-patterns.mjs',
-        'assets/security/credential-patterns.d.mts',
-      ].includes(file.path) ||
       allowedWebUI ||
       stackFiles.includes(file.path) ||
       (file.path.startsWith('assets/launch/') && requiredFiles.has(file.path)) ||
@@ -356,31 +327,11 @@ try {
     assert.doesNotMatch(file.path, /\.(?:map|tgz|tsbuildinfo)$/);
   }
 
-  const publicDeployment = readFileSync(
-    path.join(repoRoot, 'dist/contracts/deployment.js'),
-    'utf8',
-  );
-  assert.doesNotMatch(publicDeployment, /hostingPolicySchema|hostingCompatibility/);
-  const publicTransport = readFileSync(
-    path.join(repoRoot, 'dist/contracts/cli-transport.js'),
-    'utf8',
-  );
-  assert.doesNotMatch(
-    publicTransport,
-    /cliBuildPolicySchema|cliBuildEvidenceSchema|workspaceMiB|rootFilesystem/,
-  );
-  const provenance = JSON.parse(
-    readFileSync(path.join(repoRoot, 'assets/contracts/deployment-provenance.json')),
-  );
-  assert.deepEqual(Object.keys(provenance).sort(), [
-    'contractVersion',
-    'files',
-    'license',
-    'owner',
-    'sourceRevision',
-  ]);
-  assert.equal(provenance.owner, 'anhedral/platform-contracts/deployment');
-  assert.equal(provenance.license, 'Apache-2.0');
+  for (const file of files)
+    assert.doesNotMatch(
+      file,
+      /^(?:dist\/(?:platform\/|contracts\/|release-artifact\.)|assets\/(?:contracts|handoffs)\/)/,
+    );
   for (const file of files.filter((name) => name.endsWith('.md'))) {
     assert.doesNotMatch(
       readFileSync(path.join(repoRoot, file), 'utf8'),

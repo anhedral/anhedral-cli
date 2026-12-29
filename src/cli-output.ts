@@ -18,9 +18,8 @@ export interface OutputOptions {
 export function createReporter(
   options: OutputOptions = {},
   humanFormatter: (value: unknown) => string = (value) => String(value),
-  defaultJson = false,
 ) {
-  const json = options.json || (defaultJson && !options.human);
+  const json = options.json;
   const ci =
     options.io?.ci ?? !!(process.env.CI && process.env.CI !== '0' && process.env.CI !== 'false');
   const line = (stream: 'out' | 'err', value: string) => {
@@ -39,10 +38,7 @@ export function createReporter(
     result(value: unknown): void {
       // Quiet suppresses implicit output, while explicitly requested JSON survives.
       if (options.quiet && !options.json) return;
-      line(
-        'out',
-        json ? JSON.stringify(value, null, defaultJson ? undefined : 2) : humanFormatter(value),
-      );
+      line('out', json ? JSON.stringify(value, null, 2) : humanFormatter(value));
     },
     diagnostic(message: string): void {
       if (!options.json && !options.quiet) line('err', message);

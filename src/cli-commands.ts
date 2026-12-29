@@ -1,6 +1,4 @@
 import { runUiInstall } from './ui-install.js';
-import { commandDefinition } from './command-schema.js';
-import { runPlatformCommand } from './platform/command.js';
 import { runStackUpdate } from './composition/update.js';
 import { runCapabilityCommand } from './composition/command.js';
 import { commandArgumentError } from './cli-arguments.js';
@@ -21,8 +19,6 @@ export async function runCommand(
     createReporter(output, () => script.trimEnd()).result({ shell, script });
     return;
   }
-  if (commandDefinition(command)?.owner === 'platform')
-    return runPlatformCommand(command, args, output);
   if (command === 'stack' && commandArguments('stack', args).positional[0] === 'update')
     return runStackUpdate(args, output);
   if (command === 'add' && commandArguments('add', args).positional[0] === 'ui')

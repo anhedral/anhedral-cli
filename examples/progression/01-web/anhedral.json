@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.11",
+    "cliVersion": "0.28.0",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -24,17 +24,18 @@
     "managedFiles": {
       "apps/web/src/server.ts": "0bb1d6fe2f8f3ddf21da2ba54ff8e54b6308b8999e29231d14eb4b8b1d34da01",
       "apps/web/src/lib/application.server.ts": "b3ec144d8b91074d039f939c070fcde0a2cbc9951c25352bbb808883065987bc",
-      "apps/web/vite.config.ts": "c5f63d31eed89fb478a763cbcff1162306a87368662f5e08c004bc975c7726a0"
+      "apps/web/vite.config.ts": "c5f63d31eed89fb478a763cbcff1162306a87368662f5e08c004bc975c7726a0",
+      "scripts/dev.mjs": "5812521edcad16056c33b1cb9160d5312e3535e9b9a8b99481ab6521c7bd835a"
     },
     "resourcesProvisionedByCli": false
   },
   "composition": {
     "contractVersion": 3,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.11",
+    "generatorVersion": "0.28.0",
     "identity": "none",
     "capabilities": {
-      "web": "0.27.11"
+      "web": "0.28.0"
     }
   }
 }

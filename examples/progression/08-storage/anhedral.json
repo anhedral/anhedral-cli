@@ -6,7 +6,7 @@
   },
   "setup": {
     "schemaVersion": 1,
-    "cliVersion": "0.27.11",
+    "cliVersion": "0.28.0",
     "stack": "anhedral-stack",
     "resourcesProvisioned": false
   },
@@ -32,8 +32,10 @@
       "apps/web/src/server.ts": "01f22866283c9f89682a1bda8b93350cbef2928a3056e3caa50767520cb93f92",
       "apps/web/src/lib/application.server.ts": "9a025006397d5bbf5385396545d716cf8ed350e8cd044165c79d79054fa4df44",
       "apps/web/vite.config.ts": "aaddfc42afc5c539638410b2fe07e07149009ee51561b52aa15cd5751ea31024",
+      "scripts/dev.mjs": "5812521edcad16056c33b1cb9160d5312e3535e9b9a8b99481ab6521c7bd835a",
       "apps/api/src/capabilities.ts": "4f5c9781942ce3075fc77a358951b566922d95bb5471dc5fec7dcc609b7a0db5",
       "apps/api/src/environment.ts": "e9f1bd2683c243c73edac6d46598c5ca391be62871fbeab11c2da0b93a2adf47",
+      "packages/db/src/local.mjs": "fc8aa130ae5428fbd27028f2bcb1f17ed4b4129f79ff4d7b3be0d95928234240",
       "apps/api/src/auth-platform.ts": "775f399c49f5d1227775d6feb1cc4bafea95ef2c7b38e207b5bdce628c26dc16"
     },
     "resourcesProvisionedByCli": false
@@ -41,17 +43,17 @@
   "composition": {
     "contractVersion": 3,
     "foundation": "turborepo",
-    "generatorVersion": "0.27.11",
+    "generatorVersion": "0.28.0",
     "identity": "better-auth-neon-v1",
     "capabilities": {
-      "web": "0.27.11",
-      "hono": "0.27.11",
-      "db": "0.27.11",
-      "database-auth": "0.27.11",
-      "r2": "0.27.11",
-      "web-extension": "0.27.11",
-      "desktop": "0.27.11",
-      "mobile": "0.27.11"
+      "web": "0.28.0",
+      "hono": "0.28.0",
+      "db": "0.28.0",
+      "database-auth": "0.28.0",
+      "r2": "0.28.0",
+      "web-extension": "0.28.0",
+      "desktop": "0.28.0",
+      "mobile": "0.28.0"
     }
   }
 }
